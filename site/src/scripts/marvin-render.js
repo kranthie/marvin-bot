@@ -44,7 +44,7 @@ function finishOf(p) {
   if (n.startsWith('head_shell') || n === 'neck_cover') return 'cover';
   if (n === 'pelvis_cover' || n.includes('glute')) return 'dark';
   if (p.process === 'cover') return 'cover';
-  if (p.process === 'cnc' || p.process === 'service') return 'alu';
+  if (p.process === 'cnc' || p.process === 'service' || p.process === 'stock') return 'alu';
   if (p.material === 'tpu') return 'tpu';
   if (p.process === 'bought') return 'bought';
   return 'graphite';

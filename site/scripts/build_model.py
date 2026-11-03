@@ -220,7 +220,7 @@ def main() -> None:
                     cat = "hands"
                 elif proc == "cover" or stem.endswith("_cover"):
                     cat = "cover"
-                elif proc in ("cnc", "service", "print"):
+                elif proc in ("cnc", "service", "stock", "print"):
                     cat = proc
                 else:
                     cat = "bought"

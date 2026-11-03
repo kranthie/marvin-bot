@@ -127,7 +127,7 @@ def colour(model: mujoco.MjModel) -> None:
                 model.geom_rgba[g] = DARK
             elif p.get("process") == "cover":
                 model.geom_rgba[g] = COVER
-            elif p.get("process") in ("cnc", "service"):
+            elif p.get("process") in ("cnc", "service", "stock"):
                 model.geom_rgba[g] = ALU
             elif p.get("material") == "tpu":
                 model.geom_rgba[g] = [0.10, 0.10, 0.11, 1]
