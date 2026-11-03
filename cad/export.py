@@ -126,7 +126,7 @@ def build_parts(parts):
     return list(rows.values()), files
 
 
-def build_fasteners():
+def build_fasteners(parts=()):
     robot = yaml.safe_load((ROOT / "description" / "robot.yaml").read_text())
     acts = yaml.safe_load((ROOT / "description" / "actuators.yaml").read_text())
     count: dict[tuple, int] = {}
@@ -135,9 +135,11 @@ def build_fasteners():
         holes = acts[m["model"]].get("holes")
         if not holes:
             continue
-        # a motor bolted by its rear face too (the shoulder yaw RS10P to the top plate, the wrist
-        # RS00's cup)
-        rear = "rear" in holes and m["name"].endswith(("shoulder_yaw", "wrist_yaw"))
+        # a motor bolted by its rear face too (the arm RS10Ps: the yoke stubs, the shoulder yaw's
+        # top plate, the elbow clevis; the wrist RS00's cup)
+        rear = "rear" in holes and m["name"].endswith(
+            ("shoulder_roll", "shoulder_yaw", "elbow", "wrist_yaw")
+        )
         for face in ("stator", "output", *(["rear"] if rear else [])):
             h = holes[face]
             k = (m["model"], face, h["thread"])
@@ -151,6 +153,32 @@ def build_fasteners():
             notes="socket head, 12.9; length = plate + thread engagement, per part",
         )
         for (model, face, thread), n in sorted(count.items())
+    ] + _joint_bolts(parts)
+
+
+def _joint_bolts(parts) -> list[dict]:
+    """The part-to-part screws and dowels (cad/fasteners.py), both sides."""
+    from .fasteners import all_bolts  # noqa: PLC0415
+
+    count: dict[tuple, int] = {}
+    for b in all_bolts([p for p in parts if not p.link.startswith("right_")]):
+        n = 2 if b.head_part.startswith("left_") else 1
+        size = (
+            f"{b.thread} dowel x{b.grip + b.engage:.0f}"
+            if b.thread.startswith("D")
+            else f"{b.thread}x{b.length}"
+        )
+        k = (b.group, size)
+        count[k] = count.get(k, 0) + n
+    return [
+        dict(
+            actuator="part joint",
+            face=g,
+            thread=s,
+            qty=n,
+            notes="socket head, 12.9" if "dowel" not in s else "hardened dowel pin",
+        )
+        for (g, s), n in sorted(count.items())
     ]
 
 
@@ -158,8 +186,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    rows, files = build_parts(all_parts())
-    bolts = build_fasteners()
+    made = all_parts()
+    rows, files = build_parts(made)
+    bolts = build_fasteners(made)
     data = bom_book.read_book()
     if args.check:
         stale = bom_book.generated_stale(data, rows, bolts)

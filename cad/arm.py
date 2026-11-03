@@ -48,18 +48,18 @@ from .b3d import plate as bplate
 from .b3d import prism as bprism
 from .b3d import union as union2
 from .clips import edge_clip
+from .fasteners import Bolt
+from .fasteners import apply as apply_bolts
 from .lib import Part, cyl
 from .mounts import (
     CLIP_HOLE,
     CLIP_PAD,
     bore,
-    cage,
     ear_face,
     front_ring,
     output_face,
     output_plate,
     output_windows,
-    ring_band,
     ring_od,
     spec,
     zero_stop,
@@ -90,6 +90,14 @@ PIN_YAW, PIN_ELBOW = PINS[YAW_M], PINS[ELBOW_M]
 # the idler bearing of a yoke on a motor's rear end (a thin-section deep-groove ball bearing)
 IDLER = dict(name="6805-2RS", d=25.0, D=37.0, B=7.0, shoulder=29.0, mass_g=22.0)
 YOKE_T = 6.0  # the yoke plate (7075), round the bearing and down to its bridge
+# arm v2: the roll link's top and front plates; the yaw motor's collar and the upper arm's
+# bushing on it; the upper arm's tube, the bulkhead on the yaw output, the clevis's plug
+TOP_T, FRONT_T = 3.0, 7.0
+COLLAR = dict(d=61.0, flange=74.0, flange_t=5.0, len=13.0, bolt_pcd=67.0)
+BUSH = dict(h=10.0)
+TUBE = dict(od=70.0, t=1.5)
+BULK_T, PLUG_H, ELBOW_CHEEK_T = 6.0, 10.0, 4.0
+PIN_Z = -50.0  # the sleeve's locating peg, into a hole in the tube's front (upper arm frame)
 # the elbow yoke's bridge under the motor (forearm frame, x and z): outside the strap's 48 mm
 # disc, and behind the forearm's centre line so it stays below the upper arm cover with the
 # elbow folded to 135 deg
@@ -123,57 +131,6 @@ def idler_stub(model: str, centre, axis: str, sign: int, joint: str, link: str, 
     return part, near, far
 
 
-def elbow_yoke(em, fm, fy0: float) -> list[Part]:
-    """The elbow's idler stub (upper arm), its bearing and the forearm's yoke plate."""
-    out = []
-    stub, near, far = idler_stub(
-        ELBOW_M, em, "y", 1, "left_elbow", "left_upper_arm_link", "left_elbow_idler_stub"
-    )
-    out.append(stub)
-    dy = fm[1] - em[1]  # upper arm frame to forearm frame, along y (both on the elbow axis)
-    near_f, far_f = near + dy, far + dy
-    y_mid = (near_f + far_f) / 2
-    out.append(
-        Part(
-            "left_elbow_idler",
-            "left_forearm_link",
-            "bought",
-            cyl(IDLER["D"], IDLER["B"], "y", (0, y_mid, 0))
-            - cyl(IDLER["d"], IDLER["B"] + 1, "y", (0, y_mid, 0)),
-            "bought",
-            mass_g=IDLER["mass_g"],
-            notes=f"{IDLER['name']} ball bearing: the elbow yoke's idler on the motor's rear stub",
-        )
-    )
-    # the plate: the bearing in a bore with a 1 mm lip on its outer face, then down to a bridge
-    # across under the motor to the frame
-    y0, y1 = far_f - 1.0, near_f  # the plate spans the bearing and its lip (y0 < y1)
-    b_sk = rect(*YOKE_BRIDGE)
-    plate_sk = rounded(hull(disc(IDLER["D"] + 2 * YOKE_T), b_sk))
-    plate_sk = cut(plate_sk, lighten(plate_sk, keep=[disc(IDLER["D"] + 4), b_sk], pitch=14, rim=5))
-    plate = bplate(cut(plate_sk, disc(IDLER["D"] - 6)), "y", (y0 + y1) / 2, y1 - y0)
-    plate = plate - bprism(disc(IDLER["D"]), "y", far_f, y1 + 1)  # the bearing's seat
-    bridge = bprism(b_sk, "y", y0, fy0)
-    # a box section: hollow along y but for its ends (2.5 mm walls)
-    x0, x1, z0, z1 = YOKE_BRIDGE
-    bridge = bridge - bprism(
-        rect(x0 + 2.5, x1 - 2.5, z0 + 2.5, z1 - 2.5, r=1.0), "y", y1 + 4, fy0 - 4
-    )
-    yoke = plate.fuse(bridge)
-    out.append(
-        made(
-            "left_forearm_yoke",
-            "left_forearm_link",
-            "al7075",
-            yoke,
-            ifaces=[bore("left_elbow", (0, y_mid, 0), "y", IDLER["D"], IDLER["B"])],
-            # for cad/fea.py: 1 mm into the frame it is screwed to
-            extra={"fea_solid": to_manifold(plate.fuse(bprism(b_sk, "y", y0, fy0 + 1)))},
-        )
-    )
-    return out
-
-
 def roll_yoke(roll, top_z0: float, tt: float) -> list[Part]:
     """The shoulder roll's idler stub (shoulder pitch link), its bearing and the roll link's
     yoke plate, which stands on the top plate behind the roll motor."""
@@ -202,7 +159,7 @@ def roll_yoke(roll, top_z0: float, tt: float) -> list[Part]:
         )
     )
     x0, x1 = far - 1.0, near  # the plate spans the bearing and its lip (x0 < x1)
-    foot = rect(-20.0, 20.0, top_z0, top_z0 + tt + 6)  # (y, z): down onto the top plate
+    foot = rect(-20.0, 20.0, top_z0 + tt, top_z0 + tt + 8)  # (y, z): on the top plate
     plate_sk = rounded(hull(disc(IDLER["D"] + 2 * YOKE_T), foot))
     plate_sk = cut(plate_sk, lighten(plate_sk, keep=[disc(IDLER["D"] + 4), foot], pitch=14, rim=5))
     plate = bplate(cut(plate_sk, disc(IDLER["D"] - 6)), "x", (x0 + x1) / 2, x1 - x0)
@@ -214,9 +171,32 @@ def roll_yoke(roll, top_z0: float, tt: float) -> list[Part]:
             "al7075",
             plate,
             ifaces=[bore("left_shoulder_roll", (x_mid, 0, 0), "x", IDLER["D"], IDLER["B"])],
+            # for cad/fea.py: 1 mm down into the top plate it is screwed to
+            extra={
+                "fea_solid": to_manifold(
+                    plate.fuse(bprism(foot, "x", x0, x1).translate((0, 0, -1.0)))
+                )
+            },
         )
     )
-    return out
+    # screwed down onto the top plate from below: two M3 into the foot
+    xm = (x0 + x1) / 2
+    bolts = [
+        Bolt(
+            "roll yoke to top plate",
+            "M4",
+            (xm, y, top_z0),
+            (0, 0, 1),
+            tt,
+            6.0,
+            "left_shoulder_roll_top",
+            "left_shoulder_roll_yoke",
+            ["hand", "side"],
+            via="cyl",
+        )
+        for y in (-12.0, 12.0)
+    ]
+    return out, bolts
 
 
 def hub_d(model: str, d: float) -> float:
@@ -256,6 +236,7 @@ def parts() -> list[Part]:
     sw, sl, st = _acts["STS3250"]["envelope_mm"]  # servo: 45.3 long (x), 35.8 high, 24.8 thick
     t = 6.0
     out: list[Part] = []
+    bolts: list[Bolt] = []  # part-to-part screws (cad/fasteners.py)
 
     # --- shoulder pitch link: frame on the pitch axis; the pitch RS03 (torso, centred at pm)
     # drives a hub through the torso's ring on its ears, y0 the hub's face; the roll motor is
@@ -347,24 +328,13 @@ def parts() -> list[Part]:
         )
     )
     ym = yaw_c
-    rear = spec(YAW_M)["holes"].get("rear")  # an RS10P is tapped on its rear face too
-    # the yaw motor's ring; with the motor's rear bolted up to the top plate, its body joins the
-    # two and the cage strips behind it go (they read SF 68 with it)
-    yt = 3.0 if rear else 5.0
-    tt = 2.5  # (4 mm meets the torso with the arm raised forward and rolled in)
+    rear = spec(YAW_M)["holes"]["rear"]  # the yaw RS10P hangs by its rear face (4 x M3)
+    tt = TOP_T
     top_z0 = ym[2] + t_yaw / 2  # the top plate's underside, on the yaw motor's rear end
-    # two strips behind the yaw motor; in front, the front plate's two legs come down to its ring
-    y_strips, y_pads, y_fea = cage(YAW_M, ym, "z", -1, to=t_yaw / 2, angles=(135.0, 225.0))
-    ring_z = ym[2] - spec(YAW_M)["ear"]  # the yaw ring's rear face (the ears' face)
-    # each leg widens outward into a foot on the ring
-    legs = [rect(s * 30.0, s * 46.0, ring_z, top_z0 + 8) for s in (1, -1)]
-    legs += [rect(s * 30.0, s * 56.0, ring_z, ring_z + 14) for s in (1, -1)]
-    legs.append(rect(-46.0, 46.0, top_z0, top_z0 + 8))  # joined along the plate's lower edge
-    # the front plate (7075): its legs stand on the yaw ring (cad/fea.py); 7 mm with the roll
-    # yoke carrying the arm's back end (10 without; SF 1.2 at 6 mm if the idler carried nothing)
-    fb = 7.0 if spec(ROLL_M)["holes"].get("rear") else 10.0
-    # (86 mm: clear of the shoulder flange, 44 mm from the roll axis)
-    front = rounded(union2(disc(86), rect(-28, 28, top_z0, 0), *legs), inside=8.0)
+    # the front plate (7075) on the roll hub, down to the top plate (no legs: the yaw motor hangs
+    # from the top plate alone, and the upper arm's tube turns under the plate's lower edge)
+    fb = FRONT_T
+    front = rounded(union2(disc(86), rect(-28, 28, top_z0 + tt, 0)), inside=8.0)
     front = cut(front, lighten(front, keep=[disc(86)], hole=14, pitch=20, rim=7))
     front = cut(front, output_windows(ROLL_M, (0, 0, 0), "x", 21.0, 33.0))
     front_sk = front
@@ -373,163 +343,372 @@ def parts() -> list[Part]:
     front = (
         front - bprism(groove, "x", face - 1, face + 4) - bprism(zh, "x", face - 1, face + fb + 1)
     )
-    out.append(made("left_shoulder_roll_front", L, "al7075", front))
-    # the shoulder roll and yaw loops' harness clip, on the front plate's outer edge
+    front_b = front
+    yaw_load = ["hand", "side", ("torque", "left_shoulder_yaw")]
     out.append(
         edge_clip(
             "left_shoulder_roll_front_clip", L, "x", face + fb / 2, fb, front_sk, (-60, top_z0 + 10)
         )
     )
     yxy = (ym[0], ym[1])
-    behind = hull(disc(90.0, yxy), y_pads) & rect(-100, ym[0] - 15, -100, 100, r=0)  # the strips
-    if rear:
-        y_pads = []
-    top = rounded(
-        union2(hull(disc(90.0, yxy), rect(0, face, -28, 28)), *([] if rear else [behind]))
-    )
+    top = rounded(hull(disc(90.0, yxy), rect(0, face + fb, -28, 28)))  # under the front plate
+    collar_pts = circle_pts(4, COLLAR["bolt_pcd"], yxy, np.pi / 4)
     top = cut(
         top,
-        rect(face, face + 100, -100, 100, r=0),  # the front plate's (the strips end under it)
-        *([] if rear else [disc(24, (ym[0], ym[1]))]),  # a capped yaw motor's cable
-        lighten(top, keep=[*([] if rear else [y_pads]), disc(60, (ym[0], ym[1]))], pitch=20, rim=6),
+        lighten(
+            top,
+            keep=[disc(COLLAR["flange"] + 4, yxy), rect(face - 24, face + fb, -26, 26)],
+            pitch=20,
+            rim=6,
+        ),
+        circles(3.4, circle_pts(rear["n"], rear["pcd"], yxy, phase=np.pi / 4)),
+        circles(3.4, collar_pts),
+        disc(14.0, yxy),  # the yaw and elbow harness, down the motor's axis past its rear face
     )
-    top_ifaces = []
-    if rear:
-        # the yaw motor's rear face bolts up to the top plate too, so its body ties the plate
-        # and its front ring together (its front screws sit on a small circle)
-        top = cut(top, circles(3.4, circle_pts(rear["n"], rear["pcd"], yxy, phase=np.pi / 4)))
-        top_ifaces = [contact("left_shoulder_yaw", (ym[0], ym[1], top_z0), "z", 13.0, 26.0)]
+    # the front plate stands on the top plate, and a corner block (7075) screwed to both faces
+    # carries the arm's moment round the corner (screws into a plate's edge could not)
+    out.append(made("left_shoulder_roll_front", L, "al7075", front_b))
+    top_b = bplate(top, "z", top_z0 + tt / 2, tt)
+    out.append(None)  # the top plate, with its boss, below
+    # a boss on the top plate under the front plate's foot, so the plate screws on face to face
+    # (screws into a plate's edge could not carry the arm's moment round the corner); the top
+    # plate is milled from 19 mm stock, the boss clear of the collar's screws
+    cb = (face - 22.0, face, top_z0 + tt, top_z0 + tt + 16.0)  # x0, x1, z0, z1
+    boss = bprism(rect(cb[0], cb[1], -18, 18), "z", cb[2] - 0.5, cb[3])
+    boss = boss - bprism(rect(cb[0] - 1, cb[1] - 12, -10, 10, r=1.0), "z", cb[2] + 3, cb[3] - 3)
+    out[-1] = made(
+        "left_shoulder_roll_top",
+        L,
+        "al7075",
+        top_b.fuse(boss),
+        ifaces=[contact("left_shoulder_yaw", (ym[0], ym[1], top_z0), "z", 13.0, 26.0)],
+        extra={
+            "fea_solid": to_manifold(
+                top_b.fuse(boss).fuse(
+                    bprism(rect(face, face + fb, -27.5, 27.5, r=0), "z", top_z0, top_z0 + tt + 1)
+                )
+            )
+        },
+    )
+    zc = (cb[2] + cb[3]) / 2
+    bolts += [
+        Bolt(
+            "front plate to top plate boss",
+            "M4",
+            (face + fb, y, zc),
+            (-1, 0, 0),
+            fb,
+            8.0,
+            "left_shoulder_roll_front",
+            "left_shoulder_roll_top",
+            yaw_load,
+            dowels=2,
+        )
+        for y in (-12.0, 12.0)
+    ]
+    bolts += [
+        Bolt(
+            "front plate dowels",
+            "D4",
+            (face + fb, y, zc),
+            (-1, 0, 0),
+            fb,
+            6.0,
+            "left_shoulder_roll_front",
+            "left_shoulder_roll_top",
+        )
+        for y in (-3.5, 3.5)
+    ]
+    # the collar (7075): a flange under the top plate and a sleeve down round the motor's rear
+    # end, on which the upper arm's bushing turns
+    c0 = top_z0 - COLLAR["flange_t"]
+    collar = bplate(
+        cut(
+            disc(COLLAR["flange"], yxy),
+            disc(spec(YAW_M)["body_d"] + 0.4, yxy),
+        ),
+        "z",
+        top_z0 - COLLAR["flange_t"] / 2,
+        COLLAR["flange_t"],
+    ).fuse(
+        bprism(
+            cut(disc(COLLAR["d"], yxy), disc(spec(YAW_M)["body_d"] + 0.4, yxy)),
+            "z",
+            c0 - COLLAR["len"],
+            c0,
+        )
+    )
+    b_mid = c0 - 1.0 - BUSH["h"] / 2  # the bushing's mid-height
     out.append(
         made(
-            "left_shoulder_roll_top",
+            "left_shoulder_yaw_collar",
             L,
             "al7075",
-            bplate(top, "z", top_z0 + tt / 2, tt),
-            ifaces=top_ifaces or None,
-            # for cad/fea.py: 1 mm into the front plate it is screwed to (faces that only touch
-            # don't mesh as one)
+            collar,
+            ifaces=[bore("left_shoulder_yaw", (ym[0], ym[1], b_mid), "z", COLLAR["d"], BUSH["h"])],
             extra={
                 "fea_solid": to_manifold(
-                    bplate(
-                        union2(top, rect(face - 1, face + 1, -27.5, 27.5, r=0)),
-                        "z",
-                        top_z0 + tt / 2,
-                        tt,
+                    collar.fuse(bprism(disc(COLLAR["flange"], yxy), "z", top_z0 - 0.1, top_z0 + 1))
+                )
+            },
+        )
+    )
+    # the collar hangs from the top plate on four M3 down into its flange
+    bolts += [
+        Bolt(
+            "collar to top plate",
+            "M3",
+            (x, y, top_z0 + tt),
+            (0, 0, -1),
+            tt,
+            4.5,
+            "left_shoulder_roll_top",
+            "left_shoulder_yaw_collar",
+            ["hand", "side"],
+        )
+        for x, y in collar_pts
+    ]
+    if spec(ROLL_M)["holes"].get("rear"):
+        y_parts, y_bolts = roll_yoke(roll, top_z0, tt)
+        out += y_parts
+        bolts += y_bolts
+
+    # --- upper arm: frame on the yaw joint. A closed tube (6061, 80 x 2) from a bushing round the
+    # yaw motor's rear end down past the motor to a machined clevis round the elbow motor: a
+    # bulkhead on the yaw output, the bushing at the top, so a hand load reaches the roll link
+    # through two supports a motor length apart, and the tube carries it in bending and torsion
+    # as a closed section
+    L = "left_upper_arm_link"
+    el = j["left_elbow"]
+    em = mounts.get("left_elbow", el)  # the elbow motor's centre (skeleton.yaml motor_mounts)
+    fm = (0.0, em[1] - el[1], 0.0)  # and in the forearm's frame
+    um = (0.0, 0.0, ym[2] - j["left_shoulder_yaw"][2])
+    dz = j["left_shoulder_yaw"][2]  # roll link frame = upper arm frame + dz (along z)
+    t_top = b_mid - dz + BUSH["h"] / 2  # the tube's top (upper arm frame)
+    r_in = TUBE["od"] / 2 - TUBE["t"]
+    out_face = um[2] - spec(YAW_M)["t"] / 2  # the yaw output's face
+    bulk_sk = cut(disc(2 * r_in), disc(12.0))
+    bulk_sk = cut(
+        bulk_sk,
+        lighten(
+            bulk_sk,
+            keep=[
+                disc(spec(YAW_M)["output_d"] + 4),
+                circles(12.0, circle_pts(4, 2 * r_in - 8, phase=np.pi / 4)),  # the tube's screws
+            ],
+            pitch=14,
+            rim=5,
+        ),
+    )
+    bulk, _ = output_plate(YAW_M, bulk_sk, um, "z", -1, BULK_T)
+    out.append(
+        made(
+            "left_upper_arm_bulkhead",
+            L,
+            "al7075",
+            bulk,
+            ifaces=[output_face("left_shoulder_yaw", YAW_M, um, "z", -1)],
+            extra={
+                "fea_solid": to_manifold(
+                    bprism(cut(disc(2 * r_in + 1.0), disc(12.0)), "z", out_face - BULK_T, out_face)
+                )
+            },
+        )
+    )
+    # the elbow clevis, in parts the desktop mill can make: a plug in the tube's lower end (a
+    # ring with a lug down each side above the elbow motor) and two cheek plates screwed to the
+    # lugs, round the motor: outside, its front ring (the stator screws, dowels and stop pins);
+    # inside, on its rear face, carrying the idler stub for the forearm's inner plate
+    c_top = el[2] + spec(ELBOW_M)["body_d"] / 2 + 12.0  # the plug's underside, 12 over the motor
+    t_bot = c_top + PLUG_H  # the tube's lower end
+    s = spec(ELBOW_M)
+    y_in1 = em[1] - s["rear"]  # the inner cheek's motor face (the rear face)
+    y_out0 = em[1] + s["ear"]  # the outer cheek's motor face (the ears)
+    et = ELBOW_CHEEK_T
+    lug_h, lug_t = 10.0, 8.0
+    out_ch = rounded(union2(disc(96, xz(el)), rect(-30, 30, el[2], c_top)))
+    e_band = disc(s["holes"]["stator"]["pcd"] + 12, xz(el))  # the ring round the stator screws
+    in_ch = rounded(union2(disc(54, xz(el)), rect(-22, 22, el[2], c_top)))
+    lug_band = rect(-26, 26, c_top - lug_h - 4, c_top)  # solid where the lug screws go
+    in_ch = cut(in_ch, lighten(in_ch, keep=[disc(46, xz(el)), lug_band], pitch=14, rim=5))
+    e_pins, _, _, e_zp = zero_stop(ELBOW_M, em, "y", "left_elbow", True, *PIN_ELBOW)
+    out_ch = cut(out_ch, lighten(out_ch, keep=[e_band, e_zp, lug_band], pitch=16, rim=5))
+    out_ch, s_front = front_ring(ELBOW_M, em, "y", 1, t=et, outline=out_ch, pocket=False)
+    out_ch = out_ch - bprism(e_pins, "y", em[1] + s_front - 4, em[1] + s_front + 1)
+    out.append(
+        made(
+            "left_upper_arm_cheek_out",
+            L,
+            "al7075",
+            out_ch,
+            ifaces=[ear_face("left_elbow", ELBOW_M, em, "y", 1)],
+            extra={
+                "fea_solid": to_manifold(
+                    out_ch.fuse(
+                        bprism(rect(-18, 18, c_top - lug_h, c_top, r=0), "y", y_out0 - 1, y_out0)
                     )
                 )
             },
         )
     )
-    # the shoulder roll yoke: the roll link also rides on the roll motor's rear end, an idler
-    # on a stub there, the yoke plate standing on the top plate behind the motor
-    if spec(ROLL_M)["holes"].get("rear"):
-        out += roll_yoke(roll, top_z0, tt)
-    if not rear:
-        out.append(
-            made("left_shoulder_yaw_cage", L, "al7075", y_strips, extra={"fea_solid": y_fea})
+    r = s["holes"]["rear"]
+    in_holes = circles(3.4, circle_pts(r["n"], r["pcd"], xz(el), np.pi / 4))
+    in_plate = bplate(cut(in_ch, in_holes, disc(14.0, xz(el))), "y", y_in1 - et / 2, et)
+    out.append(
+        made(
+            "left_upper_arm_cheek_in",
+            L,
+            "al7075",
+            in_plate,
+            ifaces=[contact("left_elbow", (el[0], y_in1, el[2]), "y", 10, 25)],
+            extra={
+                "fea_solid": to_manifold(
+                    in_plate.fuse(
+                        bprism(rect(-18, 18, c_top - lug_h, c_top, r=0), "y", y_in1, y_in1 + 1)
+                    )
+                )
+            },
         )
-    leg_pads = [rect(face, face + fb, s * 30.0, s * 56.0) for s in (1, -1)]
-    # the legs' pads joined to the ring across their full width (with a small motor's screw
-    # circle the load crosses there; a narrow neck between them read SF 0.2)
-    y_sk = rounded(union2(hull(disc(92, (ym[0], ym[1])), *leg_pads), *([] if rear else [y_pads])))
-    y_pins, _, _, y_zp = zero_stop(YAW_M, ym, "z", "left_shoulder_yaw", True, *PIN_YAW)
-    y_ring, y_front = front_ring(YAW_M, ym, "z", -1, t=yt, outline=y_sk, pocket=False)
-    yf = ym[2] - y_front
-    y_ring = y_ring - bprism(y_pins, "z", yf - 1, yf + 4)
-    # 4 mm deeper under the front plate's legs, outside the upper arm's ring
-    y_ring = y_ring + bprism(
-        cut(
-            union2(*[rect(face, face + fb, s * 26.0, s * 56.0) for s in (1, -1)]),
-            disc(90, (ym[0], ym[1])),
+    )
+    # the idler stub (7075): a flange on the inner cheek, clamped with it to the motor's rear face
+    # by the motor's rear screws, and a hollow shaft for the bearing (the harness runs through)
+    fl0 = y_in1 - et  # the cheek's outer face
+    near, far = fl0 - 3.0 - 1.0, fl0 - 3.0 - 1.0 - IDLER["B"]
+    stub = bprism(
+        cut(disc(r["pcd"] + 12, xz(el)), in_holes, disc(14.0, xz(el))), "y", fl0 - 3.0, fl0
+    )
+    stub = stub.fuse(
+        bprism(cut(disc(IDLER["shoulder"], xz(el)), disc(14.0, xz(el))), "y", near, fl0 - 3.0)
+    )
+    stub = stub.fuse(bprism(cut(disc(IDLER["d"], xz(el)), disc(14.0, xz(el))), "y", far, near))
+    out.append(
+        made(
+            "left_elbow_idler_stub",
+            L,
+            "al7075",
+            stub,
+            ifaces=[
+                bore("left_elbow", (el[0], (near + far) / 2, el[2]), "y", IDLER["d"], IDLER["B"])
+            ],
+            extra={
+                "clip": (el[0], fl0, el[2]),  # the harness runs through the stub
+                "fea_solid": to_manifold(
+                    stub.fuse(bprism(disc(r["pcd"] + 12, xz(el)), "y", fl0, fl0 + 1))
+                ),
+            },
+        )
+    )
+    # the plug (7075): a 5 mm ring in the tube, and the two lugs the cheeks screw to
+    plug = bprism(cut(disc(2 * r_in), disc(2 * r_in - 10.0)), "z", c_top, t_bot)
+    for y0_, y1_ in ((y_out0 - lug_t, y_out0), (y_in1, y_in1 + lug_t)):
+        plug = plug.fuse(bprism(rect(-22, 22, y0_, y1_, r=0), "z", c_top - lug_h, c_top + 1))
+    plug = plug - bprism(rect(-8, 8, -30, 30, r=0), "z", c_top - lug_h - 1, c_top + 2)  # harness
+    out.append(
+        made(
+            "left_upper_arm_plug",
+            L,
+            "al7075",
+            plug,
+            extra={
+                "fea_solid": to_manifold(
+                    plug.fuse(
+                        bprism(
+                            cut(disc(2 * r_in + 1.0), disc(2 * r_in - 10.0)), "z", c_top + 1, t_bot
+                        )
+                    )
+                )
+            },
+        )
+    )
+    elbow_load = ["hand", "side", ("torque", "left_elbow")]
+    for y, ax, head, nm in (
+        (y_out0 + et, -1, "left_upper_arm_cheek_out", "outer"),
+        (y_in1 - et, 1, "left_upper_arm_cheek_in", "inner"),
+    ):
+        bolts += [
+            Bolt(
+                f"{nm} cheek to plug",
+                "M3",
+                (x, y, c_top - lug_h / 2),
+                (0, ax, 0),
+                et,
+                7.0,
+                head,
+                "left_upper_arm_plug",
+                elbow_load,
+                dowels=2,
+            )
+            for x in (-16.0, 16.0)
+        ]
+        bolts += [
+            Bolt(
+                f"{nm} cheek dowels",
+                "D4",
+                (x, y, c_top - lug_h / 2),
+                (0, ax, 0),
+                et,
+                6.0,
+                head,
+                "left_upper_arm_plug",
+            )
+            for x in (-6.0, 6.0)
+        ]
+    tube = bprism(cut(disc(TUBE["od"]), disc(2 * r_in)), "z", t_bot, t_top)
+    # the arm harness's window, at the back below the bushing: the shoulder yaw's service loop
+    # wraps round the tube from the roll link's clip to here, then runs down inside the tube
+    w_z = t_top - BUSH["h"] - 10.0
+    tube = tube - bprism(rect(-12, 12, w_z - 8, w_z + 8, r=3.0), "x", -TUBE["od"], 0)
+    tube = tube - bprism(disc(4.2, (0.0, PIN_Z)), "x", 0, TUBE["od"])  # the sleeve's peg
+    # radial M3 through the tube wall: four into the bulkhead's rim, four into the clevis's plug
+    # (between the harness window at the back and the side faces)
+    r_out = TUBE["od"] / 2
+    angs = np.radians([45.0, 135.0, 225.0, 315.0])
+    for z, nut, eng, load in (
+        (out_face - BULK_T / 2, "left_upper_arm_bulkhead", 6.0, yaw_load),
+        (
+            (c_top + t_bot) / 2,
+            "left_upper_arm_plug",
+            4.5,
+            ["hand", "side", ("torque", "left_elbow"), ("torque", "left_shoulder_yaw")],
         ),
-        "z",
-        yf - 4,
-        yf,
-    )
+    ):
+        bolts += [
+            Bolt(
+                f"tube to {nut.removeprefix('left_upper_arm_')}",
+                "M3",
+                (r_out * math.cos(a), r_out * math.sin(a), z),
+                (-math.cos(a), -math.sin(a), 0),
+                TUBE["t"],
+                eng,
+                "left_upper_arm_tube",
+                nut,
+                load,
+            )
+            for a in angs
+        ]
     out.append(
         made(
-            "left_shoulder_yaw_ring",
+            "left_upper_arm_tube",
             L,
-            "al7075",
-            y_ring,
-            ifaces=[ear_face("left_shoulder_yaw", YAW_M, ym, "z", -1)],
+            "al6061",
+            tube,
+            "stock",
+            ifaces=[
+                bore("left_shoulder_yaw", (0, 0, t_top - BUSH["h"] / 2), "z", 2 * r_in, BUSH["h"])
+            ],
+            extra={"clip": (-TUBE["od"] / 2, 0.0, w_z)},
+            notes=f"6061-T6 round tube {TUBE['od']:.0f} x {TUBE['t']:.0f} mm, cut and drilled",
         )
-    )
-
-    # --- upper arm: frame on the yaw joint (the yaw motor centred at um, output down): a hub on
-    # its output through the ring, a ring on the hub, and from the ring down the arm's outer side
-    # a strap that is the elbow motor's ring (on its front face, output outward +y); a printed
-    # cover round it all. The strap runs down behind the elbow, so the forearm folds clear of it
-    L = "left_upper_arm_link"
-    el = j["left_elbow"]
-    em = mounts.get("left_elbow", el)  # the elbow motor's centre (skeleton.yaml motor_mounts)
-    fm = (0.0, em[1] - el[1], 0.0)  # and in the forearm's frame
-    um = (0.0, 0.0, ym[2] - j["left_shoulder_yaw"][2])  # skeleton.yaml motor_mounts
-    uhub, u_top, u_relief = out_hub(
-        YAW_M, um, "z", -1, spec(YAW_M)["ear"] + yt, d=hub_d(YAW_M, 46.0)
     )
     out.append(
-        made(
-            "left_upper_arm_hub",
+        Part(
+            "left_upper_arm_bushing",
             L,
-            "al7075",
-            uhub,
-            ifaces=[output_face("left_shoulder_yaw", YAW_M, um, "z", -1)],
-        )
-    )
-    # the ring on the yaw hub (7075); 6 mm round a small hub (an RS10P's Ø34 output), which it
-    # bends round under a hand load (4 mm: SF 1.2; 5 mm: 2.2; 6 mm: 4.0)
-    ut = 6.0 if spec(YAW_M)["output_d"] < 40 else 4.0
-    ring_top, _ = output_plate(
-        YAW_M,
-        cut(disc(84), disc(16)),
-        um,
-        "z",
-        -1,
-        ut,
-        at=u_top,
-        d=u_relief,
-    )
-    _, groove, zh, _ = zero_stop(YAW_M, um, "z", "left_shoulder_yaw", True, *PIN_YAW)
-    uf = um[2] - u_top  # the ring's face toward the yaw ring
-    ring_top = ring_top - bprism(groove, "z", uf - 3, uf + 1) - bprism(zh, "z", uf - ut - 1, uf + 1)
-    out.append(made("left_upper_arm_ring", L, "al7075", ring_top))
-    ring_bot = um[2] - u_top - ut  # the ring's underside
-    # the strap (7075): a hand load bends it out of its plane (cad/fea.py); 5 mm with a small
-    # elbow motor, whose stiffer upper arm ring above it carries more of that
-    et = 5.0 if spec(ELBOW_M)["output_d"] < 40 else 6.0
-    strap = rounded(
-        union2(
-            disc(96, xz(el)),
-            slot(36, (-12, el[2]), (-12, ring_bot - 18)),
-            rect(-30, 30, ring_bot - 22, ring_bot),
-        )
-    )
-    e_pins, _, _, e_zp = zero_stop(ELBOW_M, em, "y", "left_elbow", True, *PIN_ELBOW)
-    # harness clips: the shoulder yaw loop's, high on the strap, and the elbow loop's, behind it
-    s_avoid = [disc(spec(ELBOW_M)["output_d"] + 2, xz(el)), ring_band(ELBOW_M, em, "y"), e_zp]
-    s_clips = [
-        clip_spot(strap, (-12.0, ring_bot - 20), s_avoid, min_r=0),
-        clip_spot(strap, xz(el), s_avoid, min_r=50),
-    ]
-    strap = cut(
-        strap,
-        lighten(
-            strap,
-            keep=[ring_band(ELBOW_M, em, "y"), rect(-30, 30, ring_bot - 12, ring_bot)]
-            + [disc(CLIP_PAD, c) for c in s_clips],
-        ),
-        *[disc(CLIP_HOLE, c) for c in s_clips],
-    )
-    strap, s_front = front_ring(ELBOW_M, em, "y", 1, t=et, outline=strap, pocket=False)
-    strap = strap - bprism(e_pins, "y", em[1] + s_front - 4, em[1] + s_front + 1)
-    out.append(
-        made(
-            "left_upper_arm_strap",
-            L,
-            "al7075",
-            strap,
-            ifaces=[ear_face("left_elbow", ELBOW_M, em, "y", 1)],
+            "pom",
+            cyl(2 * r_in, BUSH["h"], "z", (0, 0, t_top - BUSH["h"] / 2))
+            - cyl(COLLAR["d"] + 0.2, BUSH["h"] + 1, "z", (0, 0, t_top - BUSH["h"] / 2)),
+            "cnc",
+            notes="acetal (POM) plain bushing, pressed into the tube: the yaw's far-end support",
         )
     )
 
@@ -551,7 +730,7 @@ def parts() -> list[Part]:
     )
     # the frame: a 6 mm strap on the hub, down the outside of the forearm (outboard of the upper
     # arm's strap) to a bracket on the wrist RS00's rear face, by its 4 x M3 rear holes
-    ft = 5.0  # (4 mm with the elbow yoke: SF 1.9 under the wrist yaw's torque)
+    ft = 6.0  # (6 mm: the wrist bracket's screws tap into its lower edge; 4 mm read SF 1.9)
     cup_top = wr[2] + t00 / 2  # the wrist motor's rear face
     bt = 3.5  # the bracket
     fy0, fy1 = fm[1] + out_y, fm[1] + out_y + ft
@@ -581,7 +760,7 @@ def parts() -> list[Part]:
     frame, _ = output_plate(ELBOW_M, frame, fm, "y", 1, ft, at=out_y, d=f_relief)
     frame = frame - bprism(groove, "y", fy0 - 1, fy0 + 3) - bprism(zh, "y", fy0 - 1, fy1 + 1)
     out.append(made("left_forearm_frame", "left_forearm_link", "al7075", frame))
-    brk = rounded(union2(disc(d00 + 6), rect(-22, 22, 0, fy1)))
+    brk = rounded(union2(disc(d00 + 6), rect(-22, 22, far - 1.0, fy1)))  # both plates
     rear_pcd = _acts["RS00"]["holes"]["rear"]["pcd"]
     rear_holes = circles(3.4, circle_pts(4, rear_pcd, phase=np.pi / 4))
     brk = cut(brk, disc(20), rear_holes)
@@ -590,6 +769,10 @@ def parts() -> list[Part]:
     # one)
     tab = bprism(
         rect(-21.5, 21.5, fy0 + 0.5, fy1 - 0.5, r=0), "z", cup_top + bt - 0.1, cup_top + bt + 1
+    ).fuse(
+        bprism(
+            rect(-21.5, 21.5, far - 0.5, near - 0.5, r=0), "z", cup_top + bt - 0.1, cup_top + bt + 1
+        )
     )
     out.append(
         made(
@@ -602,13 +785,107 @@ def parts() -> list[Part]:
         )
     )
 
-    # --- the elbow yoke: the forearm also rides on the elbow motor's rear end, so a hand load
-    # reaches the upper arm through two bearings a motor length apart instead of bending the
-    # motor's own output bearing. A stub on the motor's rear face (its 4 x M3) carries an idler
-    # ball bearing; a plate on the forearm holds the bearing and joins the frame by a bridge
-    # under the motor, outside the strap's disc (the strap stays behind the folding forearm).
-    if spec(ELBOW_M)["holes"].get("rear"):
-        out += elbow_yoke(em, fm, fy0)
+    # --- the forearm's inner plate: the idler on the clevis's stub, down the forearm's inner side
+    # to the wrist bracket, and a box-section bridge under the elbow motor to the frame, so the
+    # forearm is a closed frame (two plates, the bridge, the bracket)
+    y_mid = (near + far) / 2
+    out.append(
+        Part(
+            "left_elbow_idler",
+            "left_forearm_link",
+            "bought",
+            cyl(IDLER["D"], IDLER["B"], "y", (0, y_mid, 0))
+            - cyl(IDLER["d"], IDLER["B"] + 1, "y", (0, y_mid, 0)),
+            "bought",
+            mass_g=IDLER["mass_g"],
+            notes=f"{IDLER['name']} ball bearing: the elbow's idler on the clevis stub",
+        )
+    )
+    y0, y1 = far - 1.0, near
+    b_sk = rect(*YOKE_BRIDGE)
+    in_sk = rounded(
+        union2(
+            hull(disc(IDLER["D"] + 2 * YOKE_T), b_sk),
+            slot(26, (0, YOKE_BRIDGE[2]), (0, cup_top + bt + 12)),
+            foot,
+        ),
+        inside=8.0,
+    )
+    in_sk = cut(in_sk, lighten(in_sk, keep=[disc(IDLER["D"] + 4), b_sk, foot], pitch=16, rim=5))
+    in_sk = cut(in_sk, disc(IDLER["D"] - 6), rect(-100, 100, cup_top - 100, cup_top + bt, r=0))
+    # 4 mm on the motor side, full depth (the bearing's width and lip) round the bearing and at
+    # the foot, where the wrist bracket's screws tap into its edge
+    web_t = 4.0
+    inner = bplate(in_sk, "y", y1 - web_t / 2, web_t)
+    full = in_sk & union2(disc(IDLER["D"] + 2 * YOKE_T), foot)
+    inner = inner.fuse(bplate(full, "y", (y0 + y1) / 2, y1 - y0))
+    inner = inner - bprism(disc(IDLER["D"]), "y", far, y1 + 1)  # the bearing's seat
+    x0, x1, z0, z1 = YOKE_BRIDGE
+    bridge = bprism(b_sk, "y", y0, fy0) - bprism(
+        rect(x0 + 2.5, x1 - 2.5, z0 + 2.5, z1 - 2.5, r=1.0), "y", y1 + 4, fy0 - 9
+    )
+    out.append(
+        made(
+            "left_forearm_inner",
+            "left_forearm_link",
+            "al7075",
+            inner.fuse(bridge),
+            ifaces=[bore("left_elbow", (0, y_mid, 0), "y", IDLER["D"], IDLER["B"])],
+            extra={
+                "clip": (0.0, y_mid, 0.0),  # out of the idler's bore
+                "fea_solid": to_manifold(inner.fuse(bprism(b_sk, "y", y0, fy0 + 1))),
+            },
+        )
+    )
+
+    # the frame screws onto the bridge's solid end (two M3), and the wrist bracket up into both
+    # plates' lower edges (two M3 each)
+    wrist_load = ["hand", ("torque", "left_wrist_yaw")]
+    zb = (z0 + z1) / 2
+    bolts += [
+        Bolt(
+            "forearm frame to bridge",
+            "M3",
+            (x, fy1, zb),
+            (0, -1, 0),
+            ft,
+            7.0,
+            "left_forearm_frame",
+            "left_forearm_inner",
+            wrist_load,
+            via="cyl",
+            dowels=1,
+        )
+        for x in (x0 + 4.5, x1 - 4.5)
+    ]
+    bolts.append(  # the joint's dowel, between the two screws
+        Bolt(
+            "forearm bridge dowel",
+            "D4",
+            ((x0 + x1) / 2, fy1, zb),
+            (0, -1, 0),
+            ft,
+            6.0,
+            "left_forearm_frame",
+            "left_forearm_inner",
+        )
+    )
+    for y, nut in (((fy0 + fy1) / 2, "left_forearm_frame"), ((y0 + y1) / 2, "left_forearm_inner")):
+        bolts += [
+            Bolt(
+                f"wrist bracket to {nut.removeprefix('left_forearm_')}",
+                "M3",
+                (x, y, cup_top),
+                (0, 0, 1),
+                bt,
+                7.0,
+                "left_wrist_bracket",
+                nut,
+                wrist_load,
+                via="face" if nut.endswith("frame") else "cyl",
+            )
+            for x in (-17.0, 17.0)
+        ]
 
     # --- wrist: frame on the wrist yaw joint (RS00 centred here, output face down). The pitch
     # servo hangs from the RS00's output in a printed cradle, its case running up from its shaft
@@ -680,7 +957,7 @@ def parts() -> list[Part]:
         made("left_hand_mount", "left_palm_link", "al7075", bplate(plate, "z", plate_z + 2, 4.0))
     )
     out.append(hand("left", plate_z))
-    return out
+    return apply_bolts(out, bolts)
 
 
 def hand(side: str, plate_z: float) -> Part:

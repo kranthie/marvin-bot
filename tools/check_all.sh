@@ -8,6 +8,7 @@ pytest -q tests
 python -m cad.build --check
 python -m cad.export --check
 python -m cad.covers --check
+python -m cad.covers --snaps
 python -m cad.build > /dev/null  # meshes (git-ignored) for the MuJoCo checks
 python tools/check_description.py
 python tools/bom/summary.py

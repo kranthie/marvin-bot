@@ -228,7 +228,12 @@ class Model:
         rhs = np.zeros(m + 6)
         rhs[m : m + 3] = force
         rhs[m + 3 :] = m_c
-        u = P @ self._direct(a, rhs)
+        q = self._direct(a, rhs)
+        u = P @ q
+        self.rigid = (c, q[m : m + 3], q[m + 3 :])  # the loaded set's centre, shift, rotation
+        # each held patch's reaction (N): how the load shares between the supports
+        f_int = self.K @ u
+        self.reactions = [f_int[self._patch_dofs([p])[0]].sum(axis=0) for p in held]
         vm = self.smooth(self._von_mises(u))
         near = np.zeros(self.mesh.t.shape[1], bool)
         near[self.f2t[hmask]] = True  # the clamp makes stress there that a bolted face doesn't
@@ -361,6 +366,45 @@ def _setup():
     return mass, peak, joints, origin, parts
 
 
+ARM_LINKS = ("left_shoulder_pitch_link", "left_shoulder_roll_link", "left_upper_arm_link")
+ARM_LINKS += ("left_forearm_link",)
+
+
+def arm_stiffness(size: float = 3.0, newtons: float = 10.0) -> dict:
+    """The arm structure's deflection at the palm (mm) under `newtons` there along x, y and z,
+    arm hanging, each link's compliance from its own solve (held at its parent joint, loaded at
+    its child's) added in series: shift plus rotation times the lever to the palm. The motors
+    and their bearings count as rigid, so this is the structure's share only."""
+    mass, peak, joints, origin, parts = _setup()
+    child = {v["parent"]: k for k, v in joints.items() if not k.startswith("right_")}
+    parent = {v["child"]: k for k, v in joints.items()}
+    hand = origin["left_palm_link"] + np.array([0, 0, -60.0])
+    gs = groups(parts)
+    out = {}
+    for link in ARM_LINKS:
+        group = gs[link]
+        o = origin[link]
+        patches: dict[str, list] = {}
+        for p in group:
+            for i in p.extra.get("ifaces", []):
+                kw = {k: i[k] for k in ("r0", "r1", "span", "rigid") if k in i}
+                patches.setdefault(i["joint"], []).append(
+                    Patch(i["kind"], i["centre"], i["axis"], **kw)
+                )
+        held = patches[parent[link]]
+        loaded = patches[child[link]]
+        model = Model(group, size=size)
+        rows = []
+        for k in range(3):
+            f = np.zeros(3)
+            f[k] = newtons
+            model.solve(held, loaded, f, np.zeros(3), hand - o)
+            c, u, th = model.rigid
+            rows.append(u + np.cross(th, hand - o - c))
+        out[link] = np.array(rows)  # row k: the palm's displacement under a load along k
+    return out
+
+
 def groups(parts) -> dict[str, list]:
     """The metal parts of each link (left side and centre), or of a separate group (a crank)."""
     out: dict[str, list] = {}
@@ -491,11 +535,22 @@ def main() -> int:
     ap.add_argument("--size", type=float, default=3.0, help="mesh size, mm")
     ap.add_argument("--where", action="store_true", help="where each part's peak is (link frame)")
     ap.add_argument(
+        "--stiffness", action="store_true", help="the arm's deflection at the palm, 10 N"
+    )
+    ap.add_argument(
         "--no-idler",
         action="store_true",
         help="the yokes' idler bearings carry nothing (a loose idler): the motor output alone",
     )
     args = ap.parse_args()
+    if args.stiffness:
+        res = arm_stiffness(args.size)
+        total = sum(res.values())
+        print("palm deflection under 10 N (mm), structure only; motors rigid")
+        print(f"{'link':28} {'x':>6} {'y':>6} {'z':>6}")
+        for link, r in [*res.items(), ("total", total)]:
+            print(f"{link:28} " + " ".join(f"{np.linalg.norm(r[k]):6.3f}" for k in range(3)))
+        return 0
     mass, peak, joints, origin, parts = _setup()
     worst_sf = np.inf
     print(f"robot {mass:.1f} kg; target SF {TARGET} on yield (smoothed von Mises)")
@@ -510,10 +565,15 @@ def main() -> int:
         model = Model(group, size=args.size)
         own = model.owner
         patches = {}
+        # --no-idler: a joint's bearing patches ("cyl") dropped wherever the same joint also has a
+        # motor face in the group, so the motor's output alone carries it
+        faces = {
+            i["joint"] for p in group for i in p.extra.get("ifaces", []) if i["kind"] == "face"
+        }
         for p in group:
-            if args.no_idler and p.name.endswith("_yoke"):
-                continue
             for i in p.extra.get("ifaces", []):
+                if args.no_idler and i["kind"] == "cyl" and i["joint"] in faces:
+                    continue
                 kw = {k: i[k] for k in ("r0", "r1", "span", "rigid") if k in i}
                 patches.setdefault(i["joint"], []).append(
                     Patch(i["kind"], i["centre"], i["axis"], **kw)

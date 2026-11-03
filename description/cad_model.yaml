@@ -1216,33 +1216,42 @@ left_shoulder_roll_hub:
   com: [0.0328, 0.0, 0.0]
   inertia: [1.605e-06, 8.232e-07, 8.232e-07, 0.0, 0.0, 0.0]
   size_mm: [5.0, 34.2, 34.2]
-left_shoulder_roll_front:
-  link: left_shoulder_roll_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.12348
-  com: [0.0392372, -0.0001056, -0.0304817]
-  inertia: [0.000319494, 0.000214017, 0.000106266, -1.9e-08, 2.254e-07, 4.509e-07]
-  size_mm: [7.0, 112.0, 151.8]
 left_shoulder_roll_front_clip:
   link: left_shoulder_roll_link
   material: tpu
   process: print
   budget: arm_structure
   mass: 0.00157
-  com: [0.0388, -0.0485843, -0.041168]
-  inertia: [7.92e-08, 4.62e-08, 7.77e-08, 0.0, 0.0, 2.13e-08]
-  size_mm: [12.0, 25.9, 19.7]
+  com: [0.0388, -0.0385737, -0.0251749]
+  inertia: [7.92e-08, 5.13e-08, 7.26e-08, 0.0, 0.0, -2.43e-08]
+  size_mm: [12.0, 25.6, 21.5]
+left_shoulder_roll_front:
+  link: left_shoulder_roll_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.07611
+  com: [0.039198, -0.0001712, -0.0033091]
+  inertia: [8.1072e-05, 4.45311e-05, 3.70449e-05, -1.85e-08, 1.45e-08, 9.68e-08]
+  size_mm: [7.0, 86.0, 89.7]
 left_shoulder_roll_top:
   link: left_shoulder_roll_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.04178
-  com: [-0.0024211, 0.0, -0.04845]
-  inertia: [2.21153e-05, 1.82994e-05, 4.03712e-05, 0.0, 0.0, 0.0]
-  size_mm: [80.3, 90.0, 2.5]
+  mass: 0.08164
+  com: [0.0096916, 0.0, -0.0448268]
+  inertia: [3.36253e-05, 4.26853e-05, 7.14367e-05, 0.0, -4.2813e-06, 0.0]
+  size_mm: [89.9, 89.9, 19.0]
+left_shoulder_yaw_collar:
+  link: left_shoulder_roll_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.03596
+  com: [0.0, 0.0, -0.0552553]
+  inertia: [1.92151e-05, 1.92151e-05, 3.6681e-05, 0.0, 0.0, 0.0]
+  size_mm: [74.0, 74.0, 18.0]
 left_shoulder_roll_idler_stub:
   link: left_shoulder_pitch_link
   material: al7075
@@ -1266,100 +1275,118 @@ left_shoulder_roll_yoke:
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.0476
-  com: [-0.0383661, 5.0e-07, -0.0203818]
-  inertia: [2.96678e-05, 2.04135e-05, 9.7742e-06, 0.0, 6.41e-08, -4.0e-10]
-  size_mm: [8.0, 49.0, 74.2]
-left_shoulder_yaw_ring:
-  link: left_shoulder_roll_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.06011
-  com: [0.0086933, 0.0, -0.110571]
-  inertia: [5.663e-05, 4.22039e-05, 9.8633e-05, 3.09e-08, 4.909e-07, 0.0]
-  size_mm: [91.9, 112.0, 7.0]
-left_upper_arm_hub:
+  mass: 0.04427
+  com: [-0.0383711, 5.0e-07, -0.0184378]
+  inertia: [2.66214e-05, 1.78954e-05, 9.2135e-06, 0.0, 5.8e-08, -4.0e-10]
+  size_mm: [8.0, 49.0, 71.2]
+left_upper_arm_bulkhead:
   link: left_upper_arm_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.00398
-  com: [0.0, 0.0, -0.0263]
-  inertia: [3.223e-07, 3.223e-07, 6.42e-07, 0.0, 0.0, 0.0]
-  size_mm: [34.2, 34.2, 2.0]
-left_upper_arm_ring:
+  mass: 0.04844
+  com: [-9.0e-07, 0.0, -0.0286614]
+  inertia: [1.38642e-05, 1.38635e-05, 2.74944e-05, 0.0, 0.0, 0.0]
+  size_mm: [67.0, 67.0, 6.0]
+left_upper_arm_cheek_out:
   link: left_upper_arm_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.07249
-  com: [-6.73e-05, -2.32e-05, -0.0307762]
-  inertia: [3.36291e-05, 3.37066e-05, 6.7008e-05, -3.03e-08, 1.27e-08, 4.4e-09]
-  size_mm: [83.9, 84.0, 6.0]
-left_upper_arm_strap:
+  mass: 0.06217
+  com: [-6.0e-07, 0.025787, -0.113352]
+  inertia: [4.05758e-05, 8.28477e-05, 4.24388e-05, 0.0, 4.03e-08, -1.3e-09]
+  size_mm: [96.0, 4.0, 95.9]
+left_upper_arm_cheek_in:
   link: left_upper_arm_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.09388
-  com: [-0.0010489, 0.0262804, -0.097271]
-  inertia: [0.00012762, 0.000182204, 5.49763e-05, 1.9e-09, 3.1712e-06, -3.27e-08]
-  size_mm: [96.0, 5.0, 129.7]
-left_forearm_hub:
-  link: left_forearm_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.00797
-  com: [0.0, 0.0273, 0.0]
-  inertia: [6.526e-07, 1.284e-06, 6.526e-07, 0.0, 0.0, 0.0]
-  size_mm: [34.2, 4.0, 34.2]
-left_forearm_frame:
-  link: left_forearm_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.07277
-  com: [-0.0015896, 0.0322294, -0.0247985]
-  inertia: [0.000100576, 0.000119744, 1.93874e-05, -6.9e-09, -3.6951e-06, 1.445e-07]
-  size_mm: [72.0, 5.0, 131.8]
-left_wrist_bracket:
-  link: left_forearm_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.02959
-  com: [0.0, 0.0025308, -0.09755]
-  inertia: [9.6065e-06, 8.0212e-06, 1.75672e-05, 0.0, 0.0, 0.0]
-  size_mm: [63.0, 65.8, 3.5]
+  mass: 0.03144
+  com: [0.0, -0.0373, -0.107116]
+  inertia: [1.07118e-05, 1.67649e-05, 6.1369e-06, 0.0, 0.0, 0.0]
+  size_mm: [54.0, 4.0, 67.5]
 left_elbow_idler_stub:
   link: left_upper_arm_link
   material: al7075
   process: cnc
   budget: arm_structure
   mass: 0.02296
-  com: [0.0, -0.0386527, -0.115]
+  com: [0.0, -0.0426527, -0.115]
   inertia: [3.1408e-06, 5.8748e-06, 3.1408e-06, 0.0, 0.0, 0.0]
   size_mm: [50.0, 11.0, 50.0]
+left_upper_arm_plug:
+  link: left_upper_arm_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.04193
+  com: [4.6e-06, -0.0034035, -0.0729591]
+  inertia: [2.48837e-05, 1.75317e-05, 3.98514e-05, 1.3e-09, -6.0e-10, -8.921e-07]
+  size_mm: [67.0, 68.8, 20.0]
+left_upper_arm_tube:
+  link: left_upper_arm_link
+  material: al6061
+  process: stock
+  budget: arm_structure
+  mass: 0.0799
+  com: [0.000649, 0.0, -0.0180861]
+  inertia: [0.000106264, 0.000104548, 9.35901e-05, 0.0, -1.4761e-06, 0.0]
+  size_mm: [70.0, 70.0, 93.8]
+left_upper_arm_bushing:
+  link: left_upper_arm_link
+  material: pom
+  process: cnc
+  budget: arm_structure
+  mass: 0.00822
+  com: [0.0, 0.0, 0.0243]
+  inertia: [4.2927e-06, 4.2927e-06, 8.4484e-06, 0.0, 0.0, 0.0]
+  size_mm: [67.0, 67.0, 10.0]
+left_forearm_hub:
+  link: left_forearm_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.00598
+  com: [0.0, 0.0268, 0.0]
+  inertia: [4.86e-07, 9.63e-07, 4.86e-07, 0.0, 0.0, 0.0]
+  size_mm: [34.2, 3.0, 34.2]
+left_forearm_frame:
+  link: left_forearm_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.09001
+  com: [-0.0014449, 0.0317374, -0.0246061]
+  inertia: [0.000123956, 0.000147581, 2.40353e-05, -1.45e-08, -4.3638e-06, 1.743e-07]
+  size_mm: [72.0, 6.0, 131.8]
+left_wrist_bracket:
+  link: left_forearm_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.03902
+  com: [0.0, -0.0079915, -0.09755]
+  inertia: [2.27067e-05, 9.6683e-06, 3.22954e-05, 0.0, 0.0, 0.0]
+  size_mm: [63.0, 85.6, 3.5]
 left_elbow_idler:
   link: left_forearm_link
   material: bought
   process: bought
   budget: arm_structure
   mass: 0.022
-  com: [0.0, -0.0428, 0.0]
+  com: [0.0, -0.0468, 0.0]
   inertia: [2.8272e-06, 5.4747e-06, 2.8272e-06, 0.0, 0.0, 0.0]
   size_mm: [37.0, 7.0, 37.0]
-left_forearm_yoke:
+left_forearm_inner:
   link: left_forearm_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.07079
-  com: [-0.0145881, -0.0306837, -0.0341752]
-  inertia: [7.91885e-05, 6.08623e-05, 4.85479e-05, 9.3781e-06, -1.64771e-05, 2.14616e-05]
-  size_mm: [58.5, 76.6, 87.5]
+  mass: 0.08215
+  com: [-0.0106738, -0.0347309, -0.0481221]
+  inertia: [0.000122335, 0.00010369, 5.98695e-05, 1.42504e-05, -5.1996e-06, 1.00481e-05]
+  size_mm: [58.5, 79.6, 120.3]
 left_wrist_cradle:
   link: left_wrist_link
   material: al7075
@@ -1477,33 +1504,42 @@ right_shoulder_roll_hub:
   com: [0.0328, 0.0, 0.0]
   inertia: [1.605e-06, 8.232e-07, 8.232e-07, 0.0, 0.0, 0.0]
   size_mm: [5.0, 34.2, 34.2]
-right_shoulder_roll_front:
-  link: right_shoulder_roll_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.12348
-  com: [0.0392372, 0.0001056, -0.0304817]
-  inertia: [0.000319494, 0.000214017, 0.000106266, 1.9e-08, 2.254e-07, -4.509e-07]
-  size_mm: [7.0, 112.0, 151.8]
 right_shoulder_roll_front_clip:
   link: right_shoulder_roll_link
   material: tpu
   process: print
   budget: arm_structure
   mass: 0.00157
-  com: [0.0388, 0.0485843, -0.041168]
-  inertia: [7.92e-08, 4.62e-08, 7.77e-08, 0.0, 0.0, -2.13e-08]
-  size_mm: [12.0, 25.9, 19.7]
+  com: [0.0388, 0.0385737, -0.0251749]
+  inertia: [7.92e-08, 5.13e-08, 7.26e-08, 0.0, 0.0, 2.43e-08]
+  size_mm: [12.0, 25.6, 21.5]
+right_shoulder_roll_front:
+  link: right_shoulder_roll_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.07611
+  com: [0.039198, 0.0001712, -0.0033091]
+  inertia: [8.1072e-05, 4.45311e-05, 3.70449e-05, 1.85e-08, 1.45e-08, -9.68e-08]
+  size_mm: [7.0, 86.0, 89.7]
 right_shoulder_roll_top:
   link: right_shoulder_roll_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.04178
-  com: [-0.0024211, 0.0, -0.04845]
-  inertia: [2.21153e-05, 1.82994e-05, 4.03712e-05, 0.0, 0.0, 0.0]
-  size_mm: [80.3, 90.0, 2.5]
+  mass: 0.08164
+  com: [0.0096916, 0.0, -0.0448268]
+  inertia: [3.36253e-05, 4.26853e-05, 7.14367e-05, 0.0, -4.2813e-06, 0.0]
+  size_mm: [89.9, 89.9, 19.0]
+right_shoulder_yaw_collar:
+  link: right_shoulder_roll_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.03596
+  com: [0.0, 0.0, -0.0552553]
+  inertia: [1.92151e-05, 1.92151e-05, 3.6681e-05, 0.0, 0.0, 0.0]
+  size_mm: [74.0, 74.0, 18.0]
 right_shoulder_roll_idler_stub:
   link: right_shoulder_pitch_link
   material: al7075
@@ -1527,100 +1563,118 @@ right_shoulder_roll_yoke:
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.0476
-  com: [-0.0383661, -5.0e-07, -0.0203818]
-  inertia: [2.96678e-05, 2.04135e-05, 9.7742e-06, 0.0, 6.41e-08, 4.0e-10]
-  size_mm: [8.0, 49.0, 74.2]
-right_shoulder_yaw_ring:
-  link: right_shoulder_roll_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.06011
-  com: [0.0086933, 0.0, -0.110571]
-  inertia: [5.663e-05, 4.22039e-05, 9.8633e-05, -3.09e-08, 4.909e-07, 0.0]
-  size_mm: [91.9, 112.0, 7.0]
-right_upper_arm_hub:
+  mass: 0.04427
+  com: [-0.0383711, -5.0e-07, -0.0184378]
+  inertia: [2.66214e-05, 1.78954e-05, 9.2135e-06, 0.0, 5.8e-08, 4.0e-10]
+  size_mm: [8.0, 49.0, 71.2]
+right_upper_arm_bulkhead:
   link: right_upper_arm_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.00398
-  com: [0.0, 0.0, -0.0263]
-  inertia: [3.223e-07, 3.223e-07, 6.42e-07, 0.0, 0.0, 0.0]
-  size_mm: [34.2, 34.2, 2.0]
-right_upper_arm_ring:
+  mass: 0.04844
+  com: [-9.0e-07, 0.0, -0.0286614]
+  inertia: [1.38642e-05, 1.38635e-05, 2.74944e-05, 0.0, 0.0, 0.0]
+  size_mm: [67.0, 67.0, 6.0]
+right_upper_arm_cheek_out:
   link: right_upper_arm_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.07249
-  com: [-6.73e-05, 2.32e-05, -0.0307762]
-  inertia: [3.36291e-05, 3.37066e-05, 6.7008e-05, 3.03e-08, 1.27e-08, -4.4e-09]
-  size_mm: [83.9, 84.0, 6.0]
-right_upper_arm_strap:
+  mass: 0.06217
+  com: [-6.0e-07, -0.025787, -0.113352]
+  inertia: [4.05758e-05, 8.28477e-05, 4.24388e-05, 0.0, 4.03e-08, 1.3e-09]
+  size_mm: [96.0, 4.0, 95.9]
+right_upper_arm_cheek_in:
   link: right_upper_arm_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.09388
-  com: [-0.0010489, -0.0262804, -0.097271]
-  inertia: [0.00012762, 0.000182204, 5.49763e-05, -1.9e-09, 3.1712e-06, 3.27e-08]
-  size_mm: [96.0, 5.0, 129.7]
-right_forearm_hub:
-  link: right_forearm_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.00797
-  com: [0.0, -0.0273, 0.0]
-  inertia: [6.526e-07, 1.284e-06, 6.526e-07, 0.0, 0.0, 0.0]
-  size_mm: [34.2, 4.0, 34.2]
-right_forearm_frame:
-  link: right_forearm_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.07277
-  com: [-0.0015896, -0.0322294, -0.0247985]
-  inertia: [0.000100576, 0.000119744, 1.93874e-05, 6.9e-09, -3.6951e-06, -1.445e-07]
-  size_mm: [72.0, 5.0, 131.8]
-right_wrist_bracket:
-  link: right_forearm_link
-  material: al7075
-  process: cnc
-  budget: arm_structure
-  mass: 0.02959
-  com: [0.0, -0.0025308, -0.09755]
-  inertia: [9.6065e-06, 8.0212e-06, 1.75672e-05, 0.0, 0.0, 0.0]
-  size_mm: [63.0, 65.8, 3.5]
+  mass: 0.03144
+  com: [0.0, 0.0373, -0.107116]
+  inertia: [1.07118e-05, 1.67649e-05, 6.1369e-06, 0.0, 0.0, 0.0]
+  size_mm: [54.0, 4.0, 67.5]
 right_elbow_idler_stub:
   link: right_upper_arm_link
   material: al7075
   process: cnc
   budget: arm_structure
   mass: 0.02296
-  com: [0.0, 0.0386527, -0.115]
+  com: [0.0, 0.0426527, -0.115]
   inertia: [3.1408e-06, 5.8748e-06, 3.1408e-06, 0.0, 0.0, 0.0]
   size_mm: [50.0, 11.0, 50.0]
+right_upper_arm_plug:
+  link: right_upper_arm_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.04193
+  com: [4.6e-06, 0.0034035, -0.0729591]
+  inertia: [2.48837e-05, 1.75317e-05, 3.98514e-05, -1.3e-09, -6.0e-10, 8.921e-07]
+  size_mm: [67.0, 68.8, 20.0]
+right_upper_arm_tube:
+  link: right_upper_arm_link
+  material: al6061
+  process: stock
+  budget: arm_structure
+  mass: 0.0799
+  com: [0.000649, 0.0, -0.0180861]
+  inertia: [0.000106264, 0.000104548, 9.35901e-05, 0.0, -1.4761e-06, 0.0]
+  size_mm: [70.0, 70.0, 93.8]
+right_upper_arm_bushing:
+  link: right_upper_arm_link
+  material: pom
+  process: cnc
+  budget: arm_structure
+  mass: 0.00822
+  com: [0.0, 0.0, 0.0243]
+  inertia: [4.2927e-06, 4.2927e-06, 8.4484e-06, 0.0, 0.0, 0.0]
+  size_mm: [67.0, 67.0, 10.0]
+right_forearm_hub:
+  link: right_forearm_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.00598
+  com: [0.0, -0.0268, 0.0]
+  inertia: [4.86e-07, 9.63e-07, 4.86e-07, 0.0, 0.0, 0.0]
+  size_mm: [34.2, 3.0, 34.2]
+right_forearm_frame:
+  link: right_forearm_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.09001
+  com: [-0.0014449, -0.0317374, -0.0246061]
+  inertia: [0.000123956, 0.000147581, 2.40353e-05, 1.45e-08, -4.3638e-06, -1.743e-07]
+  size_mm: [72.0, 6.0, 131.8]
+right_wrist_bracket:
+  link: right_forearm_link
+  material: al7075
+  process: cnc
+  budget: arm_structure
+  mass: 0.03902
+  com: [0.0, 0.0079915, -0.09755]
+  inertia: [2.27067e-05, 9.6683e-06, 3.22954e-05, 0.0, 0.0, 0.0]
+  size_mm: [63.0, 85.6, 3.5]
 right_elbow_idler:
   link: right_forearm_link
   material: bought
   process: bought
   budget: arm_structure
   mass: 0.022
-  com: [0.0, 0.0428, 0.0]
+  com: [0.0, 0.0468, 0.0]
   inertia: [2.8272e-06, 5.4747e-06, 2.8272e-06, 0.0, 0.0, 0.0]
   size_mm: [37.0, 7.0, 37.0]
-right_forearm_yoke:
+right_forearm_inner:
   link: right_forearm_link
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.07079
-  com: [-0.0145881, 0.0306837, -0.0341752]
-  inertia: [7.91885e-05, 6.08623e-05, 4.85479e-05, -9.3781e-06, -1.64771e-05, -2.14616e-05]
-  size_mm: [58.5, 76.6, 87.5]
+  mass: 0.08215
+  com: [-0.0106738, 0.0347309, -0.0481221]
+  inertia: [0.000122335, 0.00010369, 5.98695e-05, -1.42504e-05, -5.1996e-06, -1.00481e-05]
+  size_mm: [58.5, 79.6, 120.3]
 right_wrist_cradle:
   link: right_wrist_link
   material: al7075
@@ -2170,24 +2224,42 @@ left_shoulder_cover:
   com: [-0.0087289, 0.042875, 0.0177692]
   inertia: [4.1456e-06, 4.7351e-06, 4.6467e-06, -3.359e-07, -9.199e-07, 7.765e-07]
   size_mm: [66.3, 63.0, 104.2]
-left_upper_arm_cover:
+left_upper_arm_cover_front:
   link: left_upper_arm_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02167
-  com: [-0.009239, 0.0005124, -0.0661037]
-  inertia: [3.16468e-05, 3.50128e-05, 4.8513e-05, 7.365e-07, -5.3282e-06, 3.939e-07]
-  size_mm: [103.6, 96.7, 81.7]
-left_forearm_cover:
+  mass: 0.01974
+  com: [0.0262997, -0.0007406, -0.0291235]
+  inertia: [3.87869e-05, 2.35404e-05, 2.43095e-05, -1.0981e-06, 8.783e-07, -3.926e-07]
+  size_mm: [60.0, 92.7, 106.8]
+left_upper_arm_cover_back:
+  link: left_upper_arm_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.02298
+  com: [-0.0305111, -0.0002058, -0.0429631]
+  inertia: [5.62725e-05, 3.94047e-05, 2.51857e-05, 1.5325e-06, -3.7906e-06, 1.828e-07]
+  size_mm: [53.0, 92.7, 141.3]
+left_forearm_cover_front:
   link: left_forearm_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02407
-  com: [-0.0011365, -0.00218, -0.106475]
-  inertia: [3.48494e-05, 3.1322e-05, 3.9104e-05, -1.4664e-06, 4.97e-07, 6.163e-07]
-  size_mm: [76.5, 90.4, 80.2]
+  mass: 0.01428
+  com: [0.0228125, -0.0075678, -0.106591]
+  inertia: [2.33125e-05, 9.8159e-06, 1.77846e-05, -6.545e-07, -4.95e-07, 6.204e-07]
+  size_mm: [47.9, 95.6, 80.2]
+left_forearm_cover_back:
+  link: left_forearm_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.01296
+  com: [-0.0257648, -0.0079784, -0.106083]
+  inertia: [2.19943e-05, 8.9316e-06, 1.63229e-05, 2.254e-07, 7.201e-07, 7.082e-07]
+  size_mm: [38.6, 95.6, 80.2]
 left_toe_cover:
   link: left_foot_link
   material: petg
@@ -2233,24 +2305,42 @@ right_shoulder_cover:
   com: [-0.0087289, -0.042875, 0.0177692]
   inertia: [4.1456e-06, 4.7351e-06, 4.6467e-06, 3.359e-07, -9.199e-07, -7.765e-07]
   size_mm: [66.3, 63.0, 104.2]
-right_upper_arm_cover:
+right_upper_arm_cover_front:
   link: right_upper_arm_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02167
-  com: [-0.009239, -0.0005124, -0.0661037]
-  inertia: [3.16468e-05, 3.50128e-05, 4.8513e-05, -7.365e-07, -5.3282e-06, -3.939e-07]
-  size_mm: [103.6, 96.7, 81.7]
-right_forearm_cover:
+  mass: 0.01974
+  com: [0.0262997, 0.0007406, -0.0291235]
+  inertia: [3.87869e-05, 2.35404e-05, 2.43095e-05, 1.0981e-06, 8.783e-07, 3.926e-07]
+  size_mm: [60.0, 92.7, 106.8]
+right_upper_arm_cover_back:
+  link: right_upper_arm_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.02298
+  com: [-0.0305111, 0.0002058, -0.0429631]
+  inertia: [5.62725e-05, 3.94047e-05, 2.51857e-05, -1.5325e-06, -3.7906e-06, -1.828e-07]
+  size_mm: [53.0, 92.7, 141.3]
+right_forearm_cover_front:
   link: right_forearm_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02407
-  com: [-0.0011365, 0.00218, -0.106475]
-  inertia: [3.48494e-05, 3.1322e-05, 3.9104e-05, 1.4664e-06, 4.97e-07, -6.163e-07]
-  size_mm: [76.5, 90.4, 80.2]
+  mass: 0.01428
+  com: [0.0228125, 0.0075678, -0.106591]
+  inertia: [2.33125e-05, 9.8159e-06, 1.77846e-05, 6.545e-07, -4.95e-07, -6.204e-07]
+  size_mm: [47.9, 95.6, 80.2]
+right_forearm_cover_back:
+  link: right_forearm_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.01296
+  com: [-0.0257648, 0.0079784, -0.106083]
+  inertia: [2.19943e-05, 8.9316e-06, 1.63229e-05, -2.254e-07, 7.201e-07, -7.082e-07]
+  size_mm: [38.6, 95.6, 80.2]
 right_toe_cover:
   link: right_foot_link
   material: petg

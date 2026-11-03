@@ -214,7 +214,7 @@ limbs:
       crosses: [left_shoulder_yaw]
       service_loop_m: 0.18
       clips:
-      - [left_shoulder_roll_front_clip, left_upper_arm_strap]
+      - [left_shoulder_roll_front_clip, left_upper_arm_tube]
       current_a: 2.3
       power_awg: 16
       signals: [left_arm, servo]
@@ -224,7 +224,7 @@ limbs:
       crosses: [left_elbow]
       service_loop_m: 0.08
       clips:
-      - [left_upper_arm_strap, left_forearm_frame]
+      - [left_elbow_idler_stub, left_forearm_inner]
       current_a: 1.1
       power_awg: 16
       signals: [left_arm, servo]
@@ -282,7 +282,7 @@ limbs:
       crosses: [right_shoulder_yaw]
       service_loop_m: 0.18
       clips:
-      - [right_shoulder_roll_front_clip, right_upper_arm_strap]
+      - [right_shoulder_roll_front_clip, right_upper_arm_tube]
       current_a: 2.3
       power_awg: 16
       signals: [right_arm, servo]
@@ -292,7 +292,7 @@ limbs:
       crosses: [right_elbow]
       service_loop_m: 0.08
       clips:
-      - [right_upper_arm_strap, right_forearm_frame]
+      - [right_elbow_idler_stub, right_forearm_inner]
       current_a: 1.1
       power_awg: 16
       signals: [right_arm, servo]

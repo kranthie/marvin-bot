@@ -54,6 +54,7 @@ NOT_DRAWN = {"fasteners", "limb_harness"}
 CAD_COLOURS = {  # machined aluminium, printed shells and soles, bought hardware
     "cnc": "0.72 0.74 0.77 1",
     "service": "0.72 0.74 0.77 1",
+    "stock": "0.72 0.74 0.77 1",
     "print": "0.17 0.18 0.20 1",
     "bought": "0.45 0.45 0.47 1",
     "cover": "0.88 0.89 0.91 1",

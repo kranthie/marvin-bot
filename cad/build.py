@@ -12,8 +12,8 @@ meshes.
 Checks that machined parts fit the desktop mill (MILL_MM: its usable area with the tool changer
 fitted, which takes a strip off one side of the bed, so either of two areas, and the stock
 thickness) and printed parts fit the printer (PRINT_MM); parts that don't are listed to be
-split. Parts marked "service" (flat plates cut by an online laser or water-jet service) are not
-size-checked.
+split. Parts marked "service" (flat plates cut by an online laser or water-jet service) and
+"stock" (bought tube cut to length and drilled with a printed jig) are not size-checked.
 
 Usage:
   python -m cad.build            # write meshes and cad_model.yaml, print the part table

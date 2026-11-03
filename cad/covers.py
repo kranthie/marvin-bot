@@ -179,6 +179,52 @@ def wrap(solids, keep, cut=(), extra: float = 0.0):
     return skin
 
 
+# PETG snap hooks joining two shell halves (cantilever, constant section): length, thickness,
+# width, the catch's undercut (mm), and PETG's modulus and the strain allowed for repeated
+# assembly (about two-thirds of its ~4.5% yield strain)
+SNAP = dict(L=10.0, h=1.6, w=6.0, y=0.8, lead_deg=30.0, mu=0.3)
+PETG_E, PETG_STRAIN = 2100.0, 0.03
+
+
+def snap_report(s: dict = SNAP) -> dict:
+    """A snap hook's peak strain, the force to deflect it and to push the halves together, and
+    the force its square catch holds before the hook shears (PETG between layers, 25 MPa)."""
+    eps = 1.5 * s["h"] * s["y"] / s["L"] ** 2
+    p = s["w"] * s["h"] ** 2 * PETG_E * eps / (6 * s["L"])
+    ta = np.tan(np.radians(s["lead_deg"]))
+    push = p * (s["mu"] + ta) / (1 - s["mu"] * ta)
+    hold = 25.0 * s["w"] * s["h"]
+    return dict(strain=eps, deflect=p, push=push, hold=hold, ok=eps <= PETG_STRAIN)
+
+
+def snap_halves(name: str, link: str, skin, zs, pin=None) -> list:
+    """A sleeve `skin` split at x = 0 into a front and a back half, joined by a snap hook on each
+    side at each height in `zs`: a tab on the front half's inside reaching across the seam, its
+    catch through a window in the back half. `pin`: (x from, x to, y, z) of a 4 mm locating peg
+    from the front half's inside along x into a hole in the part under it.
+    Returns (name, link, solid) for each half."""
+    front, back = skin ^ half("x", 1, 0.0), skin ^ half("x", -1, 0.0)
+    s = SNAP
+    for z in zs:
+        sl = skin ^ box((1.0, BIG, 1.0), (0, 0, z))  # the skin where the seam crosses height z
+        lo, hi = sl.bounding_box()[1], sl.bounding_box()[4]
+        for edge, sgn in ((hi, 1), (lo, -1)):
+            yin = edge - sgn * (SKIN + 0.2)  # just inside the wall
+            yc = yin - sgn * s["h"] / 2
+            tab = box((s["L"] + 4.0, s["h"], s["w"]), (-(s["L"] - 4.0) / 2, yc, z))
+            catch = box(
+                (2.0, s["y"] + s["h"], s["w"]),
+                (-s["L"] + 1.0, yin - sgn * (s["h"] - s["y"]) / 2 + sgn * s["y"] / 2, z),
+            )
+            front = front + tab + catch
+            window = box((2.6, 4.0, s["w"] + 0.6), (-s["L"] + 1.0, edge, z))
+            back = back - window
+    if pin is not None:
+        x0, x1, y, z = pin
+        front = front + cyl(4.0, x1 - x0, "x", ((x0 + x1) / 2, y, z))
+    return [(f"{name}_front", link, front), (f"{name}_back", link, back)]
+
+
 def half(axis: str, sign: int, at: float = 0.0, lo=None, hi=None):
     """The half-space beyond `at` along `axis` (sign +1: coordinate > at; -1: coordinate < at),
     optionally cut to lo < z < hi."""
@@ -358,25 +404,40 @@ def parts() -> list[Part]:
     # the yaw motor's centre in the upper arm's frame (skeleton.yaml motor_mounts)
     yaw_mount = skel.get("motor_mounts", {}).get("left_shoulder_yaw", {}).get("xyz")
     um_z = (yaw_mount[2] * 1000 - j["left_shoulder_yaw"][2]) if yaw_mount else 0.0
-    band = half("z", -1, um_z - t_yaw / 2 - 8) ^ half("z", 1, el[2] + d_elbow / 2 + 6)
+    # with a tube upper arm (cad/arm.py) the sleeve runs up the tube to 3 mm under its top, which
+    # turns under the roll link's plates
+    tube = [p for p in arm.parts() if p.name == "left_upper_arm_tube"]
+    top = tube[0].solid.bounding_box()[5] - 3.0 if tube else um_z - t_yaw / 2 - 8
+    band = half("z", -1, top) ^ half("z", 1, el[2] + d_elbow / 2 + 6)
     # and down the back of the elbow motor: the forearm swings forward, never back
-    elbow_back = half("z", -1, um_z - t_yaw / 2 - 8) ^ half("z", 1, el[2]) ^ half("x", -1, -24)
-    add(
-        "left_upper_arm_cover",
-        "left_upper_arm_link",
-        wrap(on("left_upper_arm_link"), band + elbow_back),
-    )
+    elbow_back = half("z", -1, top) ^ half("z", 1, el[2]) ^ half("x", -1, -24)
+    ua = wrap(on("left_upper_arm_link"), band + elbow_back)
+    if tube:  # two snap-together halves, located by a peg into the tube's front
+        r_t = arm.TUBE["od"] / 2
+        z_lo = el[2] + d_elbow / 2 + 12
+        zs = (top - 12, (top + z_lo) / 2, z_lo)
+        for n, lk, s in snap_halves(
+            "left_upper_arm_cover",
+            "left_upper_arm_link",
+            ua,
+            zs,
+            pin=(r_t - 4.0, r_t + GAP, 0.0, arm.PIN_Z),
+        ):
+            add(n, lk, s)
+    else:
+        add("left_upper_arm_cover", "left_upper_arm_link", ua)
     wr = j["left_wrist_yaw"]
-    add(
-        "left_forearm_cover",
-        "left_forearm_link",
-        wrap(
-            on("left_forearm_link"),
-            # its top no higher than below an RS06 (Ø85): a smaller elbow motor would let it
-            # reach up into the shoulder roll link with the arm forward and the elbow bent
-            half("z", -1, -max(d_elbow, 85.0) / 2 - 26) ^ half("z", 1, wr[2] - t00 / 2 + 2),
-        ),
+    f_top, f_bot = -max(d_elbow, 85.0) / 2 - 26, wr[2] - t00 / 2 + 2
+    fa = wrap(
+        on("left_forearm_link"),
+        # its top no higher than below an RS06 (Ø85): a smaller elbow motor would let it
+        # reach up into the shoulder roll link with the arm forward and the elbow bent
+        half("z", -1, f_top) ^ half("z", 1, f_bot),
     )
+    for n, lk, s in snap_halves(
+        "left_forearm_cover", "left_forearm_link", fa, (f_top - 12, (f_top + f_bot) / 2, f_bot + 12)
+    ):
+        add(n, lk, s)
 
     # --- toe cap: over the front of the foot, above the sole
     foot = on("left_foot_link")
@@ -755,7 +816,17 @@ if __name__ == "__main__":
 
     ap = argparse.ArgumentParser(description="clearance check of the clip-on shells")
     ap.add_argument("--check", action="store_true")
-    ap.parse_args()
+    ap.add_argument("--snaps", action="store_true", help="the snap hooks' strain and forces")
+    args = ap.parse_args()
+    if args.snaps:
+        r = snap_report()
+        print(
+            f"snap hook {SNAP['L']:.0f} x {SNAP['h']} x {SNAP['w']:.0f} mm, catch {SNAP['y']} mm: "
+            f"strain {r['strain']:.1%} (allowed {PETG_STRAIN:.0%}), {r['deflect']:.0f} N to "
+            f"deflect, {r['push']:.0f} N to push on, holds {r['hold']:.0f} N  "
+            + ("ok" if r["ok"] else "FAIL")
+        )
+        sys.exit(0 if r["ok"] else 1)
     hits = check()
     for h in hits:
         print(h)

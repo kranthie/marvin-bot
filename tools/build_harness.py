@@ -78,8 +78,8 @@ CLIPS = {
     "neck_yaw": ("torso_bridge_clip", "neck_bracket"),
     "left_shoulder_pitch": ("torso_shoulder_plate_l", "left_shoulder_flange"),
     "left_shoulder_roll": ("left_shoulder_flange", "left_shoulder_roll_front_clip"),
-    "left_shoulder_yaw": ("left_shoulder_roll_front_clip", "left_upper_arm_strap"),
-    "left_elbow": ("left_upper_arm_strap", "left_forearm_frame"),
+    "left_shoulder_yaw": ("left_shoulder_roll_front_clip", "left_upper_arm_tube"),
+    "left_elbow": ("left_elbow_idler_stub", "left_forearm_inner"),
     "left_wrist_yaw": ("left_forearm_frame", "left_wrist_cradle_back"),
 }
 LIMBS = {  # harness: hub, motors in kinematic order
