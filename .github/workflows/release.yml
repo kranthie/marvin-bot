@@ -1,0 +1,50 @@
+name: STEP
+
+# Exports each variant as a STEP assembly (tools/export_step.py) and attaches the zipped files to a
+# release: to the "cad-latest" pre-release whenever the design changes on main, so a stable link
+# always points at the current design, and to each published release. The code CAD stays the
+# source; these files are for viewing and reuse in other CAD tools.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cad/**"
+      - "description/**"
+      - "tools/export_step.py"
+      - ".github/workflows/release.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: step
+  cancel-in-progress: true
+
+jobs:
+  step:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[cad,step]"
+      - run: python -m cad.build > /dev/null
+      - run: python tools/export_step.py
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = release ]; then
+            tag="${{ github.event.release.tag_name }}"
+          else
+            tag=cad-latest
+            gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" --prerelease \
+              --title "Current design (STEP)" \
+              --notes "STEP assemblies of the current design on main, rebuilt on every design change. Exported from the code CAD by tools/export_step.py; the hands are the AmazingHand (CC-BY-4.0, Pollen Robotics)."
+            git tag -f "$tag" && git push -f origin "refs/tags/$tag"
+          fi
+          gh release upload "$tag" outputs/step/*.step.zip --clobber

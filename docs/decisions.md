@@ -2,6 +2,14 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-11-28: The code CAD stays the source; STEP assemblies are published for other CAD tools
+
+**Decision.** The CAD stays in code (`cad/`), generated from `description/`. Each variant is also exported as one STEP assembly (`tools/export_step.py`): every part placed as the URDF shows it at the zero pose, named, coloured and grouped by link, with machined parts as exact solids and mesh-only parts (printed parts, covers, bought-part stand-ins, the hands) as faceted solids of up to 1,000 triangles. CI attaches the zipped files (about 26 MB each) to the `cad-latest` pre-release on every design change, and to each published release. A public copy in a browser CAD tool can be imported from them for people who prefer one.
+
+**Why.** One description drives the CAD, URDFs, masses, BOM and harness, and CI checks fit, clearance and mass on every push; a GUI model would have to be kept in step by hand, its changes can't be reviewed as diffs, and it ties contributors to one vendor's account and terms. The STEP export keeps what a GUI model offers (browsing, measuring, copying into other designs) without a second source.
+
+**Alternatives.** Moving the design to a hosted parametric CAD tool (easier for contributors who don't write code, quicker for hand-sketched shells; rejected for the reasons above). Exporting only per-part STEP files (`python -m cad.export` already writes them for CAM; not an assembly).
+
 ## 2026-11-07: Lite, design pass 2: the column from its data sheet, open wheel slots, pod springs, lidar
 
 **Column mounting from LINAK's data sheet.** The first pass assumed a 130 × 120 mm top plate and an 8 mm foot bracket. The DL6 has neither: its top is its motor housing (177 × 97 × 46 mm, the column's axis 29.4 mm from one end, six M6 holes in its sides) and its outer profile ends in a bottom plate with 4 × M6 and 2 × M8. The column now bolts straight to an 18 mm foot plate (the bracket's height, so the column top and every height stay put), and is turned so its 80 mm side runs across the robot and the housing overhangs to the back, under the torso, not out to one side. The head plate sits on the housing, and two cheeks bolted to its long sides keep it on; a printed cover goes round the housing. The column's 7.5 kg is now split 2.5 kg on the base and 5.0 kg on the moving link (the motor and spindle ride at the top), by estimate. Lite: 39.96 kg bare, 40.60 kg with the shells; the stability figures moved by a few per cent (tables in the entry below).
