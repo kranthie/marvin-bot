@@ -49,6 +49,8 @@ Current phase: **1, robot in simulation** (started 2026-10-25). Phases and pass 
 - [ ] Fastener and snap-fit pass: bolted joints between parts with bolt checks, PETG snap fits for the shells, tool access, assembly order (the bolt checker, snap-hook sizing and stiffness check from `arm-v2-prototype` to port)
 - [x] Head: a rounded box (156 × 203 × 121 mm) with a dark visor band, the depth camera in the band 4 mm proud of the face (100% clear view); the head frame in `cad/fea.py` (head drop SF 99+); the robot stands 1.41 m (decisions 2026-11-02)
 - [ ] Shells redrawn in build123d as designed panels (lofted, even wall, filleted, chosen seams, clips), starting with a thigh pilot
+- [x] Torso shell redesigned: a white chest over four dark bands (`cad/torso_shell.py`), on shoulders moved out to ±159 mm so the arms clear it; 41.04 kg with shells (decisions 2026-12-01). Head, arm, hip and leg shells next, one area at a time
+- [ ] Retarget the motion references and retrain every policy (walking, stairs, tracking, Lite) on the wider shoulders (decisions 2026-12-01)
 - [x] Pelvis back plate: SF 2.4 at a 4 mm mesh (2.1-2.3 at 6 mm; decisions 2026-11-02)
 - [ ] Retrain the walking, stair and tracking policies on the front-ring model
 - [ ] Leg CAD: fasteners, bearing seats, hip yaw far-side support

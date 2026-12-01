@@ -101,11 +101,11 @@ Rules the harness follows:
 
 ## Body shells (add-on)
 
-The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light rounded-box head with a dark visor band (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a wide rounded-box head with a dark visor band at eye height over a slim neck, a faceted light torso that widens from the waist to the shoulders, a dark hip girdle, long light leg shells, arm sleeves and toe caps, with the joints left visible between them.
+The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light rounded-box head with a dark visor band (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a wide rounded-box head with a dark visor band at eye height over a slim neck, a torso with a white chest over a dark banded abdomen, a dark hip girdle, long light leg shells, arm sleeves and toe caps, with the joints left visible between them.
 
 | Shell | Pieces | Notes |
 |---|---|---|
-| Torso | 8 (front and back, left and right, chest and waist) | faceted: squashed octagons at nine heights round the torso frame, every other one turned 22.5°, hulled into flat panels that meet in diamond facets; broad at the shoulders and slimmer at the waist; the shoulders slope up into a collar round the neck; flat side walls with round openings for the shoulder motors, chamfered at the shoulders, and front corners that bevel deeper towards the shoulders (the shoulder roll bracket swings past them); the back comes off for the battery |
+| Torso | 6: the chest in four (front and back, left and right), the dark bands in two (front and back) | `cad/torso_shell.py`: one rounded, faceted core from the waist to the neck, its front corners cut where the chest bulges; a white chest bulging 40 mm over the pecs and rounding in at the shoulders, with a raised panel 7 mm proud above a flat-bottomed chevron; four dark bands below it split by 3 mm grooves, their front corner facets carried down from the chest; a chamfered top back edge, a slight bulge over the shoulder blades and vents over the computer; countersunk side openings for the shoulder motors; the back halves come off for the battery |
 | Neck sleeve | 1, dark, flexible print | flares from inside the head down into the collar; turns with neck yaw inside the torso's neck opening; the head pitches over it |
 | Hip girdle | 1, dark | round the pelvis frame and waist motor; reaches over the hip motors in front, stays clear of the hip roll motors that swing round the hip behind |
 | Thigh, shin | 1 each per leg | thigh all round except a strip at the back of the inner side (harness), and over the front of the knee motor; shin front and sides, open at the back where the cranks and rods move |
@@ -114,17 +114,17 @@ The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, th
 
 How they are made and checked:
 
-- Each shell is a 1.0 mm printed skin at a 4 mm gap from the parts it covers (an offset of their hull, rounded; the torso's is the faceted hull above), so the shells refit automatically when the structure changes. Each has room cut for the harness loops at its joints: a band round the joint's axis over the arc between the loop's two clip points plus 20° of swing, on the rear arc where the two are near equal, as at the knee (`loop_rooms`).
+- Each shell is a 1.0 mm printed skin at a 4 mm gap from the parts it covers (an offset of their hull, rounded; the torso's is the designed core above), so the shells refit automatically when the structure changes. Each has room cut for the harness loops at its joints: a band round the joint's axis over the arc between the loop's two clip points plus 20° of swing, on the rear arc where the two are near equal, as at the knee (`loop_rooms`).
 - Generated this way, the frame sets each shell's shape. They are to be redrawn in build123d as designed panels: lofted through cross-sections, an even wall, filleted, split along chosen seams, with clips, and these hulls as the keep-out they must clear (`docs/decisions.md`, 2026-10-31).
 - `python -m cad.covers --check` (run in CI) moves every joint to both ends and to half of each end of its range, plus combined poses (deep squat, knee up, arm up, hand to chest, looking down while turned), and fails if any shell touches a part or shell of another link. Shells on one limb are not checked against the other limbs; limb-to-limb contact is the policy's job.
 - They clip on (clip and boss details come with the fastener pass), so they come off without tools, and they carry no load; they add some fall protection (R53).
 
-The shells weigh 0.98 kg in all (white PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.00 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (40.97 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
+The shells weigh 0.90 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.14 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.04 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
 
 ## Still to do
 
 - Connector footprints on the bulkheads, and the RobStride caps' connector positions from a real motor (the paths above assume connectors on the cap's side, between the cage strips).
 - Loop envelopes in the packaging check: the shells leave each loop room, but the sweeps check the parts, not the loops themselves.
-- Torso shell seams: clip and alignment details at the eight pieces' joins.
+- Torso shell seams: clip and alignment details at the six pieces' joins, and where the chest's lower edge laps over the bands' top groove.
 - Datasheet outlines for the bought electronics once chosen (the layout uses typical sizes).
 - Measured bus currents (phase 2) to confirm the gauges and fuses.

@@ -123,7 +123,7 @@ def colour(model: mujoco.MjModel) -> None:
                 model.geom_rgba[g] = GLOSS
             elif name.startswith("head_shell") or name == "neck_cover":
                 model.geom_rgba[g] = COVER
-            elif name.startswith("pelvis_cover") or "glute" in name:
+            elif name.startswith(("pelvis_cover", "torso_band")) or "glute" in name:
                 model.geom_rgba[g] = DARK
             elif p.get("process") == "cover":
                 model.geom_rgba[g] = COVER

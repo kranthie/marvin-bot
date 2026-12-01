@@ -121,7 +121,7 @@
     <collision><origin xyz="0.03 0 -0.045"/><geometry><box size="0.24 0.11 0.03"/></geometry></collision>
   </link>
   <link name="torso_link">
-    <inertial><origin xyz="-0.0254969 0.000746177 0.2222"/><mass value="9.39484"/><inertia ixx="0.127275" ixy="-0.000488691" ixz="-0.00757625" iyy="0.119915" iyz="-0.000166259" izz="0.0456401"/></inertial>
+    <inertial><origin xyz="-0.0247411 0.000741109 0.223981"/><mass value="9.45888"/><inertia ixx="0.151049" ixy="-0.000483403" ixz="-0.00817347" iyy="0.119666" iyz="-0.000153783" izz="0.0686853"/></inertial>
     <visual><origin xyz="0.01 0 0.1"/><geometry><box size="0.072 0.11 0.11"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><origin xyz="-0.062 0 0.2055"/><geometry><box size="0.06 0.14 0.17"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><origin xyz="-0.068 0 0.07"/><geometry><box size="0.05 0.08 0.05"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
@@ -165,17 +165,15 @@
     <visual><geometry><mesh filename="../meshes/torso_battery_guides.stl"/></geometry><material name="pa_cf"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/torso_battery_latch.stl"/></geometry><material name="pa_cf"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/torso_cover_front_l.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/torso_cover_front_l_waist.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/torso_cover_front_r.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/torso_cover_front_r_waist.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/torso_band_front.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/torso_cover_back_l.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/torso_cover_back_l_waist.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/torso_cover_back_r.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/torso_cover_back_r_waist.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
-    <visual><origin xyz="0 0.08225 0.35" rpy="1.5708 0 0"/><geometry><cylinder radius="0.05" length="0.0441"/></geometry><material name="RS03"><color rgba="0.23 0.49 0.85 1"/></material></visual>
-    <visual><origin xyz="0 0.05395 0.35" rpy="1.5708 0 0"/><geometry><cylinder radius="0.039" length="0.0125"/></geometry><material name="RS03"><color rgba="0.23 0.49 0.85 1"/></material></visual>
-    <visual><origin xyz="0 -0.08225 0.35" rpy="1.5708 0 0"/><geometry><cylinder radius="0.05" length="0.0441"/></geometry><material name="RS03"><color rgba="0.23 0.49 0.85 1"/></material></visual>
-    <visual><origin xyz="0 -0.05395 0.35" rpy="1.5708 0 0"/><geometry><cylinder radius="0.039" length="0.0125"/></geometry><material name="RS03"><color rgba="0.23 0.49 0.85 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/torso_band_back.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
+    <visual><origin xyz="0 0.13125 0.35" rpy="1.5708 0 0"/><geometry><cylinder radius="0.05" length="0.0441"/></geometry><material name="RS03"><color rgba="0.23 0.49 0.85 1"/></material></visual>
+    <visual><origin xyz="0 0.10295 0.35" rpy="1.5708 0 0"/><geometry><cylinder radius="0.039" length="0.0125"/></geometry><material name="RS03"><color rgba="0.23 0.49 0.85 1"/></material></visual>
+    <visual><origin xyz="0 -0.13125 0.35" rpy="1.5708 0 0"/><geometry><cylinder radius="0.05" length="0.0441"/></geometry><material name="RS03"><color rgba="0.23 0.49 0.85 1"/></material></visual>
+    <visual><origin xyz="0 -0.10295 0.35" rpy="1.5708 0 0"/><geometry><cylinder radius="0.039" length="0.0125"/></geometry><material name="RS03"><color rgba="0.23 0.49 0.85 1"/></material></visual>
     <visual><origin xyz="0.0115 0 0.3529" rpy="0 0 0"/><geometry><box size="0.0453 0.0248 0.0358"/></geometry><material name="STS3250"><color rgba="0.88 0.66 0.0 1"/></material></visual>
     <collision><origin xyz="-0.02 0 0.135"/><geometry><box size="0.16 0.2 0.25"/></geometry></collision>
   </link>
@@ -455,7 +453,7 @@
   </joint>
   <joint name="left_shoulder_pitch" type="revolute">
     <parent link="torso_link"/><child link="left_shoulder_pitch_link"/>
-    <origin xyz="0 0.11 0.35"/><axis xyz="0 -1 0"/>
+    <origin xyz="0 0.159 0.35"/><axis xyz="0 -1 0"/>
     <limit lower="-1.0472" upper="3.14159" effort="60" velocity="20.4204"/>
   </joint>
   <joint name="left_shoulder_roll" type="revolute">
@@ -515,7 +513,7 @@
   </joint>
   <joint name="right_shoulder_pitch" type="revolute">
     <parent link="torso_link"/><child link="right_shoulder_pitch_link"/>
-    <origin xyz="0 -0.11 0.35"/><axis xyz="0 -1 0"/>
+    <origin xyz="0 -0.159 0.35"/><axis xyz="0 -1 0"/>
     <limit lower="-1.0472" upper="3.14159" effort="60" velocity="20.4204"/>
   </joint>
   <joint name="right_shoulder_roll" type="revolute">

@@ -1033,7 +1033,7 @@ torso_shoulder_ring_l:
   process: cnc
   budget: torso
   mass: 0.05154
-  com: [-3.7e-06, 0.104256, 0.349998]
+  com: [-3.7e-06, 0.153256, 0.349998]
   inertia: [6.11315e-05, 0.000125183, 6.4268e-05, 0.0, 3.1629e-06, 0.0]
   size_mm: [118.7, 5.0, 118.7]
 torso_shoulder_cage_l:
@@ -1042,7 +1042,7 @@ torso_shoulder_cage_l:
   process: cnc
   budget: torso
   mass: 0.04676
-  com: [0.0, 0.081, 0.35]
+  com: [0.0, 0.13, 0.35]
   inertia: [8.35301e-05, 0.000153574, 8.35303e-05, 0.0, 1.0e-10, 0.0]
   size_mm: [118.7, 41.6, 118.7]
 torso_shoulder_plate_l:
@@ -1051,7 +1051,7 @@ torso_shoulder_plate_l:
   process: cnc
   budget: torso
   mass: 0.11453
-  com: [-0.0061319, 0.0572, 0.341756]
+  com: [-0.0061319, 0.1062, 0.341756]
   inertia: [0.000143462, 0.000345552, 0.000202777, 0.0, 1.2358e-05, 0.0]
   size_mm: [146.3, 6.0, 134.3]
 torso_spacer_l0:
@@ -1059,19 +1059,19 @@ torso_spacer_l0:
   material: al7075
   process: cnc
   budget: torso
-  mass: 0.02068
-  com: [-0.07, 0.06885, 0.332]
-  inertia: [1.4416e-06, 1.8517e-06, 1.4416e-06, 0.0, 0.0, 0.0]
-  size_mm: [22.0, 17.3, 22.0]
+  mass: 0.03789
+  com: [-0.07, 0.09335, 0.332]
+  inertia: [4.8697e-06, 3.3929e-06, 4.8697e-06, 0.0, 0.0, 0.0]
+  size_mm: [22.0, 31.7, 22.0]
 torso_spacer_l1:
   link: torso_link
   material: al7075
   process: cnc
   budget: torso
-  mass: 0.02068
-  com: [0.042, 0.06885, 0.292]
-  inertia: [1.4416e-06, 1.8517e-06, 1.4416e-06, 0.0, 0.0, 0.0]
-  size_mm: [22.0, 17.3, 22.0]
+  mass: 0.03789
+  com: [0.042, 0.09335, 0.292]
+  inertia: [4.8697e-06, 3.3929e-06, 4.8697e-06, 0.0, 0.0, 0.0]
+  size_mm: [22.0, 31.7, 22.0]
 torso_upright_r:
   link: torso_link
   material: al7075
@@ -1114,7 +1114,7 @@ torso_shoulder_ring_r:
   process: cnc
   budget: torso
   mass: 0.05154
-  com: [-3.7e-06, -0.104256, 0.349998]
+  com: [-3.7e-06, -0.153256, 0.349998]
   inertia: [6.11315e-05, 0.000125183, 6.4268e-05, 0.0, 3.1629e-06, 0.0]
   size_mm: [118.7, 5.0, 118.7]
 torso_shoulder_cage_r:
@@ -1123,7 +1123,7 @@ torso_shoulder_cage_r:
   process: cnc
   budget: torso
   mass: 0.04676
-  com: [0.0, -0.081, 0.35]
+  com: [0.0, -0.13, 0.35]
   inertia: [8.35301e-05, 0.000153574, 8.35303e-05, 0.0, 1.0e-10, 0.0]
   size_mm: [118.7, 41.6, 118.7]
 torso_shoulder_plate_r:
@@ -1132,7 +1132,7 @@ torso_shoulder_plate_r:
   process: cnc
   budget: torso
   mass: 0.11453
-  com: [-0.0061319, -0.0572, 0.341756]
+  com: [-0.0061319, -0.1062, 0.341756]
   inertia: [0.000143462, 0.000345552, 0.000202777, 0.0, 1.2358e-05, 0.0]
   size_mm: [146.3, 6.0, 134.3]
 torso_spacer_r0:
@@ -1140,35 +1140,35 @@ torso_spacer_r0:
   material: al7075
   process: cnc
   budget: torso
-  mass: 0.02068
-  com: [-0.07, -0.06885, 0.332]
-  inertia: [1.4416e-06, 1.8517e-06, 1.4416e-06, 0.0, 0.0, 0.0]
-  size_mm: [22.0, 17.3, 22.0]
+  mass: 0.03789
+  com: [-0.07, -0.09335, 0.332]
+  inertia: [4.8697e-06, 3.3929e-06, 4.8697e-06, 0.0, 0.0, 0.0]
+  size_mm: [22.0, 31.7, 22.0]
 torso_spacer_r1:
   link: torso_link
   material: al7075
   process: cnc
   budget: torso
-  mass: 0.02068
-  com: [0.042, -0.06885, 0.292]
-  inertia: [1.4416e-06, 1.8517e-06, 1.4416e-06, 0.0, 0.0, 0.0]
-  size_mm: [22.0, 17.3, 22.0]
+  mass: 0.03789
+  com: [0.042, -0.09335, 0.292]
+  inertia: [4.8697e-06, 3.3929e-06, 4.8697e-06, 0.0, 0.0, 0.0]
+  size_mm: [22.0, 31.7, 22.0]
 torso_bridge:
   link: torso_link
   material: al7075
   process: cnc
   budget: torso
-  mass: 0.19204
+  mass: 0.26254
   com: [0.0, 0.0, 0.3748]
-  inertia: [0.000128253, 0.000249052, 0.000375256, 0.0, 0.0, 0.0]
-  size_mm: [112.0, 108.4, 8.0]
+  inertia: [0.000578701, 0.000413358, 0.000989259, 0.0, 0.0, 0.0]
+  size_mm: [112.0, 206.4, 8.0]
 torso_bridge_clip:
   link: torso_link
   material: tpu
   process: print
   budget: torso
   mass: 0.00159
-  com: [-0.0590322, -0.0004381, 0.3748]
+  com: [-0.0590322, -0.0004487, 0.3748]
   inertia: [3.86e-08, 9.15e-08, 7.95e-08, 0.0, 0.0, 0.0]
   size_mm: [24.0, 10.0, 12.0]
 torso_compute_plate:
@@ -2040,73 +2040,55 @@ torso_cover_front_l:
   material: petg
   process: cover
   budget: covers
-  mass: 0.06507
-  com: [0.0592996, 0.0649507, 0.312133]
-  inertia: [0.000355254, 0.000369258, 0.000145596, 4.72146e-05, 2.63554e-05, 2.51749e-05]
-  size_mm: [112.8, 98.0, 219.0]
-torso_cover_front_l_waist:
-  link: torso_link
-  material: petg
-  process: cover
-  budget: covers
-  mass: 0.05211
-  com: [0.0614716, 0.0683114, 0.112699]
-  inertia: [0.000184209, 0.00019112, 0.000109823, 3.92424e-05, -4.4257e-06, -2.8881e-06]
-  size_mm: [111.7, 98.0, 174.0]
+  mass: 0.05694
+  com: [0.0691853, 0.0787884, 0.313172]
+  inertia: [0.000305982, 0.000293123, 0.000140764, 3.7498e-05, 1.37957e-05, 1.35434e-05]
+  size_mm: [131.3, 134.0, 201.5]
 torso_cover_front_r:
   link: torso_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.06507
-  com: [0.0592996, -0.0649507, 0.312133]
-  inertia: [0.000355254, 0.000369258, 0.000145596, -4.72146e-05, 2.63554e-05, -2.51749e-05]
-  size_mm: [112.8, 98.0, 219.0]
-torso_cover_front_r_waist:
+  mass: 0.05694
+  com: [0.0691853, -0.0787884, 0.313172]
+  inertia: [0.000305982, 0.000293123, 0.000140764, -3.74981e-05, 1.37957e-05, -1.35433e-05]
+  size_mm: [131.3, 134.0, 201.5]
+torso_band_front:
   link: torso_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.05211
-  com: [0.0614716, -0.0683114, 0.112699]
-  inertia: [0.000184209, 0.00019112, 0.000109823, -3.92424e-05, -4.4257e-06, 2.8881e-06]
-  size_mm: [111.7, 98.0, 174.0]
+  mass: 0.09823
+  com: [0.0510102, 0.0, 0.132615]
+  inertia: [0.000886997, 0.000316854, 0.000751619, 0.0, -2.13135e-05, 0.0]
+  size_mm: [111.5, 234.7, 168.5]
 torso_cover_back_l:
   link: torso_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.06972
-  com: [-0.0940744, 0.0649556, 0.316745]
-  inertia: [0.000376279, 0.00037536, 0.000141387, -3.47663e-05, -3.7755e-05, 2.59229e-05]
-  size_mm: [106.3, 98.0, 218.5]
-torso_cover_back_l_waist:
-  link: torso_link
-  material: petg
-  process: cover
-  budget: covers
-  mass: 0.05108
-  com: [-0.099302, 0.0680574, 0.1126]
-  inertia: [0.000180602, 0.000183636, 0.000104023, -3.74564e-05, 2.2519e-06, -2.1893e-06]
-  size_mm: [107.3, 98.0, 174.0]
+  mass: 0.04917
+  com: [-0.0831589, 0.0796448, 0.311892]
+  inertia: [0.000258435, 0.000215262, 0.000100221, -2.05681e-05, -2.17151e-05, 1.64272e-05]
+  size_mm: [87.9, 132.6, 201.5]
 torso_cover_back_r:
   link: torso_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.06972
-  com: [-0.0940744, -0.0649556, 0.316745]
-  inertia: [0.000376279, 0.00037536, 0.000141387, 3.47663e-05, -3.77549e-05, -2.59229e-05]
-  size_mm: [106.3, 98.0, 218.5]
-torso_cover_back_r_waist:
+  mass: 0.04917
+  com: [-0.0831589, -0.0796448, 0.311892]
+  inertia: [0.000258435, 0.000215262, 0.000100221, 2.05681e-05, -2.17151e-05, -1.64271e-05]
+  size_mm: [87.9, 132.6, 201.5]
+torso_band_back:
   link: torso_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.05108
-  com: [-0.099302, -0.0680574, 0.1126]
-  inertia: [0.000180602, 0.000183636, 0.000104023, 3.74564e-05, 2.2519e-06, 2.1893e-06]
-  size_mm: [107.3, 98.0, 174.0]
+  mass: 0.09021
+  com: [-0.0817035, -1.5e-06, 0.131362]
+  inertia: [0.000809483, 0.000263337, 0.000656304, -1.8e-09, 5.7144e-06, -9.0e-10]
+  size_mm: [85.0, 234.7, 168.5]
 neck_cover:
   link: neck_link
   material: petg
@@ -2114,7 +2096,7 @@ neck_cover:
   budget: covers
   mass: 0.05961
   com: [7.0e-07, 3.0e-07, 0.0198978]
-  inertia: [9.58391e-05, 8.69255e-05, 9.84951e-05, 4.0e-10, 1.7e-09, 9.0e-10]
+  inertia: [9.5839e-05, 8.69254e-05, 9.84951e-05, 4.0e-10, 1.7e-09, 9.0e-10]
   size_mm: [92.0, 92.0, 93.0]
 pelvis_cover_back:
   link: pelvis

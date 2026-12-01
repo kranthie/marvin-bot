@@ -177,11 +177,11 @@ limbs:
     branch_fuse_a: 10
     root_connectors: {bulkhead: elec_bulkhead_arm_l, power: '2-pin, rated >= 10 A (XT60 class), keyed',
       signal: '6-pin latching (CAN pairs, ground, spare)'}
-    total_length_m: 1.98
+    total_length_m: 2.01
     segments:
     - frm: torso_pdb
       to: left_shoulder_pitch
-      length_m: 0.3
+      length_m: 0.33
       crosses: []
       service_loop_m: 0
       clips: []
@@ -245,11 +245,11 @@ limbs:
     branch_fuse_a: 10
     root_connectors: {bulkhead: elec_bulkhead_arm_r, power: '2-pin, rated >= 10 A (XT60 class), keyed',
       signal: '6-pin latching (CAN pairs, ground, spare)'}
-    total_length_m: 1.98
+    total_length_m: 2.01
     segments:
     - frm: torso_pdb
       to: right_shoulder_pitch
-      length_m: 0.3
+      length_m: 0.33
       crosses: []
       service_loop_m: 0
       clips: []

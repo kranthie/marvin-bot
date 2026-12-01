@@ -28,7 +28,7 @@ import manifold3d as mf
 import numpy as np
 import yaml
 
-from . import arm, head, leg, torso
+from . import arm, head, leg, torso, torso_shell
 from .lib import Part, box, cyl, hull, union
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,88 +84,6 @@ def offset_hull(solids, r: float):
     """Hull of `solids` grown by about r in every direction."""
     h = hull(*solids)
     return hull(*[h.translate(list(r * d)) for d in _DIRS])
-
-
-def _ngon(n: int, phase: float, squash: float) -> np.ndarray:
-    """A unit n-gon (x forward, y left), its corners pushed out towards the unit square by
-    `squash` < 1 so it hugs a box-shaped section."""
-    a = np.radians(phase + 360.0 * np.arange(n) / n)
-    x, y = np.cos(a), np.sin(a)
-    pts = np.column_stack([np.sign(x) * np.abs(x) ** squash, np.sign(y) * np.abs(y) ** squash])
-    return pts[np.argsort(np.arctan2(pts[:, 1], pts[:, 0]), kind="stable")]
-
-
-def _inside(poly: np.ndarray, p) -> bool:
-    for i in range(len(poly)):
-        a, b = poly[i], poly[(i + 1) % len(poly)]
-        if (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) < -1e-9:
-            return False
-    return True
-
-
-def faceted(solids, gap: float, levels: int = 9, n: int = 8, twist: float = 22.5, neck=None):
-    """The torso's faceted body: squashed n-gons at `levels` heights, alternate ones turned by
-    `twist` (the diamonds), each sized, symmetric about y = 0, to hold everything within 14 % of
-    the height either side of it plus `gap`, and slightly fuller at mid-height; the hull of
-    them all. `neck` = height of a small n-gon the shoulders rise to round the neck."""
-    h = union(*solids)
-    lo, hi = h.bounding_box()[2], h.bounding_box()[5]
-    z0, z1 = lo - gap, hi + gap
-    span = z1 - z0
-
-    def held(a, b):
-        sl = h ^ box((BIG, BIG, b - a), (0, 0, (a + b) / 2))
-        bb = sl.bounding_box()
-        return bb[0] - gap, max(abs(bb[1]), abs(bb[4])) + gap, bb[3] + gap
-
-    def section(shape, x0, w, x1, grow):
-        c, a, b = np.array([(x0 + x1) / 2, 0.0]), (x1 - x0) / 2, w
-        k = 1.0
-        while not all(
-            _inside(c + shape * [a * k, b * k], q) for q in [(x0, -w), (x0, w), (x1, -w), (x1, w)]
-        ):
-            k *= 1.01
-        return c + shape * [a * k * grow, b * k * grow]
-
-    pts = []
-    for i, f in enumerate(np.linspace(0, 1, levels)):
-        x0, w, x1 = held(lo + max(0.0, f - 0.14) * span, lo + min(1.0, f + 0.14) * span)
-        poly = section(_ngon(n, twist * (i % 2), 0.75), x0, w, x1, 1.0 + 0.03 * np.sin(np.pi * f))
-        pts += [[p[0], p[1], z0 + f * span] for p in poly]
-    if neck is not None:
-        x0, w, x1 = held(hi - 0.02 * span, hi)
-        poly = section(_ngon(n, twist, 0.75), x0, w, x1, 0.45)
-        pts += [[p[0], p[1], neck + gap] for p in poly]
-    return mf.Manifold.hull_points(np.array(pts))
-
-
-def side_keep(body, half_w: float, shoulder_z: float, top_c: float = 28.0, edge_c: float = 22.0):
-    """The region a torso shell keeps sideways: |y| <= half_w, its side walls' top edge
-    bevelled in by `top_c` and their front and back edges chamfered by up to `edge_c`, growing
-    from 110 mm below the shoulder axis to the top."""
-    b = body.bounding_box()
-    x0, x1, zt = b[0] - 1, b[3] + 1, b[5] + 1
-
-    def layer(z, w, c):
-        return [(x1, w - c, z), (x1 - c, w, z), (x0 + c, w, z), (x0, w - c, z)] + [
-            (x, -y, z)
-            for x, y, _ in [(x0, w - c, z), (x0 + c, w, z), (x1 - c, w, z), (x1, w - c, z)]
-        ]
-
-    pts = layer(-BIG, half_w, 0.0) + layer(shoulder_z - 110, half_w, 0.0)
-    pts += layer(zt - top_c, half_w, edge_c) + layer(zt, half_w - top_c, edge_c)
-    return mf.Manifold.hull_points(np.array(pts))
-
-
-def front_bevel(body, at: float, slope: float, z0: float, inset: float = 0.0):
-    """`body` with its two front side corners bevelled: kept where x + |y| <= `at` at height
-    `z0`, `slope` mm less per mm higher, so the bevel deepens towards the shoulders; `inset`
-    moves the planes in by that much (the skin's inner face)."""
-    for sy in (1, -1):
-        n = np.array([1.0, sy, slope])
-        k = np.linalg.norm(n)
-        body = body.trim_by_plane((-n / k).tolist(), -(at + slope * z0) / k + inset)
-    return body
 
 
 def wrap(solids, keep, cut=(), extra: float = 0.0):
@@ -231,40 +149,18 @@ def parts() -> list[Part]:
     d_elbow, _ = env(models["left_elbow"])
     d00, t00 = env("RS00")
 
-    # --- torso: a faceted shell from the waist to the shoulders, in a front half and a back half
-    # (the back half comes off for the battery). It stops short of the shoulder flanges, leaves
-    # a round opening for the neck sleeve, and its bottom edge clears the hip girdle.
-    # the shell covers the inner part of the shoulder pitch motors: broad shoulders over a
-    # narrower chest and waist; the motors' outer ends pass through the side walls
-    tor = on("torso_link")
-    sh_y = j["left_shoulder_pitch"][1] - 12  # inside the shoulder pitch output flange
+    # --- torso: a white chest over four dark bands (cad/torso_shell.py), each in a front half
+    # and a back half (the back half comes off for the battery). The chest halves split down the
+    # middle too, to fit the printer; the bands' halves are one piece each.
     sh = j["left_shoulder_pitch"]
-    neck_z = j["neck_yaw"][2]
-    body = (
-        box((BIG, BIG, BIG), (0, 0, 0))
-        - half("z", -1, 26.0)
-        - (cyl(108, BIG, "y", (sh[0], 0, sh[2])) - box((BIG, 2 * 110, BIG)))  # shoulder motors
-        - cyl(100, 200, "z", (0, 0, neck_z))  # the neck opening
+    chest, bands = torso_shell.shell(
+        union(*on("torso_link")), GAP, SKIN, (sh[1], sh[2]), j["neck_yaw"][2]
     )
-    # faceted: alternate sections turned half a step make diamond facets, the shoulders rise to
-    # the neck, and the side walls short of the shoulder flanges are chamfered at the shoulders
-    outer_b = faceted(tor, GAP + SKIN, neck=neck_z + 4)
-    inner_b = faceted(tor, GAP, neck=neck_z + 4)
-    # the front corners bevelled deeper towards the shoulders: the shoulder roll bracket swings
-    # past them with the arm forward and rolled in (cad/covers.py --check)
-    bev = (147.0, 0.35, sh[2])
-    skin = front_bevel(outer_b ^ side_keep(outer_b, sh_y, sh[2]), *bev) - front_bevel(
-        inner_b ^ side_keep(outer_b, sh_y - SKIN, sh[2]), *bev, inset=SKIN
-    )
-    # each half in four pieces (left and right, chest and waist): a whole half is too big to
-    # print; the seams run down the middle and round the body under the chest
-    seam_z = 200.0
     for name, s_ in (("front", 1), ("back", -1)):
-        part = skin ^ body ^ half("x", s_, -20)
         for side, sy in (("l", 1), ("r", -1)):
-            q = part ^ half("y", sy, 0)
-            add(f"torso_cover_{name}_{side}", "torso_link", q ^ half("z", 1, seam_z))
-            add(f"torso_cover_{name}_{side}_waist", "torso_link", q ^ half("z", -1, seam_z))
+            q = chest ^ half("x", s_, -20) ^ half("y", sy, 0)
+            add(f"torso_cover_{name}_{side}", "torso_link", q)
+        add(f"torso_band_{name}", "torso_link", bands ^ half("x", s_, -20))
 
     # --- neck sleeve (light, flexible print): from inside the torso shell's neck opening up
     # into the head, turning with neck yaw; the head pitches over it
