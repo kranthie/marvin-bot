@@ -12,7 +12,7 @@ The robot is built from seven modules that are assembled and tested on their own
 | Pelvis | back plate, top plate and gussets, waist RS03 on its bearing ring, hip roll RS04s with their bearing carriers, pelvis power board, 12 V servo DC-DC, IMU | waist hub; leg hubs | leg bulkheads |
 | Leg (×2) | roll yoke to foot: 5 actuators (hip pitch, yaw, knee, two ankle), linkage, foot | the yoke's front plate on the hip roll hub, which turns in the carrier's bearing | 1 power, 1 signal, at the leg bulkhead |
 | Arm (×2) | shoulder bracket to hand: 4 actuators (shoulder roll, yaw, elbow, wrist yaw), wrist pitch servo, hand | shoulder pitch RS03 output flange | 1 power, 1 signal, at the arm bulkhead |
-| Head | neck bracket, pitch servo, frame, shell, visor, camera | neck yaw servo horn | servo bus, camera USB-C |
+| Head | neck bracket, pitch servo, frame, helmet (two pieces), face panel, light bar, ear pods, camera | neck yaw servo horn | servo bus, camera USB-C |
 | Battery | 13S pack with BMS | slides into the cradle from the back | blind-mate power and BMS connector |
 | Body shells | clip-on shells (optional) | clips on the parts below | none |
 
@@ -101,12 +101,12 @@ Rules the harness follows:
 
 ## Body shells (add-on)
 
-The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light rounded-box head with a dark visor band (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a wide rounded-box head with a dark visor band at eye height over a slim neck, a torso with a white chest over a dark banded abdomen, a dark hip girdle, long light leg shells, arm sleeves and toe caps, with the joints left visible between them.
+The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light helmet head with a dark face panel (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a rounded helmet head with a dark face panel, the camera and a light bar in it, over a slim neck, a torso with a white chest over a dark banded abdomen, a dark hip girdle, long light leg shells, arm sleeves and toe caps, with the joints left visible between them.
 
 | Shell | Pieces | Notes |
 |---|---|---|
 | Torso | 6: the chest in four (front and back, left and right), the dark bands in two (front and back) | `cad/torso_shell.py`: one rounded, faceted core from the waist to the neck, its front corners cut where the chest bulges; a white chest bulging 40 mm over the pecs and rounding in at the shoulders, with a raised panel 7 mm proud above a flat-bottomed chevron; four dark bands below it split by 3 mm grooves, their front corner facets carried down from the chest; a chamfered top back edge, a slight bulge over the shoulder blades and vents over the computer; countersunk side openings for the shoulder motors; the back halves come off for the battery |
-| Neck sleeve | 1, dark, flexible print | flares from inside the head down into the collar; turns with neck yaw inside the torso's neck opening; the head pitches over it |
+| Neck sleeve | 1, dark, flexible print | flares from the hole in the helmet's floor down into the collar; turns with neck yaw inside the torso's neck opening; the head pitches over it |
 | Hip girdle | 1, dark | round the pelvis frame and waist motor; reaches over the hip motors in front, stays clear of the hip roll motors that swing round the hip behind |
 | Thigh, shin | 1 each per leg | thigh all round except a strip at the back of the inner side (harness), and over the front of the knee motor; shin front and sides, open at the back where the cranks and rods move |
 | Shoulder | 1 per side | over the top of the shoulder roll motor only, above the swing of the roll bracket (the hip roll motors behind the hips are left bare) |
@@ -119,7 +119,7 @@ How they are made and checked:
 - `python -m cad.covers --check` (run in CI) moves every joint to both ends and to half of each end of its range, plus combined poses (deep squat, knee up, arm up, hand to chest, looking down while turned), and fails if any shell touches a part or shell of another link. Shells on one limb are not checked against the other limbs; limb-to-limb contact is the policy's job.
 - They clip on (clip and boss details come with the fastener pass), so they come off without tools, and they carry no load; they add some fall protection (R53).
 
-The shells weigh 0.90 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.14 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.04 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
+The shells weigh 0.90 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.15 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.05 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
 
 ## Still to do
 

@@ -2,6 +2,18 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-01: The mini's helmet head, on a centred neck frame
+
+**Decision.** The head becomes the mini's head at this robot's size (`cad/head.py`): a helmet that is a box 160 mm deep, 174 mm wide and 128 mm tall with every edge rounded 38 mm, in two light pieces split front and back. A rounded opening in its front (144 × 78 mm) holds a dark face panel set back 6 mm. The depth camera sits across the lower half of the panel in a dark sleeve, its front 1 mm ahead of the helmet's flat front, and a slot above it holds a light bar (a clear diffuser; the lights behind it are not designed yet). A domed dark lens pod sits in a ring on each side, and the neck sleeve comes up through a hole in the helmet's floor. It replaces the rounded box with a visor band of 2026-11-02 (156 mm wide, 203 mm deep, 121 mm tall).
+
+The camera stays at eye height (92 mm over the neck pitch axis) and moves 24.7 mm back, on a shorter arm, so the helmet sits centred over the neck. The neck pitch servo moves 11.1 mm along its own shaft (`skeleton.yaml` `motor_mounts`): its case, the neck cheeks and the head frame's side plates were 11 mm to one side of the centre line and are now the same distance either side of it (the plates at ±21.4 mm). The joints do not move.
+
+**Why.** The three robots are meant to share one look, and this head was chosen from rendered options over the visor band and over the same helmet with the camera alone or with two eye lights. The opening's edge is 24 mm from the nearest lens and 3 mm ahead of it, far outside the camera's 90 × 65° view, so the camera sees as much as before.
+
+**Costs.** The helmet's top is 11 mm higher, so the robot stands 1.419 m (1.408 m before). The head is 18 mm wider and 43 mm shorter front to back; its collision box in `skeleton.yaml` follows. The head budget goes from 0.499 to 0.508 kg. Policies trained on the earlier model need retraining (already due after the shoulder change below).
+
+**Alternatives.** The same helmet 6 mm shorter with the camera alone in the panel (no lights; the head no taller than before). Two eye lights above the camera in place of the bar. Keeping the visor band.
+
 ## 2026-12-01: Wider shoulders, under a white-chest, dark-banded torso shell
 
 **Decision.** The shoulder pitch joints move out from ±110 to ±159 mm, and their motors (mounts now at ±125 mm) move with them. The arms hang 207 mm off the centre line, and the robot is about 514 mm across the shoulder roll motors. That is wider than before the 2026-10-26 narrowing (188 mm). The torso frame reaches the motors through a longer bridge and longer spacers (+139 g, torso 1.445 kg). Over this frame sits a new torso shell (`cad/torso_shell.py`) in place of the faceted hull: a white chest over four dark bands. Robot 40.14 kg bare, 41.04 kg with shells (0.90 kg), under the 42 kg limit.

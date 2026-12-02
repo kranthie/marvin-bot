@@ -1,6 +1,6 @@
 # Marvin Bot
 
-A ~1.41 m, ~40 kg, 27-DOF open humanoid with 8-DOF hands, on Robstride actuators, with a Jetson AGX Orin 64 GB onboard. Currently in phase 1 (robot in simulation). Two variants share one description: Max (the full humanoid, the default) and Lite (Max from the waist motor up, on a desk column on an omni-wheel base; `robot.yaml` `variants.lite`, `docs/design/lite.md`).
+A ~1.42 m, ~40 kg, 27-DOF open humanoid with 8-DOF hands, on Robstride actuators, with a Jetson AGX Orin 64 GB onboard. Currently in phase 1 (robot in simulation). Two variants share one description: Max (the full humanoid, the default) and Lite (Max from the waist motor up, on a desk column on an omni-wheel base; `robot.yaml` `variants.lite`, `docs/design/lite.md`).
 
 ## Read first
 - `README.md`: overview and layout

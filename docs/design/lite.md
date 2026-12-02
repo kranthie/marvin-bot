@@ -16,7 +16,7 @@ Status: design pass 1 in code-CAD and simulation. None of it is built or tested.
 
 | | |
 |---|---|
-| Height to the top of the head | 1.25–1.70 m (column down to up) |
+| Height to the top of the head | 1.26–1.71 m (column down to up) |
 | Shoulder height | 1.01–1.46 m |
 | Base | 0.55 m across, shell 22–185 mm above the floor |
 | Wheels | four 152 mm double omni wheels in an X at 45°, 135°, 225° and 315°, each driven directly by an RS00 |

@@ -1716,17 +1716,17 @@ neck_bracket:
   material: al7075
   process: cnc
   budget: head
-  mass: 0.0138
-  com: [-1.01e-05, -0.011882, -0.02795]
-  inertia: [2.9138e-06, 1.8745e-06, 4.7739e-06, -1.0e-09, 0.0, 0.0]
-  size_mm: [40.0, 50.0, 2.5]
+  mass: 0.01802
+  com: [-0.006, 0.0002196, -0.02795]
+  inertia: [3.7376e-06, 4.1155e-06, 7.8343e-06, 0.0, 0.0, 0.0]
+  size_mm: [52.0, 50.0, 2.5]
 neck_cheek_l:
   link: neck_link
   material: al7075
   process: cnc
   budget: head
   mass: 0.01524
-  com: [0.01365, -0.0121, -0.000425]
+  com: [0.01365, -0.001, -0.000425]
   inertia: [5.6724e-06, 3.5149e-06, 2.1733e-06, 0.0, 0.0, 0.0]
   size_mm: [2.5, 41.8, 52.6]
 neck_cheek_r:
@@ -1735,7 +1735,7 @@ neck_cheek_r:
   process: cnc
   budget: head
   mass: 0.01524
-  com: [-0.01365, -0.0121, -0.000425]
+  com: [-0.01365, -0.001, -0.000425]
   inertia: [5.6724e-06, 3.5149e-06, 2.1733e-06, 0.0, 0.0, 0.0]
   size_mm: [2.5, 41.8, 52.6]
 head_frame_side_horn:
@@ -1744,7 +1744,7 @@ head_frame_side_horn:
   process: cnc
   budget: head
   mass: 0.01621
-  com: [-0.00125, 0.0103, 0.05]
+  com: [-0.00125, 0.0214, 0.05]
   inertia: [1.63262e-05, 1.6727e-05, 4.251e-07, 0.0, 0.0, 0.0]
   size_mm: [17.5, 3.0, 110.0]
 head_frame_side_idler:
@@ -1753,7 +1753,7 @@ head_frame_side_idler:
   process: cnc
   budget: head
   mass: 0.01621
-  com: [-0.00125, -0.0325, 0.05]
+  com: [-0.00125, -0.0214, 0.05]
   inertia: [1.63262e-05, 1.6727e-05, 4.251e-07, 0.0, 0.0, 0.0]
   size_mm: [17.5, 3.0, 110.0]
 head_frame_bridge:
@@ -1762,7 +1762,7 @@ head_frame_bridge:
   process: cnc
   budget: head
   mass: 0.01331
-  com: [0.0055, -0.0111, 0.0861]
+  com: [0.0055, 0.0, 0.0861]
   inertia: [2.7333e-06, 9.997e-07, 1.7691e-06, 0.0, 0.0, 0.0]
   size_mm: [4.0, 39.8, 29.8]
 head_frame:
@@ -1770,89 +1770,80 @@ head_frame:
   material: al7075
   process: cnc
   budget: head
-  mass: 0.02651
-  com: [0.0526917, 0.0, 0.0742]
-  inertia: [6.438e-07, 2.14086e-05, 2.18933e-05, 0.0, 0.0, 0.0]
-  size_mm: [98.4, 16.0, 6.0]
+  mass: 0.01985
+  com: [0.04035, 0.0, 0.0742]
+  inertia: [4.818e-07, 9.015e-06, 9.3776e-06, 0.0, 0.0, 0.0]
+  size_mm: [73.7, 16.0, 6.0]
 head_frame_top:
   link: head_link
   material: al7075
   process: cnc
   budget: head
   mass: 0.00781
-  com: [-0.00125, -0.0111, 0.103]
+  com: [-0.00125, 0.0, 0.103]
   inertia: [1.0355e-06, 2.087e-07, 1.2233e-06, 0.0, 0.0, 0.0]
   size_mm: [17.5, 39.8, 4.0]
-head_visor:
+head_shell_face:
   link: head_link
   material: petg
   process: print
   budget: head
-  mass: 0.02132
-  com: [0.089634, 0.0, 0.092737]
-  inertia: [8.88245e-05, 1.35171e-05, 8.32244e-05, 0.0, -1.727e-07, 0.0]
-  size_mm: [44.4, 152.7, 63.0]
-head_shell_crown:
+  mass: 0.05398
+  com: [0.0607508, 0.0, 0.0920829]
+  inertia: [0.000308986, 0.000127946, 0.000197433, 0.0, 5.2579e-06, 0.0]
+  size_mm: [44.9, 174.0, 128.0]
+head_shell_back:
   link: head_link
   material: petg
   process: print
   budget: head
-  mass: 0.08594
-  com: [-0.0008293, 0.0, 0.14245]
-  inertia: [0.000198842, 0.000308525, 0.000496967, 0.0, 6.3397e-06, 0.0]
-  size_mm: [198.9, 153.3, 26.0]
-head_shell_chin:
+  mass: 0.15245
+  com: [-0.0289104, 0.0, 0.103744]
+  inertia: [0.000902314, 0.000497599, 0.000810505, 0.0, -2.93972e-05, 0.0]
+  size_mm: [115.0, 186.0, 128.0]
+head_face_panel:
   link: head_link
   material: petg
   process: print
   budget: head
-  mass: 0.01952
-  com: [0.0837658, 0.0, 0.0433876]
-  inertia: [4.13012e-05, 4.2725e-06, 4.20916e-05, 0.0, -1.2178e-06, 0.0]
-  size_mm: [40.3, 146.9, 32.0]
-head_shell_rear:
+  mass: 0.02531
+  com: [0.0765121, 0.0, 0.107089]
+  inertia: [6.25541e-05, 1.42755e-05, 4.92655e-05, 0.0, 1.4121e-06, 0.0]
+  size_mm: [19.6, 144.0, 78.0]
+head_light_bar:
   link: head_link
   material: petg
   process: print
   budget: head
-  mass: 0.05207
-  com: [-0.0747678, 0.0, 0.0754858]
-  inertia: [0.000176732, 5.37849e-05, 0.000153181, 1.0e-10, 1.09043e-05, -1.0e-10]
-  size_mm: [57.5, 154.6, 95.0]
-head_shell_cheek_l:
+  mass: 0.00257
+  com: [0.0760915, 0.0, 0.12691]
+  inertia: [1.6426e-06, 2.35e-08, 1.622e-06, 0.0, 4.0e-10, 0.0]
+  size_mm: [3.0, 90.0, 12.0]
+head_ear_pod_l:
   link: head_link
   material: petg
   process: print
   budget: head
-  mass: 0.02374
-  com: [0.0100139, 0.0707113, 0.0736139]
-  inertia: [2.03151e-05, 3.85171e-05, 2.13838e-05, 4.16e-08, 4.6e-09, -4.5378e-06]
-  size_mm: [100.0, 33.6, 95.0]
-head_shell_cheek_r:
+  mass: 0.00615
+  com: [-0.004, 0.0908769, 0.097]
+  inertia: [1.3084e-06, 2.5274e-06, 1.3081e-06, 0.0, 0.0, 0.0]
+  size_mm: [54.0, 10.8, 54.0]
+head_ear_pod_r:
   link: head_link
   material: petg
   process: print
   budget: head
-  mass: 0.02374
-  com: [0.010014, -0.0707116, 0.0736145]
-  inertia: [2.03142e-05, 3.85163e-05, 2.13835e-05, -4.16e-08, 4.6e-09, 4.5374e-06]
-  size_mm: [100.0, 33.6, 95.0]
-head_camera_frame:
-  link: head_link
-  material: petg
-  process: print
-  budget: head
-  mass: 0.00899
-  com: [0.105572, 0.0, 0.0920083]
-  inertia: [1.8609e-05, 1.9436e-06, 1.67746e-05, 0.0, 2.0e-10, 0.0]
-  size_mm: [11.3, 130.6, 35.6]
+  mass: 0.00615
+  com: [-0.004, -0.0908769, 0.097]
+  inertia: [1.3084e-06, 2.5274e-06, 1.3081e-06, 0.0, 0.0, 0.0]
+  size_mm: [54.0, 10.8, 54.0]
 head_camera:
   link: head_link
   material: bought
   process: bought
   budget: head
   mass: 0.133
-  com: [0.0961833, 0.0, 0.092]
+  com: [0.0715, 0.0, 0.092]
   inertia: [0.000163887, 1.69486e-05, 0.000163098, 0.0, 0.0, 0.0]
   size_mm: [27.0, 124.0, 29.0]
 elec_contactor:
@@ -2094,10 +2085,10 @@ neck_cover:
   material: petg
   process: cover
   budget: covers
-  mass: 0.05961
-  com: [7.0e-07, 3.0e-07, 0.0198978]
-  inertia: [9.5839e-05, 8.69254e-05, 9.84951e-05, 4.0e-10, 1.7e-09, 9.0e-10]
-  size_mm: [92.0, 92.0, 93.0]
+  mass: 0.06216
+  com: [0.0, 0.0, 0.0218108]
+  inertia: [0.000103827, 9.44926e-05, 0.000102645, 0.0, 0.0, 0.0]
+  size_mm: [92.0, 92.0, 97.0]
 pelvis_cover_back:
   link: pelvis
   material: petg

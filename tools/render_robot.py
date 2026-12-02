@@ -34,6 +34,7 @@ MOTOR = [0.30, 0.31, 0.34, 1]
 COVER = [0.92, 0.93, 0.94, 1]
 GLOSS = [0.05, 0.05, 0.06, 1]
 DARK = [0.09, 0.09, 0.10, 1]
+LIGHT = [0.25, 0.90, 0.95, 1]  # the head's light bar
 BOUGHT = [0.25, 0.25, 0.27, 1]
 # standing, arms relaxed, palms turned in towards the thighs
 POSE = {
@@ -119,8 +120,10 @@ def colour(model: mujoco.MjModel) -> None:
         elif t == mujoco.mjtGeom.mjGEOM_MESH:
             name = model.mesh(model.geom_dataid[g]).name
             p = cad.get(name, {})
-            if name in ("head_visor", "head_camera_frame"):
+            if name == "head_face_panel" or name.startswith("head_ear_pod"):
                 model.geom_rgba[g] = GLOSS
+            elif name == "head_light_bar":
+                model.geom_rgba[g] = LIGHT
             elif name.startswith("head_shell") or name == "neck_cover":
                 model.geom_rgba[g] = COVER
             elif name.startswith(("pelvis_cover", "torso_band")) or "glute" in name:

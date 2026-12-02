@@ -11,7 +11,7 @@
 robot:
   name: marvin_bot
   version: "0.2"
-  height: 1.408           # sole to the top of the head, standing straight
+  height: 1.419           # sole to the top of the head, standing straight
   mass_target_kg: 35.0
   mass_limit_kg: 42.0     # the full robot: hands and the add-on body shells included
 
@@ -111,7 +111,7 @@ can:
 # have no range.
 variants:
   lite:
-    height: [1.25, 1.70]       # floor to the top of the head, column down and up
+    height: [1.26, 1.71]       # floor to the top of the head, column down and up
     mass_limit_kg: 45.0        # with the shells: the base is heavier than the legs it replaces
     keep_from: waist_yaw       # this joint and everything it carries
     drop_budget: [battery, padding]  # the battery moves into the base (two bricks); no leg padding

@@ -172,9 +172,9 @@ def parts() -> list[Part]:
     def oval(w, d, z):
         return cyl(w, 2, "z").scale([d / w, 1.0, 1.0]).translate([0, 0, z])
 
-    # its top 5 mm up inside the head's open underside (cad/head.py: its rim 29 mm above the
-    # pitch axis), so no gap shows between them
-    top = nz + head.SIDE[0][0] + head.HEAD_RISE + 5.0
+    # its top 5 mm up through the hole in the helmet's floor (cad/head.py), so no gap shows
+    # between them
+    top = nz + head.HELMET_BOTTOM + 5.0
     sleeve = hull(cyl(92, 2, "z", (0, 0, bot)), oval(84, 60, top)) - hull(
         cyl(88, 2, "z", (0, 0, bot - 2)), oval(80, 56, top + 2)
     )

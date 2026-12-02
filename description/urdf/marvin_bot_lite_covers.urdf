@@ -181,30 +181,29 @@
     <collision><origin xyz="-0.02 0 0.135"/><geometry><box size="0.16 0.2 0.25"/></geometry></collision>
   </link>
   <link name="neck_link">
-    <inertial><origin xyz="-5.29112e-07 -0.00288666 0.0173016"/><mass value="0.18456"/><inertia ixx="0.000205523" ixy="-1.97423e-09" ixz="-4.7155e-09" iyy="0.000197798" iyz="-1.39568e-05" izz="0.000131849"/></inertial>
+    <inertial><origin xyz="-0.000565097 0.00418349 0.0169596"/><mass value="0.19133"/><inertia ixx="0.000224805" ixy="-4.28576e-07" ixz="-4.85563e-06" iyy="0.000217675" iyz="-1.52706e-05" izz="0.000140636"/></inertial>
     <visual><geometry><mesh filename="../meshes/neck_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/neck_bracket.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/neck_cheek_l.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/neck_cheek_r.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/neck_cover.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
-    <visual><origin xyz="0 -0.0121 0.0235" rpy="0 0 0"/><geometry><box size="0.0248 0.0358 0.0453"/></geometry><material name="STS3250"><color rgba="0.88 0.66 0.0 1"/></material></visual>
+    <visual><origin xyz="0 -0.001 0.0235" rpy="0 0 0"/><geometry><box size="0.0248 0.0358 0.0453"/></geometry><material name="STS3250"><color rgba="0.88 0.66 0.0 1"/></material></visual>
   </link>
   <link name="head_link">
-    <inertial><origin xyz="0.0339416 -0.00132547 0.0916511"/><mass value="0.44837"/><inertia ixx="0.00138602" ixy="-1.99168e-05" ixz="6.03695e-05" iyy="0.00238647" iyz="-1.48245e-05" izz="0.0027742"/></inertial>
+    <inertial><origin xyz="0.0249187 0 0.0933695"/><mass value="0.453"/><inertia ixx="0.0016896" ixy="0" ixz="2.15139e-05" iyy="0.0017211" iyz="0" izz="0.0022755"/></inertial>
     <visual><geometry><mesh filename="../meshes/head_frame_side_horn.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_frame_side_idler.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_frame_bridge.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_frame.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_frame_top.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/head_visor.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/head_shell_crown.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/head_shell_chin.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/head_shell_rear.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/head_shell_cheek_l.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/head_shell_cheek_r.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/head_camera_frame.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/head_shell_face.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/head_shell_back.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/head_face_panel.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/head_light_bar.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/head_ear_pod_l.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/head_ear_pod_r.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_camera.stl"/></geometry><material name="bought"><color rgba="0.45 0.45 0.47 1"/></material></visual>
-    <collision><origin xyz="0.004 0 0.099"/><geometry><box size="0.16 0.142 0.158"/></geometry></collision>
+    <collision><origin xyz="0.004 0 0.097"/><geometry><box size="0.15 0.164 0.12"/></geometry></collision>
   </link>
   <link name="left_shoulder_pitch_link">
     <inertial><origin xyz="0.00154998 0.0377529 -0.0203482"/><mass value="0.68367"/><inertia ixx="0.000642007" ixy="2.48192e-06" ixz="8.67106e-06" iyy="0.000544236" iyz="0.000110844" izz="0.000670304"/></inertial>

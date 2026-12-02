@@ -40,7 +40,7 @@ function finishOf(p) {
   if (p.kind === 'cyl' || p.cat === 'actuator') return 'motor';
   if (p.kind === 'box') return 'box';
   const n = p.name || '';
-  if (n === 'head_visor' || n === 'head_camera_frame') return 'gloss';
+  if (n === 'head_face_panel' || n.startsWith('head_ear_pod')) return 'gloss';
   if (n.startsWith('head_shell') || n === 'neck_cover') return 'cover';
   if (n === 'pelvis_cover' || n.includes('glute')) return 'dark';
   if (p.process === 'cover') return 'cover';

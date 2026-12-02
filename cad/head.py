@@ -8,23 +8,25 @@ servos (STS3250, 45.3 x 35.8 x 24.8 mm) and the depth camera (Orbbec Gemini 335L
   two cheeks cradling the neck pitch servo;
 - head frame: two plates on the pitch servo's horn and idler, joined by a bridge with an arm
   forward under the camera, and a top bar that carries the shell;
-- head shell: a wide, deep rounded box (156 x 203 x 121 mm), the shape of the concept head
-  the body shells are being brought towards: where its plan, side and front outlines (`PLAN`,
-  `SIDE`, `FRONT`) extruded across it overlap, 1.8 mm wall, open underneath for the neck. It is
-  printed as five light panels split where the concept's are (crown, chin, two cheeks, a rear
-  cap) and a dark visor band across the face, at eye height;
-- camera frame: a dark printed sleeve round the camera, in an opening in the visor band, so
-  the camera reads as part of the band. The camera's front stands 4 mm proud of the face on
-  the centre line, so nothing is ahead of its lenses (a window behind the curved face let
-  through only about a third of its view; level with the face, the band cut a fifth of
-  the colour camera's). The sleeve is only the part outside the shell,
-  glued into its opening; the camera slides in from the front and screws to an arm from the
-  head frame by its tripod thread underneath;
+- head shell: a helmet, a box 160 x 174 x 128 mm (deep, wide, tall) with every edge rounded
+  38 mm, 1.8 mm wall, in two light pieces split front and back (the mini's head at this
+  robot's size). A rounded opening in its front holds a dark face panel set back 6 mm; a domed
+  dark lens pod sits in a ring on each side; the neck comes up through a hole in its floor;
+- face panel: dark, with a sleeve round the camera standing out of it and a slot above the
+  camera for a light bar (a clear printed diffuser; the lights behind it are to come);
 - the camera, as a bought part, with the outline of Orbbec's model of it (OrbbecSDK_ROS2,
   Apache-2.0, fetched by tools/fetch_vendor_cad.py): a 124 x 29 mm stadium (fully rounded
-  ends), 27 mm deep, its lenses 4 mm behind the front.
+  ends), 27 mm deep, its lenses 4 mm behind the front. It slides into the sleeve from the
+  front and screws to an arm from the head frame by its tripod thread underneath. Its front
+  stands 1 mm ahead of the helmet's flat front, so nothing is ahead of its lenses: the
+  opening's edge is 24 mm from the nearest lens and 3 mm ahead of it, far outside the
+  90 x 65 deg view.
 
-The head sits on a light neck sleeve (cad/covers.py) that runs up inside its open underside.
+The pitch servo sits 11.1 mm along its shaft from the joint's origin (skeleton.yaml
+motor_mounts), which puts the neck cheeks and the head frame's side plates the same distance
+either side of the centre line.
+
+The head sits on a light neck sleeve (cad/covers.py) that runs up through the hole in its floor.
 No fasteners yet.
 """
 
@@ -32,6 +34,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import manifold3d as mf
 import numpy as np
 import yaml
 
@@ -44,94 +47,22 @@ DESC = ROOT / "description"
 _acts = yaml.safe_load((DESC / "actuators.yaml").read_text())
 _skel = yaml.safe_load((DESC / "skeleton.yaml").read_text())
 WALL = 1.8
-# The head's outlines (mm), measured from the concept's head panels: PLAN half-width by x;
-# SIDE rear and front x by height; FRONT half-width by height. Heights are from the bottom of
-# the shell's rim plus 43 mm; HEAD_RISE puts them in the head frame (over the pitch axis), with
-# the visor band's middle (outline height 20) at eye height.
-PLAN = [
-    (-97.6, 0.0),
-    (-96.0, 48.8),
-    (-90.0, 59.3),
-    (-84.0, 65.3),
-    (-78.0, 69.2),
-    (-72.0, 71.9),
-    (-66.0, 73.8),
-    (-60.0, 75.2),
-    (-54.0, 76.1),
-    (-48.0, 76.8),
-    (-36.0, 77.6),
-    (-18.0, 78.0),
-    (24.0, 78.0),
-    (42.0, 77.7),
-    (54.0, 77.1),
-    (66.0, 75.7),
-    (78.0, 75.0),
-    (84.0, 74.3),
-    (90.0, 73.0),
-    (96.0, 70.4),
-    (102.0, 64.9),
-    (105.8, 0.0),
-]
-SIDE = [
-    (-43.0, -48.0, 64.0),
-    (-42.0, -51.4, 71.1),
-    (-36.0, -60.0, 87.7),
-    (-30.0, -67.8, 93.8),
-    (-24.0, -74.4, 96.1),
-    (-18.0, -79.8, 98.1),
-    (-12.0, -84.0, 100.0),
-    (-6.0, -87.9, 102.0),
-    (0.0, -91.4, 103.8),
-    (6.0, -94.1, 105.2),
-    (12.0, -95.8, 105.8),
-    (18.0, -96.5, 105.8),
-    (30.0, -96.9, 105.1),
-    (42.0, -97.1, 104.1),
-    (48.0, -97.4, 103.4),
-    (54.0, -97.6, 100.3),
-    (60.0, -97.5, 95.4),
-    (66.0, -96.0, 85.1),
-    (72.0, -92.2, 73.8),
-    (78.0, -76.8, 52.4),
-]
-FRONT = [
-    (-43.0, 48.0),
-    (-42.0, 50.7),
-    (-36.0, 57.3),
-    (-30.0, 63.2),
-    (-24.0, 67.9),
-    (-18.0, 71.2),
-    (-12.0, 73.2),
-    (-6.0, 74.9),
-    (0.0, 76.3),
-    (6.0, 77.4),
-    (12.0, 77.9),
-    (24.0, 78.0),
-    (36.0, 77.7),
-    (48.0, 77.2),
-    (54.0, 76.4),
-    (60.0, 75.0),
-    (66.0, 71.9),
-    (72.0, 67.8),
-    (78.0, 56.6),
-]
-HEAD_RISE = 72.0
-EDGE_R = 12.0  # every edge rounded off by this much (where the outlines meet they would crease)
-EYE = 20.0  # the visor band's middle, outline height
-# the panels' seams, outline frame (the concept's): the crown above CROWN_Z, the visor band
-# ahead of VISOR_X between CHIN_Z and CROWN_Z, the chin ahead of VISOR_X below it, the rear cap
-# behind REAR_X, and the cheeks between, split on the centre line
-CROWN_Z, CHIN_Z, VISOR_X, REAR_X = 52.0, -11.0, 60.0, -40.0
+# The helmet (head frame, mm): its size (deep, wide, tall), centre and edge radius
+HELMET, HELMET_AT, HELMET_R = (160.0, 174.0, 128.0), (4.0, 0.0, 97.0), 38.0
+HELMET_BOTTOM = HELMET_AT[2] - HELMET[2] / 2  # its floor, above the pitch axis
+SPLIT_X = 39.0  # the seam between its face and back pieces
+NECK_HOLE, NECK_HOLE_R = (80.0, 96.0), 24.0  # the neck's hole in its floor (x, y), corner radius
 CAMERA = (124.0, 29.0, 27.0, 133.0)  # width, height, depth (mm), mass (g)
-CAMERA_Z = EYE + HEAD_RISE  # at eye height, in the middle of the visor band
-# its front 4 mm proud of the head's front on the centre line: level with it, the visor band
-# round the opening cut the colour camera's view by a fifth; 4 mm out, a ray cast from both IR
-# cameras and the colour camera over the full 90 x 65 deg view clears 100%
-CAMERA_PROUD = 4.0
-CAMERA_FRONT = (
-    float(np.interp(EYE, [z for z, _, _ in SIDE], [x for _, _, x in SIDE])) + CAMERA_PROUD
-)
+CAMERA_Z = 92.0  # at eye height
+CAMERA_PROUD = 1.0  # its front ahead of the helmet's flat front
+CAMERA_FRONT = HELMET_AT[0] + HELMET[0] / 2 + CAMERA_PROUD
 CAMERA_AT = (CAMERA_FRONT - CAMERA[2] / 2, 0.0, CAMERA_Z)  # its centre
+# the face's opening: its size (y, z), corner radius and centre height; the dark panel in it is
+# set FACE_REC back from the helmet's surface. The camera sits in its lower half, the light bar
+# (LIGHT: its slot's size and height) above the camera
+FACE, FACE_R, FACE_Z, FACE_REC = (144.0, 78.0), 23.0, CAMERA_Z + 15.0, 6.0
+LIGHT, LIGHT_Z = (84.0, 6.0), CAMERA_Z + 35.0
+POD_D, POD_H, POD_X = 54.0, 7.0, HELMET_AT[0] - 8.0  # the side pods: diameter, dome height, x
 FRAME_RIM = 3.0  # the camera frame's wall
 FRAME_GAP = 0.3  # round the camera, and round the frame where it passes through the shell
 TRIPOD_BACK = 15.8  # its tripod thread behind its front (Orbbec's URDF: 11.7 behind the lenses)
@@ -147,6 +78,8 @@ def parts() -> list[Part]:
     neck_mount = [x * 1000 for x in _skel["motor_mounts"]["neck_yaw"]["xyz"]]
     neck = [x * 1000 for x in _skel["joints"]["neck_yaw"]["xyz"]]
     pitch = [x * 1000 for x in _skel["joints"]["neck_pitch"]["xyz"]]
+    # the pitch servo along its shaft from the joint's origin: centres the plates round it
+    dy = _skel["motor_mounts"]["neck_pitch"]["xyz"][1] * 1000 - pitch[1]
     out: list[Part] = []
 
     # --- neck link: the yaw servo hangs under the torso bridge, its horn just above the bridge;
@@ -156,13 +89,14 @@ def parts() -> list[Part]:
     bridge_top = neck_mount[2] + s_hi + 8.0 - neck[2]  # cad/torso.py: an 8 mm bridge
     base_z = bridge_top + 2.0 + 2.0  # 4 mm base, 2 mm over the bridge
     case_bot = pitch[2] - s_off - s_len / 2  # the pitch servo's case, along -z below the shaft
-    ymid = (s_hi + s_lo) / 2
+    ymid = (s_hi + s_lo) / 2 + dy
     sy = s_hi - s_lo  # the case's extent along the shaft
     cw = s_wid + 6  # the cradle, 3 mm round the case
     # flat 7075 plates: a hub on the horn, a base plate, and two cheeks down the pitch servo's
     # sides that hold it by its mounting ears
     hub = prism(disc(20), "z", horn_top, base_z - 2.0)
-    base_sk = rect(-20, 20, -37, 13)
+    # the plate runs back past the cheeks for the neck yaw loop's harness clip
+    base_sk = rect(-32, 20, -25, 25)
     cheek_fp = [
         rect(g * (s_wid / 2) - 1, g * (s_wid / 2 + 3.5), ymid - sy / 2 - 4, ymid + sy / 2 + 4)
         for g in (1, -1)
@@ -192,8 +126,8 @@ def parts() -> list[Part]:
     cx, cy, cz = CAMERA_AT
     cw, ch, cd, cmass = CAMERA
     back = HEAD_FRAME_FRONT
-    y_horn = s_hi + horn_t + 1.5
-    y_idler = s_lo - 2.5
+    y_horn = s_hi + dy + horn_t + 1.5
+    y_idler = s_lo + dy - 2.5
     # flat 7075 plates: side plates (3 mm), the bridge and top bar (4 mm), the camera arm (6 mm,
     # for the tripod thread)
     hf = [
@@ -244,87 +178,87 @@ def parts() -> list[Part]:
     )
     out.extend(hf)
 
-    # --- shell: the outlines extruded across each other, less the same inset by the wall;
-    # open underneath (the inside runs out through the bottom)
-    outer = head_solid(0.0)
-    inner = head_solid(WALL, open_below=True)
+    # --- shell: the helmet, less the same 1.8 mm smaller; the neck's hole through its floor
+    hx, hy, hz = HELMET_AT
+    front, floor = hx + HELMET[0] / 2, HELMET_BOTTOM
     big = 400.0
-    # the camera frame: a stadium sleeve from the head frame's bridge to the camera's front
-    length = CAMERA_FRONT - HEAD_FRAME_FRONT
-    mid = (CAMERA_FRONT + HEAD_FRAME_FRONT) / 2
-    rim = FRAME_GAP + FRAME_RIM
-    sleeve_out = stadium(cw + 2 * rim, ch + 2 * rim, length, mid, cz)
-    socket = stadium(cw + 2 * FRAME_GAP, ch + 2 * FRAME_GAP, length + 2, mid, cz)
-    through = stadium(
-        cw + 2 * (2 * FRAME_GAP + FRAME_RIM), ch + 2 * (2 * FRAME_GAP + FRAME_RIM), length, mid, cz
-    )
-    skin = (outer - inner) - through
-
-    def zone(x0, x1, z0, z1, y0=-big, y1=big):  # outline frame
-        return box(
-            (x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2 + HEAD_RISE)
+    outer = rbox(HELMET, HELMET_AT, HELMET_R)
+    inner = rbox([v - 2 * WALL for v in HELMET], HELMET_AT, HELMET_R - WALL)
+    neck_hole = rounded(NECK_HOLE, (0.0, 0.0), NECK_HOLE_R, "z", floor - 20, floor + 14)
+    skin = (outer - inner) - neck_hole
+    # the face: an opening through the front, with a return wall in to the dark panel, which is
+    # the helmet's surface moved in FACE_REC
+    hole = rounded(FACE, (0.0, FACE_Z), FACE_R, "x", front - 30, big)
+    rim = rounded([v + 2 * WALL for v in FACE], (0.0, FACE_Z), FACE_R + WALL, "x", front - 30, big)
+    set_back = [v - 2 * FACE_REC for v in HELMET]
+    pan_o = rbox(set_back, HELMET_AT, HELMET_R - FACE_REC)
+    pan_i = rbox([v - 2 * WALL for v in set_back], HELMET_AT, HELMET_R - FACE_REC - WALL)
+    panel = (pan_o - pan_i) ^ hole
+    skin = ((skin - hole) + (((rim - hole) ^ outer) - pan_i)) - inner
+    # the camera's sleeve stands out of the panel to the camera's front; the camera slides in
+    x0 = front - FACE_REC - WALL
+    wall = FRAME_GAP + FRAME_RIM
+    sleeve = stadium(cw + 2 * wall, ch + 2 * wall, CAMERA_FRONT - x0, (x0 + CAMERA_FRONT) / 2, cz)
+    socket = stadium(cw + 2 * FRAME_GAP, ch + 2 * FRAME_GAP, 60.0, CAMERA_FRONT - 20.0, cz)
+    slot = rounded(LIGHT, (0.0, LIGHT_Z), LIGHT[1] / 2 - 0.1, "x", x0 - 10, big)
+    panel = ((panel + sleeve) - socket) - slot
+    # the light bar: a diffuser filling the slot, flush with the panel, with a flange behind
+    flange = rounded([v + 6.0 for v in LIGHT], (0.0, LIGHT_Z), 3.0, "x", x0 - 1.2, x0)
+    light = (slot ^ box((FACE_REC + WALL, big, big), (front - (FACE_REC + WALL) / 2, 0, 0))) ^ pan_o
+    light = light + flange
+    # the side pods: a domed lens (a short cylinder capped by a large sphere) in a light ring
+    pods = []
+    dome_r = (POD_D / 2) ** 2 / (2 * POD_H) + POD_H / 2
+    for sy in (1, -1):
+        y = sy * HELMET[1] / 2
+        keep = box((big, big, big), (0, y - sy * 5.0 + sy * big / 2, 0))
+        lens = cyl(POD_D, 2 * POD_H + 10.0, "y", (POD_X, y, hz))
+        ring = cyl(POD_D + 10.0, 2 * POD_H - 2.0, "y", (POD_X, y, hz)) ^ keep
+        skin = (skin + (ring - inner)) - lens
+        dome = mf.Manifold.sphere(dome_r, 128)
+        dome = dome.translate([POD_X, y + sy * (POD_H + 2.0 - dome_r), hz])
+        hollow = cyl(POD_D - 2 * WALL, 2 * POD_H + 10.0, "y", (POD_X, y, hz)) ^ dome.translate(
+            [0, -sy * WALL, 0]
         )
-
-    lo, hi = -100.0, 200.0
-    panels = {
-        "head_visor": zone(VISOR_X, hi, CHIN_Z, CROWN_Z),
-        "head_shell_crown": zone(-hi, hi, CROWN_Z, hi),
-        "head_shell_chin": zone(VISOR_X, hi, lo, CHIN_Z),
-        "head_shell_rear": zone(-hi, REAR_X, lo, CROWN_Z),
-        "head_shell_cheek_l": zone(REAR_X, VISOR_X, lo, CROWN_Z, 0.0, big),
-        "head_shell_cheek_r": zone(REAR_X, VISOR_X, lo, CROWN_Z, -big, 0.0),
-    }
-    for name, z in panels.items():
-        out.append(Part(name, "head_link", "petg", skin ^ z, "print"))
-    frame = (sleeve_out - socket) - inner  # only the part outside the shell
-    out.append(Part("head_camera_frame", "head_link", "petg", frame, "print"))
+        pods.append(((lens ^ dome ^ keep) - inner) - hollow)
+    ahead = box((big, big, big), (SPLIT_X + big / 2, 0, 0))
+    out.append(Part("head_shell_face", "head_link", "petg", skin ^ ahead, "print"))
+    out.append(Part("head_shell_back", "head_link", "petg", skin - ahead, "print"))
+    out.append(Part("head_face_panel", "head_link", "petg", panel, "print"))
+    out.append(Part("head_light_bar", "head_link", "petg", light, "print"))
+    for side, pod in zip(("l", "r"), pods, strict=True):
+        out.append(Part(f"head_ear_pod_{side}", "head_link", "petg", pod, "print"))
     cam = stadium(cw, ch, cd, cx, cz)
     out.append(Part("head_camera", "head_link", "bought", cam, "bought", mass_g=cmass))
     return out
 
 
-def _outline(pts, rx: float):
-    """A closed 2D outline, rounded off by `rx` both ways (removes the sampling's facets)."""
-    import manifold3d as mf  # noqa: PLC0415
-
-    cs = mf.CrossSection([pts], mf.FillRule.NonZero)
-    return cs.offset(rx, mf.JoinType.Round, circular_segments=48).offset(
-        -rx, mf.JoinType.Round, circular_segments=48
+def rbox(size, centre, r: float) -> mf.Manifold:
+    """A box with every edge rounded r (the hull of eight spheres)."""
+    half = [v / 2 - r for v in size]
+    return mf.Manifold.batch_hull(
+        [
+            mf.Manifold.sphere(r, 64).translate(
+                [centre[0] + a * half[0], centre[1] + b * half[1], centre[2] + c * half[2]]
+            )
+            for a in (-1, 1)
+            for b in (-1, 1)
+            for c in (-1, 1)
+        ]
     )
 
 
-def head_solid(inset: float = 0.0, open_below: bool = False):
-    """The head's solid (head frame): its plan, side and front outlines extruded across one
-    another and intersected, each outline inset by `inset`, and every edge rounded by EDGE_R
-    (built EDGE_R smaller, then grown by a sphere); with `open_below`, run out 30 mm through
-    the bottom (so the shell is open underneath)."""
-    import manifold3d as mf  # noqa: PLC0415
-
-    big = 400.0
-    drop = 30.0 if open_below else 0.0
-    plan = [(x, y) for x, y in PLAN] + [(x, -y) for x, y in reversed(PLAN)]
-    side = [(x0, z) for z, x0, _ in SIDE] + [(x1, z) for z, _, x1 in reversed(SIDE)]
-    front = [(y, z) for z, y in FRONT] + [(-y, z) for z, y in reversed(FRONT)]
-    zb, zt = SIDE[0][0], SIDE[-1][0]
-    if drop:  # extend the side and front outlines straight down
-        side = [(SIDE[0][1], zb - drop)] + side + [(SIDE[0][2], zb - drop)]
-        front = [(FRONT[0][1], zb - drop)] + front + [(-FRONT[0][1], zb - drop)]
-
-    def ext(pts, how):
-        cs = _outline(pts, 3.0)
-        cs = cs.offset(-(inset + EDGE_R), mf.JoinType.Round, circular_segments=48)
-        m = cs.extrude(big).translate([0, 0, -big / 2])
-        if how == "plan":  # (x, y), along z
-            return m
-        if how == "side":  # (x, z), along y
-            return m.rotate([90, 0, 0])
-        return m.rotate([90, 0, 90])  # front: (y, z), along x
-
-    solid = ext(plan, "plan") ^ ext(side, "side") ^ ext(front, "front")
-    if not drop:
-        solid = solid ^ box((big, big, zt - zb - 2 * EDGE_R), (0, 0, (zb + zt) / 2))
-    solid = solid.minkowski_sum(mf.Manifold.sphere(EDGE_R, 32))
-    return solid.translate([0, 0, HEAD_RISE])
+def rounded(size, at, r: float, axis: str, lo: float, hi: float) -> mf.Manifold:
+    """A prism from lo to hi along x or z: a rectangle with its corners rounded r, `size` and
+    centre `at` given in (y, z) for x and (x, y) for z."""
+    sec = mf.CrossSection.square([size[0] - 2 * r, size[1] - 2 * r], center=True).offset(
+        r, mf.JoinType.Round, circular_segments=96
+    )
+    m = mf.Manifold.extrude(sec, hi - lo)
+    if axis == "z":
+        return m.translate([at[0], at[1], lo])
+    # (u, v, t) -> (x, y, z) = (t, u, v)
+    return m.transform(np.array([[0, 0, 1, lo], [1, 0, 0, at[0]], [0, 1, 0, at[1]]], float))
 
 
 def stadium(length: float, height: float, depth: float, x_mid: float, z: float):

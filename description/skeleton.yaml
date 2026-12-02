@@ -66,6 +66,9 @@ motor_mounts:
   left_elbow: {link: left_upper_arm_link, xyz: [0, -0.005, -0.115]}
   # neck yaw servo lowered into the torso top, clear of the head
   neck_yaw: {link: torso_link, xyz: [0, 0, 0.365]}
+  # neck pitch servo 11.1 mm along its shaft: its case, the neck cheeks and the head frame's
+  # side plates then sit the same distance either side of the centre line
+  neck_pitch: {link: neck_link, xyz: [0, 0.0111, 0.035]}
   # the two ankle RS03 staggered on the shin's centre line (a slim shin): a low, b high and
   # forward like a kneecap (tools/ankle_linkage.py: ankle_linkage geometry, from the ankle)
   # each bolted by its output-end ears to the side plate its output passes through (3 mm off the
@@ -119,7 +122,7 @@ collisions:
   - {link: left_shin_link,    xyz: [-0.010, 0, -0.213], size: [0.104, 0.09, 0.097]}  # lower ankle motor
   - {link: left_foot_link,    xyz: [0.030, 0, -0.045], size: [0.24, 0.11, 0.03]}
   - {link: torso_link,        xyz: [-0.020, 0, 0.135], size: [0.16, 0.20, 0.25]}  # top below the head box
-  - {link: head_link,         xyz: [0.004, 0, 0.099],  size: [0.16, 0.142, 0.158]}  # helmet, above the neck cut
+  - {link: head_link,         xyz: [0.004, 0, 0.097],  size: [0.15, 0.164, 0.120]}  # helmet, inside its rounded edges
   - {link: left_upper_arm_link, xyz: [0, 0, -0.060],   size: [0.08, 0.08, 0.14]}
   - {link: left_forearm_link, xyz: [0, 0, -0.080],     size: [0.07, 0.07, 0.17]}
   - {link: left_wrist_link,   xyz: [0, -0.012, -0.052], size: [0.035, 0.05, 0.05]}  # wrist pitch servo
