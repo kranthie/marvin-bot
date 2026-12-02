@@ -109,7 +109,7 @@ The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, th
 | Neck sleeve | 1, dark, flexible print | flares from the hole in the helmet's floor down into the collar; turns with neck yaw inside the torso's neck opening; the head pitches over it |
 | Hip girdle | 1, dark | round the pelvis frame and waist motor; reaches over the hip motors in front, stays clear of the hip roll motors that swing round the hip behind |
 | Thigh, shin | 1 each per leg | thigh all round except a strip at the back of the inner side (harness), and over the front of the knee motor; shin front and sides, open at the back where the cranks and rods move |
-| Shoulder | 1 per side | over the top of the shoulder roll motor only, above the swing of the roll bracket (the hip roll motors behind the hips are left bare) |
+| Shoulder | 1 per side | `cad/shoulder_shell.py`: a rounded box over the shoulder roll motor, its outer top edge cut by a 45° facet like the chest's; front and back walls whole, the outer side open where the arm swings out (the hip roll motors behind the hips are left bare) |
 | Upper arm, forearm, toe | 1 each per side | sleeves between the joints (the upper arm's runs down the back of the elbow motor), with a grille of slots over the front of each motor housing they cover, as the motors' ratings assume their housings shed heat; a cap over the front of the foot |
 
 How they are made and checked:
@@ -119,7 +119,7 @@ How they are made and checked:
 - `python -m cad.covers --check` (run in CI) moves every joint to both ends and to half of each end of its range, plus combined poses (deep squat, knee up, arm up, hand to chest, looking down while turned), and fails if any shell touches a part or shell of another link. Shells on one limb are not checked against the other limbs; limb-to-limb contact is the policy's job.
 - They clip on (clip and boss details come with the fastener pass), so they come off without tools, and they carry no load; they add some fall protection (R53).
 
-The shells weigh 0.90 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.15 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.05 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
+The shells weigh 0.96 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.08 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.04 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
 
 ## Still to do
 

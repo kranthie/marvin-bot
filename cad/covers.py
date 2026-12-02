@@ -28,7 +28,7 @@ import manifold3d as mf
 import numpy as np
 import yaml
 
-from . import arm, head, leg, torso, torso_shell
+from . import arm, head, leg, shoulder_shell, torso, torso_shell
 from .lib import Part, box, cyl, hull, union
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -140,11 +140,9 @@ def parts() -> list[Part]:
         return d, t
 
     d04, t04 = env("RS04")
-    models = {
-        m["name"].replace("{side}", "left"): m["model"]
-        for m in yaml.safe_load((ROOT / "description" / "robot.yaml").read_text())["motors"]
-    }
-    _, t_roll = env(models["left_shoulder_roll"])
+    robot = yaml.safe_load((ROOT / "description" / "robot.yaml").read_text())
+    robot_joints = robot["joints"]
+    models = {m["name"].replace("{side}", "left"): m["model"] for m in robot["motors"]}
     _, t_yaw = env(models["left_shoulder_yaw"])
     d_elbow, _ = env(models["left_elbow"])
     d00, t00 = env("RS00")
@@ -234,17 +232,23 @@ def parts() -> list[Part]:
             ^ half("y", 1, -30),  # and the pelvis inboard of it when the hip flexes
         ),
     )
-    # --- shoulder cap: over the top of the shoulder roll motor. The roll link's parts swing
-    # round the roll axis from straight down to 30° above horizontal, so the cap keeps above a
-    # plane through that axis at 40°, and behind the roll output face
-    ro = j["left_shoulder_roll"]
-    up = box((BIG, BIG, BIG), (0, 0, BIG / 2)).rotate([45, 0, 0]).translate([0, ro[1], ro[2]])
+    # --- shoulder cap (cad/shoulder_shell.py): over the shoulder roll motor, clear of the roll
+    # link and the upper arm as the arm rolls through its range
+    ro = np.array(j["left_shoulder_roll"])
+    yo = ro + np.array(j["left_shoulder_yaw"])
+    moving = [m.translate(list(ro)) for m in on("left_shoulder_roll_link")]
+    moving += [m.translate(list(yo)) for m in on("left_upper_arm_link")]
+    lo, hi = next(r["range"] for r in robot_joints if r["name"] == "{side}_shoulder_roll")
     add(
         "left_shoulder_cover",
         "left_shoulder_pitch_link",
-        wrap(
+        shoulder_shell.cap(
             on("left_shoulder_pitch_link"),
-            up ^ half("x", -1, t_roll / 2 - 4) ^ half("x", 1, -40) ^ half("y", 1, 14),
+            moving,
+            (ro[1], ro[2]),
+            range(int(lo), int(hi) + 1, 3),
+            GAP,
+            SKIN,
         ),
     )
 

@@ -3,10 +3,11 @@
 Built in the arm link frames (mm) of description/skeleton.yaml, left arm (the right arm is the
 mirror image), around the motors at their STEP-model sizes:
 
-- shoulder pitch link: an L-bracket from the pitch RS03's output (facing out, +y) to the back
-  face of the shoulder roll motor below it;
-- shoulder roll link: an L-bracket from the roll motor's output (facing forward, +x) to the top
-  of the shoulder yaw motor;
+- shoulder pitch link: an L-bracket from the pitch RS03's output (facing out, +y) to a ring on
+  the shoulder roll motor below it, and an idler stub on the roll motor's other end;
+- shoulder roll link: a plate on the roll motor's output (facing back, -x: the plate sits behind
+  the arm and a small idler yoke in front) with two legs down to a ring on the shoulder yaw
+  motor, within that motor's width, and a top plate over the yaw motor;
 - upper arm: an aluminium ring on the yaw output, a printed shell down to the elbow, and an
   aluminium ring on the elbow motor's inner (stator) face; the forearm drives off its outer face;
 - forearm: an aluminium flange on the elbow output and a printed shell that wraps under the
@@ -72,12 +73,26 @@ ROOT = Path(__file__).resolve().parent.parent
 DESC = ROOT / "description"
 _acts = yaml.safe_load((DESC / "actuators.yaml").read_text())
 _skel = yaml.safe_load((DESC / "skeleton.yaml").read_text())
-_models = {
-    m["name"].replace("{side}", "left"): m["model"]
+_motors = {
+    m["name"].replace("{side}", "left"): m
     for m in yaml.safe_load((DESC / "robot.yaml").read_text())["motors"]
 }
+_models = {k: m["model"] for k, m in _motors.items()}
 # the arm's motors (description/robot.yaml); the shoulder pitch is the torso's RS03
 ROLL_M, YAW_M, ELBOW_M = (_models[f"left_{n}"] for n in ("shoulder_roll", "shoulder_yaw", "elbow"))
+# the shoulder roll motor's output faces back (robot.yaml): its plate and the roll link's legs
+# sit behind the arm, and the small idler yoke in front
+RS = int(round(_motors["left_shoulder_roll"]["output"][0]))
+# the roll link's two legs, from its plate down to the yaw ring: their inner and outer edges and
+# their feet's outer edge (y from the yaw axis), within the yaw motor's width (57 mm)
+LEG_IN, LEG_OUT, LEG_FOOT = 14.0, 28.0, 30.0
+
+
+def _x(a: float, b: float) -> tuple[float, float]:
+    """x from a to b measured from the roll motor's centre towards its output, in order."""
+    return tuple(sorted((RS * a, RS * b)))
+
+
 # stop and zero pins on a front ring (radius, angle; the zero pin half a turn round): between
 # the bore and the screws; the roll's near the top. On an RS10P the pins sit 19 deg from a
 # screw, clear of its counterbore (2.6 mm wall) and of the motor's dowels (2.3 mm), which take
@@ -182,7 +197,7 @@ def roll_yoke(roll, top_z0: float, tt: float) -> list[Part]:
         ROLL_M,
         roll,
         "x",
-        1,
+        RS,
         "left_shoulder_roll",
         "left_shoulder_pitch_link",
         "left_shoulder_roll_idler_stub",
@@ -201,12 +216,14 @@ def roll_yoke(roll, top_z0: float, tt: float) -> list[Part]:
             notes=f"{IDLER['name']} ball bearing: the shoulder roll yoke's idler",
         )
     )
-    x0, x1 = far - 1.0, near  # the plate spans the bearing and its lip (x0 < x1)
+    # the plate spans the bearing and its lip, on the bearing's outer side
+    x0, x1 = sorted((far - RS * 1.0, near))
     foot = rect(-20.0, 20.0, top_z0, top_z0 + tt + 6)  # (y, z): down onto the top plate
     plate_sk = rounded(hull(disc(IDLER["D"] + 2 * YOKE_T), foot))
     plate_sk = cut(plate_sk, lighten(plate_sk, keep=[disc(IDLER["D"] + 4), foot], pitch=14, rim=5))
     plate = bplate(cut(plate_sk, disc(IDLER["D"] - 6)), "x", (x0 + x1) / 2, x1 - x0)
-    plate = plate - bprism(disc(IDLER["D"]), "x", far, x1 + 1)  # the bearing's seat
+    seat = sorted((far, near + RS * 1.0))
+    plate = plate - bprism(disc(IDLER["D"]), "x", *seat)  # the bearing's seat
     out.append(
         made(
             "left_shoulder_roll_yoke",
@@ -259,11 +276,11 @@ def parts() -> list[Part]:
 
     # --- shoulder pitch link: frame on the pitch axis; the pitch RS03 (torso, centred at pm)
     # drives a hub through the torso's ring on its ears, y0 the hub's face; the roll motor is
-    # centred at `roll`, its axis along x, its output forward. The roll motor's body comes
+    # centred at `roll`, its axis along x, its output back (RS). The roll motor's body comes
     # within 0.3 mm of the hub's face, so the flange (and the hub) are cut round it below the
     # axis (they keep the output's upper bolts and pins); the flange reaches forward to a ring
-    # on the roll motor's output-end ears. Everything here stays within 56 mm of the roll axis
-    # ahead of the flange: the shoulder roll link's top plate swings round outside that.
+    # on the roll motor's output-end ears, behind it. Everything here stays within 56 mm of the
+    # roll axis outboard of the flange: the shoulder roll link's top plate swings round that.
     L = "left_shoulder_pitch_link"
     sp = j["left_shoulder_pitch"]
     pm = (0.0, mounts["left_shoulder_pitch"][1] - sp[1], 0.0)
@@ -289,14 +306,14 @@ def parts() -> list[Part]:
         )
     )
     rt = 6.0  # the roll motor's ring
-    r_front = roll[0] + spec(ROLL_M)["ear"] + rt
-    fl = rounded(union2(disc(92), rect(-20, r_front, rz - 30, 8)))
+    r_front = spec(ROLL_M)["ear"] + rt  # from the roll motor's centre, towards its output
+    fl = rounded(union2(disc(92), rect(*_x(-20.0, r_front), rz - 30, 8)))
     # the roll motor's body where it crosses the flange's plate, 1 mm clear, to its ears' face
     # (ahead of that only the output spigot, well inside the flange's plane)
     r_cut, t_cut = r_roll, t_roll
     if abs(ry - (y0 + t)) < r_cut:
         cut_z = math.sqrt(r_cut**2 - (ry - (y0 + t)) ** 2)
-        fl = cut(fl, rect(-t_cut / 2 - 1, spec(ROLL_M)["ear"], rz - cut_z, rz + cut_z))
+        fl = cut(fl, rect(*_x(-t_cut / 2 - 1, spec(ROLL_M)["ear"]), rz - cut_z, rz + cut_z))
     flange, _ = output_plate("RS03", fl, pm, "y", 1, t, at=p_top, d=p_relief)
     _, groove, zh, _ = zero_stop("RS03", pm, "y", "left_shoulder_pitch", True, *SHOULDER_PIN)
     flange = flange - bprism(groove, "y", y0 - 1, y0 + 3.5) - bprism(zh, "y", y0 - 1, y0 + t + 1)
@@ -316,15 +333,15 @@ def parts() -> list[Part]:
     )
     r_sk = cut(r_sk, rect(y0 + t - 100, y0 + t, rz - 100, rz + 100, r=0))
     r_pins, _, _, r_zp = zero_stop(ROLL_M, roll, "x", "left_shoulder_roll", True, *PIN_ROLL)
-    r_ring, _ = front_ring(ROLL_M, roll, "x", 1, t=rt, outline=r_sk, keep=r_zp)
-    r_ring = r_ring - bprism(r_pins, "x", r_front - 5, r_front + 1)
+    r_ring, _ = front_ring(ROLL_M, roll, "x", RS, t=rt, outline=r_sk, keep=r_zp)
+    r_ring = r_ring - bprism(r_pins, "x", *_x(r_front - 5, r_front + 1))
     out.append(
         made(
             "left_shoulder_roll_ring",
             L,
             "al7075",
             r_ring,
-            ifaces=[ear_face("left_shoulder_roll", ROLL_M, roll, "x", 1)],
+            ifaces=[ear_face("left_shoulder_roll", ROLL_M, roll, "x", RS)],
         )
     )
 
@@ -335,7 +352,7 @@ def parts() -> list[Part]:
     # gussets: the roll motor fills the corner).
     L = "left_shoulder_roll_link"
     rhub, face, r_relief = out_hub(
-        ROLL_M, (0, 0, 0), "x", 1, spec(ROLL_M)["ear"] + rt, d=hub_d(ROLL_M, 58.0)
+        ROLL_M, (0, 0, 0), "x", RS, spec(ROLL_M)["ear"] + rt, d=hub_d(ROLL_M, 58.0)
     )
     out.append(
         made(
@@ -343,7 +360,7 @@ def parts() -> list[Part]:
             L,
             "al7075",
             rhub,
-            ifaces=[output_face("left_shoulder_roll", ROLL_M, (0, 0, 0), "x", 1)],
+            ifaces=[output_face("left_shoulder_roll", ROLL_M, (0, 0, 0), "x", RS)],
         )
     )
     ym = yaw_c
@@ -356,10 +373,10 @@ def parts() -> list[Part]:
     # two strips behind the yaw motor; in front, the front plate's two legs come down to its ring
     y_strips, y_pads, y_fea = cage(YAW_M, ym, "z", -1, to=t_yaw / 2, angles=(135.0, 225.0))
     ring_z = ym[2] - spec(YAW_M)["ear"]  # the yaw ring's rear face (the ears' face)
-    # each leg widens outward into a foot on the ring
-    legs = [rect(s * 30.0, s * 46.0, ring_z, top_z0 + 8) for s in (1, -1)]
-    legs += [rect(s * 30.0, s * 56.0, ring_z, ring_z + 14) for s in (1, -1)]
-    legs.append(rect(-46.0, 46.0, top_z0, top_z0 + 8))  # joined along the plate's lower edge
+    # each leg widens a little into a foot on the ring; both stay within the yaw motor's width
+    legs = [rect(s * LEG_IN, s * LEG_OUT, ring_z, top_z0 + 8) for s in (1, -1)]
+    legs += [rect(s * LEG_IN, s * LEG_FOOT, ring_z, ring_z + 14) for s in (1, -1)]
+    legs.append(rect(-LEG_OUT, LEG_OUT, top_z0, top_z0 + 8))  # joined along the plate's lower edge
     # the front plate (7075): its legs stand on the yaw ring (cad/fea.py); 7 mm with the roll
     # yoke carrying the arm's back end (10 without; SF 1.2 at 6 mm if the idler carried nothing)
     fb = 7.0 if spec(ROLL_M)["holes"].get("rear") else 10.0
@@ -368,28 +385,36 @@ def parts() -> list[Part]:
     front = cut(front, lighten(front, keep=[disc(86)], hole=14, pitch=20, rim=7))
     front = cut(front, output_windows(ROLL_M, (0, 0, 0), "x", 21.0, 33.0))
     front_sk = front
-    front, _ = output_plate(ROLL_M, front, (0, 0, 0), "x", 1, fb, at=face, d=r_relief)
+    front, _ = output_plate(ROLL_M, front, (0, 0, 0), "x", RS, fb, at=face, d=r_relief)
     _, groove, zh, _ = zero_stop(ROLL_M, (0, 0, 0), "x", "left_shoulder_roll", True, *PIN_ROLL)
     front = (
-        front - bprism(groove, "x", face - 1, face + 4) - bprism(zh, "x", face - 1, face + fb + 1)
+        front
+        - bprism(groove, "x", *_x(face - 1, face + 4))
+        - bprism(zh, "x", *_x(face - 1, face + fb + 1))
     )
-    out.append(made("left_shoulder_roll_front", L, "al7075", front))
+    out.append(made("left_shoulder_roll_plate", L, "al7075", front))
     # the shoulder roll and yaw loops' harness clip, on the front plate's outer edge
     out.append(
         edge_clip(
-            "left_shoulder_roll_front_clip", L, "x", face + fb / 2, fb, front_sk, (-60, top_z0 + 10)
+            "left_shoulder_roll_plate_clip",
+            L,
+            "x",
+            RS * (face + fb / 2),
+            fb,
+            front_sk,
+            (-60, top_z0 + 10),
         )
     )
     yxy = (ym[0], ym[1])
-    behind = hull(disc(90.0, yxy), y_pads) & rect(-100, ym[0] - 15, -100, 100, r=0)  # the strips
+    behind = hull(disc(90.0, yxy), y_pads) & rect(*_x(-100, ym[0] - 15), -100, 100, r=0)  # strips
     if rear:
         y_pads = []
     top = rounded(
-        union2(hull(disc(90.0, yxy), rect(0, face, -28, 28)), *([] if rear else [behind]))
+        union2(hull(disc(90.0, yxy), rect(*_x(0, face), -28, 28)), *([] if rear else [behind]))
     )
     top = cut(
         top,
-        rect(face, face + 100, -100, 100, r=0),  # the front plate's (the strips end under it)
+        rect(*_x(face, face + 100), -100, 100, r=0),  # the plate's side (the strips end under it)
         *([] if rear else [disc(24, (ym[0], ym[1]))]),  # a capped yaw motor's cable
         lighten(top, keep=[*([] if rear else [y_pads]), disc(60, (ym[0], ym[1]))], pitch=20, rim=6),
     )
@@ -411,7 +436,7 @@ def parts() -> list[Part]:
             extra={
                 "fea_solid": to_manifold(
                     bplate(
-                        union2(top, rect(face - 1, face + 1, -27.5, 27.5, r=0)),
+                        union2(top, rect(*_x(face - 1, face + 1), -27.5, 27.5, r=0)),
                         "z",
                         top_z0 + tt / 2,
                         tt,
@@ -428,10 +453,15 @@ def parts() -> list[Part]:
         out.append(
             made("left_shoulder_yaw_cage", L, "al7075", y_strips, extra={"fea_solid": y_fea})
         )
-    leg_pads = [rect(face, face + fb, s * 30.0, s * 56.0) for s in (1, -1)]
+    leg_pads = [rect(*_x(face, face + fb), s * LEG_IN, s * LEG_FOOT) for s in (1, -1)]
     # the legs' pads joined to the ring across their full width (with a small motor's screw
     # circle the load crosses there; a narrow neck between them read SF 0.2)
-    y_sk = rounded(union2(hull(disc(92, (ym[0], ym[1])), *leg_pads), *([] if rear else [y_pads])))
+    # (round the motor's ears, Ø65, and out to the legs' pads)
+    y_sk = rounded(
+        union2(
+            hull(disc(ring_od(YAW_M) + 4, (ym[0], ym[1])), *leg_pads), *([] if rear else [y_pads])
+        )
+    )
     y_pins, _, _, y_zp = zero_stop(YAW_M, ym, "z", "left_shoulder_yaw", True, *PIN_YAW)
     y_ring, y_front = front_ring(YAW_M, ym, "z", -1, t=yt, outline=y_sk, pocket=False)
     yf = ym[2] - y_front
@@ -439,7 +469,7 @@ def parts() -> list[Part]:
     # 4 mm deeper under the front plate's legs, outside the upper arm's ring
     y_ring = y_ring + bprism(
         cut(
-            union2(*[rect(face, face + fb, s * 26.0, s * 56.0) for s in (1, -1)]),
+            union2(*[rect(*_x(face, face + fb), s * LEG_IN, s * LEG_FOOT) for s in (1, -1)]),
             disc(90, (ym[0], ym[1])),
         ),
         "z",

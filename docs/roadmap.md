@@ -49,7 +49,7 @@ Current phase: **1, robot in simulation** (started 2026-10-25). Phases and pass 
 - [ ] Fastener and snap-fit pass: bolted joints between parts with bolt checks, PETG snap fits for the shells, tool access, assembly order (the bolt checker, snap-hook sizing and stiffness check from `arm-v2-prototype` to port)
 - [x] Head: the mini's helmet at this robot's size (160 × 174 × 128 mm, every edge rounded 38 mm) with a dark face panel set back in an opening, the depth camera in the panel 1 mm ahead of the helmet's front, a light bar above it (a 12 V LED strip behind a diffuser) and an ear pod each side, on a centred neck frame; the head frame in `cad/fea.py` (head drop SF 450+, neck SF 20+); the robot stands 1.42 m (decisions 2026-12-01)
 - [ ] Shells redrawn in build123d as designed panels (lofted, even wall, filleted, chosen seams, clips), starting with a thigh pilot
-- [x] Torso shell redesigned: a white chest over four dark bands (`cad/torso_shell.py`), on shoulders moved out to ±159 mm so the arms clear it; 41.04 kg with shells (decisions 2026-12-01). Arm, hip and leg shells next, one area at a time
+- [x] Torso shell redesigned: a white chest over four dark bands (`cad/torso_shell.py`), on shoulders moved out to ±159 mm so the arms clear it; 41.04 kg with shells (decisions 2026-12-01). Shoulder cap done (decisions 2026-12-02); arm, hip and leg shells next, one area at a time
 - [ ] Retarget the motion references and retrain every policy (walking, stairs, tracking, Lite) on the wider shoulders (decisions 2026-12-01)
 - [x] Pelvis back plate: SF 2.4 at a 4 mm mesh (2.1-2.3 at 6 mm; decisions 2026-11-02)
 - [ ] Retrain the walking, stair and tracking policies on the front-ring model
