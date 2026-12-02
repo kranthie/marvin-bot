@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-02: Arm shells: an upper-arm sleeve, dark elbow caps and a forearm sleeve up to them
+
+**Decision.** Three changes to the arm shells (`cad/covers.py`). A sleeve on the shoulder roll link wraps the yaw motor, the roll plate's legs and the yaw ring, from under the shoulder cap down to the yaw ring, where the upper arm's own sleeve starts; it is round enough for the upper arm's ring turning inside it, and the shoulder cap is recut to clear it as the arm rolls. Two dark domed caps sit on the ends of the elbow axis, on the forearm's outer plates (50 mm radius outside, 32 mm inside). The forearm sleeve now reaches up to the caps' rim (4 mm outside the larger cap, 54 mm from the elbow axis) instead of stopping below the elbow motor, and is carved where the upper arm, its motor and its sleeve pass it through the elbow's 135°.
+
+**Why.** They follow the shell concept: the upper arm reads as one smooth white sleeve from the shoulder cap down, the elbow shows a dark joint as the hips and abdomen do, and the forearm runs up to it. Each was chosen from rendered options and passes `cad.covers --check` over every pose.
+
+**Costs.** 0.11 kg (shells 1.07 kg; the robot 41.14 kg with them, Lite 40.77 kg). The front of the elbow motor stays bare, since the forearm swings up in front of it.
+
+**Alternatives.** A shell over the yaw motor growing out of the shoulder cap, and fuller forearm shells (both bulky). A dark sleeve round the whole elbow motor (heavier-looking than the caps). A wrist sleeve down to the palm: the hand's ±60° pitch leaves only a narrow band at the wrist, so the wrist stays bare.
+
 ## 2026-12-02: The shoulder roll motor faces back, its legs within the yaw motor's width, under a faceted shoulder cap
 
 **Decision.** The shoulder roll motor (RS10P) is turned round so its output faces back (`robot.yaml` motors, `output: [-1, 0, 0]`). The roll link's plate, which bolts to that output and carries the arm down to the yaw motor, now sits behind the arm, and the small idler yoke on the motor's other end is in front. The plate's two legs come straight down within the yaw motor's width (their feet 30 mm either side of its axis, against 56 mm before), and the yaw motor's ring shrinks to suit (69 mm across, against 112). A shoulder cap (`cad/shoulder_shell.py`) covers the roll motor: a rounded box, its outer top edge cut by a 45° facet, front and back walls whole, the outer side open where the arm swings out.

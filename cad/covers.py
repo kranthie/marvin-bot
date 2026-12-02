@@ -2,9 +2,9 @@
 
 The robot is designed to look finished without them (graphite printed shells, aluminium
 plates, the actuators' own housings). The shells give it a finished body: a smooth light
-torso tapering to the waist, a dark hip girdle, long leg shells, arm sleeves, toe caps and a
-light neck sleeve under the head, with the joints left visible between them. They add
-some fall protection.
+torso tapering to the waist, a dark hip girdle, long leg shells, arm sleeves with dark elbow
+caps, toe caps and a light neck sleeve under the head, with the joints left visible between
+them. They add some fall protection.
 
 Each shell is a 1.0 mm printed skin following its link's parts and motors at a 4 mm gap: the
 hull of everything on the link, grown outward (rounded), kept only where it cannot reach the
@@ -95,6 +95,26 @@ def wrap(solids, keep, cut=(), extra: float = 0.0):
     for c in cut:
         skin = skin - c
     return skin
+
+
+# the elbow caps: (name, side along the elbow axis, radius, dome rise, rim depth), the outer
+# one over the forearm's frame plate, the inner one over its yoke's bearing
+ELBOW_CAPS = (("outer", 1, 50.0, 4.0, 5.0), ("inner", -1, 32.0, 3.0, 4.0))
+CAP_CLEAR = 0.7  # the rim's gap to the plate under it
+
+
+def elbow_cap(face: float, sy: int, r: float, rise: float, rim: float):
+    """A domed cap on the y axis (the elbow axis, forearm frame): a disc of radius r at y = face,
+    domed `rise` further out (towards sy), with a rim `rim` deep back towards the arm; SKIN thick,
+    open on the arm's side."""
+    rs = (r**2 + rise**2) / (2 * rise)  # the dome's sphere
+
+    def solid(i):
+        disc = cyl(2 * (r - i), rim + rise + 1, "y", (0, face - sy * (rim - rise) / 2, 0))
+        dome = mf.Manifold.sphere(rs - i, 128).translate([0, face + sy * (rise - rs), 0])
+        return disc ^ dome ^ half("y", sy, face - sy * rim)
+
+    return solid(0.0) - solid(SKIN).translate([0, -sy * SKIN, 0])
 
 
 def half(axis: str, sign: int, at: float = 0.0, lo=None, hi=None):
@@ -232,11 +252,32 @@ def parts() -> list[Part]:
             ^ half("y", 1, -30),  # and the pelvis inboard of it when the hip flexes
         ),
     )
+    # --- upper arm sleeve, on the shoulder roll link: round the yaw motor, the roll plate's legs
+    # and the yaw ring, from under the top plate (the shoulder cap's lower edge) to the yaw ring's
+    # underside, where the upper arm cover takes over; round the upper arm's ring (a disc, as it
+    # turns with yaw) where it nests in that band
+    named = {p.name: p.solid for p in arm.parts()}
+    s_top = named["left_shoulder_roll_top"].bounding_box()[2] - GAP
+    s_bot = named["left_shoulder_yaw_ring"].bounding_box()[2]
+    s_band = half("z", -1, s_top) ^ half("z", 1, s_bot)
+    roll_link = on("left_shoulder_roll_link")
+    inside = [m ^ s_band for m in roll_link]
+    dz = j["left_shoulder_yaw"][2]  # the upper arm's frame in the roll link's
+    for m in on("left_upper_arm_link"):
+        b = m.bounding_box()
+        lo_, hi_ = max(b[2] + dz, s_bot), min(b[5] + dz, s_top)
+        if hi_ > lo_:
+            r = max(abs(v) for v in (b[0], b[1], b[3], b[4]))
+            inside.append(cyl(2 * r, hi_ - lo_, "z", (0, 0, (lo_ + hi_) / 2)))
+    inside = [m for m in inside if m.volume() > 1.0]
+    upper_sleeve = (offset_hull(inside, GAP + SKIN) - offset_hull(inside, GAP)) ^ s_band
+    add("left_upper_arm_sleeve", "left_shoulder_roll_link", upper_sleeve)
+
     # --- shoulder cap (cad/shoulder_shell.py): over the shoulder roll motor, clear of the roll
-    # link and the upper arm as the arm rolls through its range
+    # link, its sleeve and the upper arm as the arm rolls through its range
     ro = np.array(j["left_shoulder_roll"])
     yo = ro + np.array(j["left_shoulder_yaw"])
-    moving = [m.translate(list(ro)) for m in on("left_shoulder_roll_link")]
+    moving = [m.translate(list(ro)) for m in roll_link + [upper_sleeve]]
     moving += [m.translate(list(yo)) for m in on("left_upper_arm_link")]
     lo, hi = next(r["range"] for r in robot_joints if r["name"] == "{side}_shoulder_roll")
     add(
@@ -261,21 +302,36 @@ def parts() -> list[Part]:
     band = half("z", -1, um_z - t_yaw / 2 - 8) ^ half("z", 1, el[2] + d_elbow / 2 + 6)
     # and down the back of the elbow motor: the forearm swings forward, never back
     elbow_back = half("z", -1, um_z - t_yaw / 2 - 8) ^ half("z", 1, el[2]) ^ half("x", -1, -24)
-    add(
-        "left_upper_arm_cover",
-        "left_upper_arm_link",
-        wrap(on("left_upper_arm_link"), band + elbow_back),
-    )
+    upper_arm = wrap(on("left_upper_arm_link"), band + elbow_back)
+    add("left_upper_arm_cover", "left_upper_arm_link", upper_arm)
+
+    # --- elbow caps (dark), on the forearm: a shallow dome over each end of the elbow axis, its
+    # rim just off the forearm's outer plates, where it clips on
+    fore = on("left_forearm_link")
+    ys = [y for m in fore for y in (m.bounding_box()[1], m.bounding_box()[4])]
+    for name, sy, r, rise, rim in ELBOW_CAPS:
+        face = (max(ys) if sy > 0 else min(ys)) + sy * (CAP_CLEAR + rim)
+        add(f"left_elbow_cap_{name}", "left_forearm_link", elbow_cap(face, sy, r, rise, rim))
+
+    # --- forearm sleeve: from the elbow caps' rim (GAP outside the larger cap) to the wrist
+    # output, clear of the upper arm, its motor and its cover as the elbow flexes
     wr = j["left_wrist_yaw"]
+    r_top = max(c[2] for c in ELBOW_CAPS) + GAP
+    forearm = wrap(fore, half("z", 1, wr[2] - t00 / 2 + 2) - cyl(2 * r_top, BIG, "y"))
+    el_lo, el_hi = next(r["range"] for r in robot_joints if r["name"] == "{side}_elbow")
+    upper_g = union(
+        *[
+            m.translate([-v for v in el]).hull().minkowski_sum(mf.Manifold.sphere(GAP, 16))
+            for m in on("left_upper_arm_link") + [upper_arm]
+        ]
+    )
+    forearm = forearm - union(
+        *[upper_g.rotate([0, a, 0]) for a in range(int(el_lo), int(el_hi) + 1, 3)]
+    )
     add(
         "left_forearm_cover",
         "left_forearm_link",
-        wrap(
-            on("left_forearm_link"),
-            # its top no higher than below an RS06 (Ø85): a smaller elbow motor would let it
-            # reach up into the shoulder roll link with the arm forward and the elbow bent
-            half("z", -1, -max(d_elbow, 85.0) / 2 - 26) ^ half("z", 1, wr[2] - t00 / 2 + 2),
-        ),
+        max(forearm.decompose(), key=lambda m: m.volume()),
     )
 
     # --- toe cap: over the front of the foot, above the sole

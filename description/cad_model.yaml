@@ -2143,15 +2143,24 @@ left_upper_thigh_cover:
   com: [0.0224697, 0.0375759, -0.100665]
   inertia: [2.24438e-05, 1.77575e-05, 3.03009e-05, 6.598e-06, -4.11e-07, -9.17e-08]
   size_mm: [91.0, 108.0, 63.7]
+left_upper_arm_sleeve:
+  link: left_shoulder_roll_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.0203
+  com: [-0.0052259, -0.0017644, -0.0838767]
+  inertia: [2.43281e-05, 2.83673e-05, 4.00359e-05, 9.45e-08, 1.5754e-06, -7.333e-07]
+  size_mm: [94.3, 94.0, 62.1]
 left_shoulder_cover:
   link: left_shoulder_pitch_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.03442
-  com: [0.0014302, 0.0460111, 0.0034272]
-  inertia: [6.6822e-05, 0.000122766, 9.73486e-05, 7.207e-07, 1.068e-06, 2.2587e-06]
-  size_mm: [108.0, 92.0, 119.0]
+  mass: 0.03396
+  com: [0.0017434, 0.0458427, 0.003695]
+  inertia: [6.51774e-05, 0.000120752, 9.57102e-05, 4.168e-07, 1.0216e-06, 2.6436e-06]
+  size_mm: [108.0, 91.9, 118.9]
 left_upper_arm_cover:
   link: left_upper_arm_link
   material: petg
@@ -2161,15 +2170,33 @@ left_upper_arm_cover:
   com: [-0.0082861, 0.0007591, -0.0653042]
   inertia: [3.28029e-05, 3.64999e-05, 5.00723e-05, 6.892e-07, -5.9736e-06, 2.268e-07]
   size_mm: [103.6, 97.0, 81.7]
+left_elbow_cap_outer:
+  link: left_forearm_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.02114
+  com: [0.0, 0.040633, 0.0]
+  inertia: [1.39583e-05, 2.78057e-05, 1.39583e-05, 0.0, 0.0, 0.0]
+  size_mm: [100.0, 9.0, 100.0]
+left_elbow_cap_inner:
+  link: left_forearm_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.0087
+  com: [0.0, -0.0522312, 0.0]
+  inertia: [2.3609e-06, 4.6924e-06, 2.3609e-06, 0.0, 0.0, 0.0]
+  size_mm: [64.0, 7.0, 64.0]
 left_forearm_cover:
   link: left_forearm_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02407
-  com: [-0.0011365, -0.00218, -0.106475]
-  inertia: [3.48494e-05, 3.1322e-05, 3.9104e-05, -1.4664e-06, 4.97e-07, 6.163e-07]
-  size_mm: [76.5, 90.4, 80.2]
+  mass: 0.02758
+  com: [-0.0096944, -0.0037568, -0.0981024]
+  inertia: [5.20504e-05, 4.40676e-05, 4.58687e-05, -1.1322e-06, 9.0443e-06, 2.1629e-06]
+  size_mm: [76.6, 91.6, 112.3]
 left_toe_cover:
   link: left_foot_link
   material: petg
@@ -2206,15 +2233,24 @@ right_upper_thigh_cover:
   com: [0.0224697, -0.0375759, -0.100665]
   inertia: [2.24438e-05, 1.77575e-05, 3.03009e-05, -6.598e-06, -4.11e-07, 9.17e-08]
   size_mm: [91.0, 108.0, 63.7]
+right_upper_arm_sleeve:
+  link: right_shoulder_roll_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.0203
+  com: [-0.0052259, 0.0017644, -0.0838767]
+  inertia: [2.43281e-05, 2.83673e-05, 4.00359e-05, -9.45e-08, 1.5754e-06, 7.333e-07]
+  size_mm: [94.3, 94.0, 62.1]
 right_shoulder_cover:
   link: right_shoulder_pitch_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.03442
-  com: [0.0014302, -0.0460111, 0.0034272]
-  inertia: [6.6822e-05, 0.000122766, 9.73486e-05, -7.207e-07, 1.068e-06, -2.2587e-06]
-  size_mm: [108.0, 92.0, 119.0]
+  mass: 0.03396
+  com: [0.0017434, -0.0458427, 0.003695]
+  inertia: [6.51774e-05, 0.000120752, 9.57102e-05, -4.168e-07, 1.0216e-06, -2.6436e-06]
+  size_mm: [108.0, 91.9, 118.9]
 right_upper_arm_cover:
   link: right_upper_arm_link
   material: petg
@@ -2224,15 +2260,33 @@ right_upper_arm_cover:
   com: [-0.0082861, -0.0007591, -0.0653042]
   inertia: [3.28029e-05, 3.64999e-05, 5.00723e-05, -6.892e-07, -5.9736e-06, -2.268e-07]
   size_mm: [103.6, 97.0, 81.7]
+right_elbow_cap_outer:
+  link: right_forearm_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.02114
+  com: [0.0, -0.040633, 0.0]
+  inertia: [1.39583e-05, 2.78057e-05, 1.39583e-05, 0.0, 0.0, 0.0]
+  size_mm: [100.0, 9.0, 100.0]
+right_elbow_cap_inner:
+  link: right_forearm_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.0087
+  com: [0.0, 0.0522312, 0.0]
+  inertia: [2.3609e-06, 4.6924e-06, 2.3609e-06, 0.0, 0.0, 0.0]
+  size_mm: [64.0, 7.0, 64.0]
 right_forearm_cover:
   link: right_forearm_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02407
-  com: [-0.0011365, 0.00218, -0.106475]
-  inertia: [3.48494e-05, 3.1322e-05, 3.9104e-05, 1.4664e-06, 4.97e-07, -6.163e-07]
-  size_mm: [76.5, 90.4, 80.2]
+  mass: 0.02758
+  com: [-0.0096944, 0.0037568, -0.0981024]
+  inertia: [5.20504e-05, 4.40676e-05, 4.58687e-05, 1.1322e-06, 9.0443e-06, -2.1629e-06]
+  size_mm: [76.6, 91.6, 112.3]
 right_toe_cover:
   link: right_foot_link
   material: petg
