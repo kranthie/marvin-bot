@@ -575,7 +575,7 @@ function updateNote() {
     parts.push(`${what}; the highest quasi-static loads ${state.tab === 'skills' ? 'over the loop' : 'in this pose'} were ` + rows.map(o => `${o.n.replace(/_/g, ' ')} ${o.pk.toFixed(1)} N·m (${Math.round(o.f * 100)}% of its ${o.r.model}'s continuous rating)`).join(', '));
   }
   $('note').textContent = parts.length
-    ? `In the Marvin Bot 3-D playground (the 1.41 m, 40 kg open humanoid, model generated from its code-CAD) I was ${parts.join('; ')}. These loads are quasi-static estimates (gravity only, no accelerations or impacts). Questions I want to explore next: which of these joints needs more margin, and what would moving mass or changing a motor do to it?`
+    ? `In the Marvin Bot 3-D playground (the 1.42 m, 40 kg open humanoid, model generated from its code-CAD) I was ${parts.join('; ')}. These loads are quasi-static estimates (gravity only, no accelerations or impacts). Questions I want to explore next: which of these joints needs more margin, and what would moving mass or changing a motor do to it?`
     : 'Change something in the playground to build a note.';
 }
 $('copy').addEventListener('click', () => navigator.clipboard.writeText($('note').textContent).then(() => { $('copy').textContent = 'Copied!'; setTimeout(() => $('copy').textContent = 'Copy', 1200); }));

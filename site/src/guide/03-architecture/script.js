@@ -188,7 +188,7 @@ function updateNote(){
   if(model.fromTick>model.T) flags.push('the torque lands after the next tick has started');
   const sel = selKey? ` Block in focus in the architecture diagram: ${B[selKey].t} (${B[selKey].repo}).`:'';
   $('note').textContent = parts.length
-   ? `For Marvin Bot (1.41 m, 40 kg humanoid; Jetson AGX Orin, real-time control process outside ROS, policy trained with 0–20 ms observation and 0–10 ms command delays), I explored a control tick with ${parts.join(', ')}. ${res}${flags.length?' Issues: '+flags.join('; ')+'.':' Everything stays inside the trained ranges.'}${sel} Next step: confirm with the bench latency test (bench/actuator/bench_robstride.py latency) on the Orin.`
+   ? `For Marvin Bot (1.42 m, 40 kg humanoid; Jetson AGX Orin, real-time control process outside ROS, policy trained with 0–20 ms observation and 0–10 ms command delays), I explored a control tick with ${parts.join(', ')}. ${res}${flags.length?' Issues: '+flags.join('; ')+'.':' Everything stays inside the trained ranges.'}${sel} Next step: confirm with the bench latency test (bench/actuator/bench_robstride.py latency) on the Orin.`
    : `Change a control in "Follow one control tick" to build a note. (Marvin Bot today: ${res})${sel}`;
 }
 $('copy').addEventListener('click',()=>{ navigator.clipboard.writeText($('note').textContent).then(()=>{ const b=$('copy'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',1200); }); });

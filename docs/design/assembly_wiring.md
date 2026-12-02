@@ -12,7 +12,7 @@ The robot is built from seven modules that are assembled and tested on their own
 | Pelvis | back plate, top plate and gussets, waist RS03 on its bearing ring, hip roll RS04s with their bearing carriers, pelvis power board, 12 V servo DC-DC, IMU | waist hub; leg hubs | leg bulkheads |
 | Leg (×2) | roll yoke to foot: 5 actuators (hip pitch, yaw, knee, two ankle), linkage, foot | the yoke's front plate on the hip roll hub, which turns in the carrier's bearing | 1 power, 1 signal, at the leg bulkhead |
 | Arm (×2) | shoulder bracket to hand: 4 actuators (shoulder roll, yaw, elbow, wrist yaw), wrist pitch servo, hand | shoulder pitch RS03 output flange | 1 power, 1 signal, at the arm bulkhead |
-| Head | neck bracket, pitch servo, frame, helmet (two pieces), face panel, light bar, ear pods, camera | neck yaw servo horn | servo bus, camera USB-C |
+| Head | neck bracket, pitch servo, frame, helmet (two pieces), face panel, light bar with its LED strip, ear pods, camera | neck yaw servo horn | servo bus, camera USB-C |
 | Battery | 13S pack with BMS | slides into the cradle from the back | blind-mate power and BMS connector |
 | Body shells | clip-on shells (optional) | clips on the parts below | none |
 
@@ -79,7 +79,7 @@ The computer's supply is taken before the contactor, so an e-stop cuts every act
 | Trunk (torso to pelvis, across the waist) | 51.3 A | 80 A | 0.58 m | 8 AWG, 4 leg CAN pairs, waist CAN |
 | Leg (each) | 24.3 A | 40 A | 2.07 m | 12 AWG at the root down to 16 AWG; hip and shank CAN |
 | Arm (each) | 13.6 A | 20 A | 1.98 m | 16 AWG; arm CAN; 12 V and serial for the wrist pitch servo and the hand |
-| Head | — | — | 0.49 m | 12 V and serial for the neck servos; camera USB-C |
+| Head | — | — | 0.49 m | 12 V and serial for the neck servos; the light bar's LED strip (about 1 W) taps the same 12 V at the neck pitch servo; camera USB-C |
 
 The currents are continuous estimates: rated torque at half the no-load speed, 80% efficiency, 48 V, with half the branch's motors at rated output at once. Peak currents are several times higher for short periods; the fuse and gauge choices are first-pass, and the real bus currents come from the phase 2 bench test (open item 3 in [roadmap.md](../roadmap.md)).
 

@@ -218,7 +218,7 @@ Four RobStride quasi-direct-drive models plus Feetech servos, specifications in 
 
 ### Playground 3: why each model sits at each joint
 
-Bars show the repo's worst static demand for each joint as a percentage of the actuator's continuous rating (filled) and peak (outline marker). Leg demands come from the static 18 cm step check (`sim/mujoco/check_step_up.py`, stance leg, current 1.41 m model); arm demands are the URDF's holding torques (arm straight out, 0.5 kg in the hand), against the RS10P's held-still rating where it holds a load. Change the robot's mass, the heat path or the knee stage and see which joints cross 100%.
+Bars show the repo's worst static demand for each joint as a percentage of the actuator's continuous rating (filled) and peak (outline marker). Leg demands come from the static 18 cm step check (`sim/mujoco/check_step_up.py`, stance leg, the earlier 1.41 m model); arm demands are the URDF's holding torques (arm straight out, 0.5 kg in the hand), against the RS10P's held-still rating where it holds a load. Change the robot's mass, the heat path or the knee stage and see which joints cross 100%.
 
 <RawHtml html={widget3} />
 
@@ -237,7 +237,7 @@ Prices: Seeed Studio, October 2026; RS10P a reseller listing, November 2026 (`bo
 
 Reading the chart, the joint-by-joint story:
 
-- <b>Knee (RS04):</b> the hardest working joint. In the static 18 cm step it holds 47 N·m: 39% of peak (fine) but 118% of continuous rating. The trained stair policy rough v5 loaded it only part of each step, 73-75% of rated RMS (measured on the earlier 1.29 m model); the current stair policy, rough v9, replayed on today's 1.41 m model keeps the knees at 56-65% of rated (RMS over each stairs run, which includes the flat walk before and after). The real rating in a thigh-sized mount may be 30-35 N·m rather than 40, which would push the stair RMS to 85-100% (`docs/design/stairs.md`). The phase 2 bench test (`bench/actuator/bench_robstride.py thermal --torque 47`) measures it.
+- <b>Knee (RS04):</b> the hardest working joint. In the static 18 cm step it holds 47 N·m: 39% of peak (fine) but 118% of continuous rating. The trained stair policy rough v5 loaded it only part of each step, 73-75% of rated RMS (measured on the earlier 1.29 m model); the current stair policy, rough v9, replayed on the earlier 1.41 m model keeps the knees at 56-65% of rated (RMS over each stairs run, which includes the flat walk before and after). The real rating in a thigh-sized mount may be 30-35 N·m rather than 40, which would push the stair RMS to 85-100% (`docs/design/stairs.md`). The phase 2 bench test (`bench/actuator/bench_robstride.py thermal --torque 47`) measures it.
 - <b>Hip roll (RS04):</b> 42 N·m on one leg, 105% of rated; about 60% RMS on stairs in simulation (rough v5, 1.29 m model).
 - <b>Hip pitch (RS04):</b> lightly loaded in a static step (at most 12 N·m, in the swing-over-the-edge pose) but takes large dynamic peaks in walking and when standing up; the RS04 also keeps one model for the three big hip and knee joints.
 - <b>Hip yaw (RS03):</b> 17.7 N·m in the static step, 89% of the RS03's 20 N·m. It swings with the leg, so a lighter, smaller motor here also reduces leg inertia.

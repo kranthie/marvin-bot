@@ -258,9 +258,9 @@ The rough terrain is a 10 × 20 grid of 8 m tiles, 10 difficulty rows: 45% stair
 
 ### Where the policies stand
 
-**Flat ground: flat v9**, flat v8 plus 1,000 iterations on the current 1.41 m model (39.70 kg bare: the RS10P arms and the new head), passes the MuJoCo cross-check: walk 0.56 m/s for 0.5 commanded, turn 0.80 rad/s for 0.8, fast walk 1.00 for 1.0 m/s, symmetric within 1%, with the knees bent about 38° on average through the stride (15° standing) and the hottest joint a knee at 70% of rated in the fast walk (`sim/isaaclab/README.md`).
+**Flat ground: flat v9**, flat v8 plus 1,000 iterations on the earlier 1.41 m model (39.70 kg bare: the RS10P arms and the new head), passes the MuJoCo cross-check: walk 0.56 m/s for 0.5 commanded, turn 0.80 rad/s for 0.8, fast walk 1.00 for 1.0 m/s, symmetric within 1%, with the knees bent about 38° on average through the stride (15° standing) and the hottest joint a knee at 70% of rated in the fast walk (`sim/isaaclab/README.md`).
 
-**Stairs: still rough v9**, trained on the earlier 1.29 m body. In the cross-check on the current 1.41 m model it passes all 25 stair runs (5, 10, 15, 18 and 20 cm risers × five noise seeds); on the 1.44 m body it had failed 1 of 15, and on its own, older body 2 of 15. Two retrains on newer bodies did worse and are not used: rough v10 (3,000 more iterations on the 1.44 m body) passed 6 of 15, and rough v11 (2,000 more on the current body) fails 3 of 5 runs on 20 cm stairs (`sim/isaaclab/README.md`).
+**Stairs: still rough v9**, trained on the earlier 1.29 m body. In the cross-check on the earlier 1.41 m model it passes all 25 stair runs (5, 10, 15, 18 and 20 cm risers × five noise seeds); on the 1.44 m body it had failed 1 of 15, and on its own, older body 2 of 15. Two retrains on newer bodies did worse and are not used: rough v10 (3,000 more iterations on the 1.44 m body) passed 6 of 15, and rough v11 (2,000 more on the current body) fails 3 of 5 runs on 20 cm stairs (`sim/isaaclab/README.md`).
 
 ## Trade-offs and alternatives
 

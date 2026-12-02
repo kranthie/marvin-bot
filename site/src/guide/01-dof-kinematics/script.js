@@ -184,7 +184,7 @@ function updateNote(){
     const sing=Math.abs(Math.abs(hstate.hpch)-90)<15;
     parts.push(`For the hip-order comparison I used roll ${hstate.hr}°, pitch ${hstate.hpch}°, yaw ${hstate.hy}°.${sing?' Near 90° hip pitch, Marvin Bot\'s roll-pitch-yaw hip is close to gimbal lock (roll and yaw axes parallel), so a controller or IK solver must avoid needing thigh rotation there.':''}`);
   }
-  $('note').textContent = parts.length ? `Marvin Bot (1.41 m, 40 kg, 27-DOF humanoid; legs 0.325 m thigh, 0.315 m shin, 0.060 m ankle; hip order roll-pitch-yaw; ranges from description/robot.yaml).\n`+parts.join('\n')+`\nQuestion to resolve: does any planned task (stairs, sitting, getting up) need a pose outside these ranges or near the hip singularity?`
+  $('note').textContent = parts.length ? `Marvin Bot (1.42 m, 40 kg, 27-DOF humanoid; legs 0.325 m thigh, 0.315 m shin, 0.060 m ankle; hip order roll-pitch-yaw; ranges from description/robot.yaml).\n`+parts.join('\n')+`\nQuestion to resolve: does any planned task (stairs, sitting, getting up) need a pose outside these ranges or near the hip singularity?`
     : 'Change a control above to build a note.';
 }
 $('copy').addEventListener('click',()=>{ navigator.clipboard.writeText($('note').textContent).then(()=>{ const b=$('copy'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',1200); }); });

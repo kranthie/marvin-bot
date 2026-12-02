@@ -174,14 +174,14 @@ document.querySelectorAll('[data-lpreset]').forEach(b=>b.addEventListener('click
 // Winter (2009) Fig. 4.1 fractions of height
 const HUM={chin:0.870,shoulder:0.818,elbow:0.630,wrist:0.485,tip:0.377,hip:0.530,knee:0.285,ankle:0.039,shW:0.259,hipW:0.191,chestW:0.174,footL:0.152};
 const DESIGNS={
- today:{name:'Marvin Bot today',H:1.41,hip:0.700,thigh:0.325,shin:0.315,ankle:0.060,shoulder:1.165,rollDrop:0.025,upper:0.200,fore:0.188,hand:0.181,shW:0.416,mass:40.97,repoKnee:118,repoTip:0.556,repoElb:0.934},
+ today:{name:'Marvin Bot today',H:1.42,hip:0.700,thigh:0.325,shin:0.315,ankle:0.060,shoulder:1.165,rollDrop:0.025,upper:0.200,fore:0.188,hand:0.181,shW:0.416,mass:40.97,repoKnee:118,repoTip:0.556,repoElb:0.934},
  old:{name:'Before 2026-10-29',H:1.288,hip:0.650,thigh:0.300,shin:0.290,ankle:0.060,shoulder:1.015,rollDrop:0.050,upper:0.200,fore:0.188,hand:0.181,shW:0.416,mass:40.66,repoKnee:109,repoTip:0.38,repoElb:null},
  legs90:{name:'Alternative: legs +90 mm',H:1.478,hip:0.740,thigh:0.345,shin:0.335,ankle:0.060,shoulder:1.205,rollDrop:0.025,upper:0.200,fore:0.188,hand:0.181,shW:0.416,mass:41.6,repoKnee:127,repoTip:null,repoElb:null},
 };
 const FIXED=7.08; // kg that does not scale
-const PDEF={design:'today',H:1.41,motScale:0};
+const PDEF={design:'today',H:1.42,motScale:0};
 const ps={...PDEF};
-const PPRESETS={today:{design:'today',H:1.41},old:{design:'old',H:1.288},legs90:{design:'legs90',H:1.478},small:{design:'today',H:1.20},adult:{design:'today',H:1.70}};
+const PPRESETS={today:{design:'today',H:1.42},old:{design:'old',H:1.288},legs90:{design:'legs90',H:1.478},small:{design:'today',H:1.20},adult:{design:'today',H:1.70}};
 $('H').addEventListener('input',e=>{ps.H=parseFloat(e.target.value); renderProp();});
 $('motScale').addEventListener('change',e=>{ps.motScale=+e.target.value; renderProp();});
 document.querySelectorAll('[data-ppreset]').forEach(b=>b.addEventListener('click',()=>{ Object.assign(ps,PPRESETS[b.dataset.ppreset]); $('H').value=ps.H; renderProp(); }));
@@ -223,12 +223,12 @@ function renderProp(){
   el('rect',{x:cxR-0.15*R.s*sc,y:Y(pelvisTop),width:0.30*R.s*sc,height:0.11*R.s*sc,rx:6,fill:ac,'fill-opacity':.45},g);
   const torsoTop=R.shoulder+0.05*R.s, torsoBot=pelvisTop+0.04*R.s;
   el('path',{d:`M${cxR-0.08*R.s*sc},${Y(torsoBot)} L${cxR-0.11*R.s*sc},${Y(torsoTop)} L${cxR+0.11*R.s*sc},${Y(torsoTop)} L${cxR+0.08*R.s*sc},${Y(torsoBot)} Z`,fill:ac,'fill-opacity':.35},g);
-  // head: a rounded box 0.156 wide x 0.121 tall, top at H, over a neck
-  const headH=0.121*R.s, headW=0.156*R.s;
+  // head: a rounded helmet 0.174 wide x 0.128 tall, top at H, over a neck
+  const headH=0.128*R.s, headW=0.174*R.s;
   el('rect',{x:cxR-0.025*R.s*sc,y:Y(H-headH),width:0.05*R.s*sc,height:(H-headH-torsoTop)*sc+2,fill:ac,'fill-opacity':.35},g);
   el('rect',{x:cxR-headW/2*sc,y:Y(H),width:headW*sc,height:headH*sc,rx:0.03*R.s*sc,fill:ac,'fill-opacity':.45},g);
-  // fixed parts in torso/head: the camera in the visor band, 58 mm under the top
-  const camZ=H-0.058*R.s;
+  // fixed parts in torso/head: the camera in the face panel, 69 mm under the top
+  const camZ=H-0.069*R.s;
   el('rect',{x:cxR-0.062*sc,y:Y(camZ)-0.0145*sc,width:0.124*sc,height:0.029*sc,fill:'none',stroke:'#8893a0','stroke-dasharray':'3 2'},g);
   const batZ=R.shoulder-0.125*R.s; el('rect',{x:cxR-0.07*sc,y:Y(batZ+0.085),width:0.14*sc,height:0.17*sc,fill:'none',stroke:'#8893a0','stroke-dasharray':'3 2'},g);
   el('text',{x:cxR,y:Y(batZ)+3,'font-size':9,fill:'#8893a0','text-anchor':'middle'},g,'battery');
@@ -287,7 +287,7 @@ function updateNote(){
   if(ps.R && (ps.design!=='today' || Math.abs(ps.H-1.438)>0.001 || ps.motScale)){
     const R=ps.R; parts.push(`Proportions: ${DESIGNS[ps.design].name} at ${fmt(ps.H,3)} m${Math.abs(R.s-1)>0.002?' (uniformly scaled, fixed parts unchanged'+(ps.motScale?', motors imagined to scale as s³':'')+')':''}: hip axis ${fmt(R.hip/ps.H,3)} of height, fingertips ${fmt(R.tip)} m vs a person's ${fmt(0.377*ps.H)} m, estimated mass ${fmt(R.mass,1)} kg, static stair knee ≈ ${fmt(R.knee,0)}% of rated (model: 118% × mass/41.3 × thigh/0.325).`);
   }
-  $('note').textContent = parts.length ? `For Marvin Bot (1.41 m, 41.0 kg with shells, 27-DOF humanoid; target 35 kg bare, limit 42 kg with shells; knee RS04 rated 40 N·m):\n\n${parts.join('\n\n')}\n\nThese are first-order estimates from the guide's playground; check against tools/check_description.py and sim/mujoco/check_step_up.py before deciding.`
+  $('note').textContent = parts.length ? `For Marvin Bot (1.42 m, 41.0 kg with shells, 27-DOF humanoid; target 35 kg bare, limit 42 kg with shells; knee RS04 rated 40 N·m):\n\n${parts.join('\n\n')}\n\nThese are first-order estimates from the guide's playground; check against tools/check_description.py and sim/mujoco/check_step_up.py before deciding.`
                                         : 'Change a control above to build a note.';
 }
 $('copy').addEventListener('click',()=>{ navigator.clipboard.writeText($('note').textContent).then(()=>{ const b=$('copy'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',1200); }); });

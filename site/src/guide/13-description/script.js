@@ -259,7 +259,7 @@ function note(){
   if(diffs.length||B.base!=='knee'){
     parts.push(`Description edit for the ${base.name} joint (starting from the ${B.base==='broken'?'deliberately broken example':'repo values'}): ${diffs.length?diffs.join('; '):'no changes'}. ${B.nfail?`${B.nfail} check(s) would fail: ${B.fails.join(' | ')}.`:'All modelled checks pass (check_description.py, build_urdf.py --check, check_symmetry.py, cad.covers --check).'} Remember the URDF, MuJoCo model and USD are generated: edit description/*.yaml (and robot_cfg.py GAINS for kp, kd, armature, friction), then rerun tools/build_urdf.py and sim/isaaclab/convert_urdf.py.`);
   }
-  $('note').textContent = parts.length? 'Marvin Bot (1.41 m, 40 kg, 27-DOF humanoid in simulation), robot description. '+parts.join('\n\n') : 'Change a control above to build a note.';
+  $('note').textContent = parts.length? 'Marvin Bot (1.42 m, 40 kg, 27-DOF humanoid in simulation), robot description. '+parts.join('\n\n') : 'Change a control above to build a note.';
 }
 $('copy').addEventListener('click',()=>{ navigator.clipboard.writeText($('note').textContent).then(()=>{ const b=$('copy'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',1200); }); });
 writeB(); drawA(); drawB();

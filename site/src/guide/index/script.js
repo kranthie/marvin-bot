@@ -31,7 +31,7 @@ const PAGES=[
  ['21-bom-costs',6,'Bill of materials and costs','Explore the ≈$17.6k bill of materials by group, phase and cost per newton-metre.'],
  ['22-roadmap',6,'Build phases and roadmap','Seven phases from foundations to perception, what each must prove, and which risks it retires.']];
 const INFO={
- head:['Head and neck','A printed rounded-box head with a dark visor band holds the Orbbec Gemini 335L depth camera at eye height, on a 2-DOF neck driven by two small serial-bus servos.',['00-3d-model#view=xelec','11-sensors-compute','13-description']],
+ head:['Head and neck','A printed helmet head holds the Orbbec Gemini 335L depth camera in a dark face panel at eye height, under a light bar, on a 2-DOF neck driven by two small serial-bus servos.',['00-3d-model#view=xelec','11-sensors-compute','13-description']],
  torso:['Torso','Carries the 48 V battery high under the shoulder motors, the Jetson AGX Orin stood on its edge, and the electronics bay: contactor, precharge, e-stop relay and the USB-CAN adapters.',['00-3d-model#view=xelec','03-architecture','09-power-battery','11-sensors-compute','12-safety']],
  waist:['Waist yaw','One RS03 turns the upper body ±150°. A waist that could also tilt was considered (+2.5 kg, +$630) and left for a simulation experiment first.',['00-3d-model#tab=skills&skill=look','01-dof-kinematics','07-mass-proportions']],
  pelvis:['Pelvis and IMU','The pelvis holds the hip-roll motors and the IMU, the sensor that tells the policy which way is down and how fast the body is turning.',['00-3d-model#view=xelec','02-balance','11-sensors-compute']],

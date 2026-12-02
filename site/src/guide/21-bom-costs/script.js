@@ -194,7 +194,7 @@ function updateNote(R){
   if(state.cur!=='USD') parts.push(`amounts shown in ${state.cur} at an illustrative fixed rate`);
   if(!parts.length){ $('note').textContent='Change a control above to build a note.'; return; }
   const delta=R.spend-BOMTOTAL;
-  $('note').textContent=`For Marvin Bot (1.41 m, 40 kg, 27-DOF humanoid; bom/bom.xlsx totals $17,574.86 for 65 lines at November 2026 prices), I costed the build assuming ${parts.join(', ')}.
+  $('note').textContent=`For Marvin Bot (1.42 m, 40 kg, 27-DOF humanoid; bom/bom.xlsx totals $17,574.86 for 65 lines at November 2026 prices), I costed the build assuming ${parts.join(', ')}.
 Result: full cost to replicate ${fmt(R.full,0)}; still to spend ${fmt(R.spend,0)} (${delta<=0?'':'+'}${fmt(delta,0)} vs the BOM total), of which ${fmt(R.dutyTot,0)} hypothetical duty and ${fmt(R.shipAmt,0)} shipping. About ${fmt(R.firstCommit,0)} is committed before the one-leg test (phases 0-2${state.tier==='bulk'||state.tier==='second'?', plus the actuator models ordered whole for the 10+ tier':''}).
 Next steps: mark owned lines in my copy of bom/bom.xlsx; get a direct RobStride quote and current import costs (roadmap open item 1); price the "estimate" lines before each phase's order. Duty and exchange rates here are illustrative, not quotes.`;
 }

@@ -199,7 +199,7 @@ function updateNote(){
   const rparts=[]; const rl={src:'bus source',soc:'state of charge',vb:'bench voltage',J:'limb inertia',w:'joint speed',n:'limbs braking',tb:'braking time',eta:'regen share',C:'bus capacitance',R:'pack resistance',clamp:'clamp',Vcl:'clamp voltage'};
   for(const k in RDEF) if(String(rs[k])!==String(RDEF[k])) rparts.push(`${rl[k]} ${k==='clamp'?(rs[k]?'fitted':'none'):RFMT[k](rs[k])}`);
   if(!parts.length && !rparts.length && !topo.estop && !topo.pulled){ $('note').textContent='Change a control above to build a note. (Defaults: Marvin Bot\'s 13S3P pack of Molicel P45B cells, 4.1 V daily charge, 15% reserve, 30/60/10 standing/walking/stairs.)'; return; }
-  let t=`For Marvin Bot (1.41 m, 40 kg humanoid; 48 V nominal 13S3P 21700 pack in the repo, ~630 Wh, 4.1 V/cell daily charge, actuators limited to 60 V, R30 runtime ≥ 1 h, R32 regen margin), I explored`;
+  let t=`For Marvin Bot (1.42 m, 40 kg humanoid; 48 V nominal 13S3P 21700 pack in the repo, ~630 Wh, 4.1 V/cell daily charge, actuators limited to 60 V, R30 runtime ≥ 1 h, R32 regen margin), I explored`;
   if(parts.length) t+=` a pack/load variant with ${parts.join(', ')}: ${s.S}S${s.P}P, ${r.E.toFixed(0)} Wh nominal, ${r.usable.toFixed(0)} Wh usable, ${r.Pavg.toFixed(0)} W average (first-principles estimate), runtime ${r.T.toFixed(2)} h, pack ~${r.mass.toFixed(2)} kg, peak ~${r.Ipk.toFixed(0)} A against a ${r.Ilim} A cell limit.`;
   else t+=` the default pack (${r.T.toFixed(2)} h estimated runtime).`;
   if(rparts.length){ const V0=rs.src==2?rs.vb:13*ocv(rs.soc); t+=` Regen case: ${rparts.join(', ')}; the peak bus voltage readout was ${$('g_Vp').querySelector('.v').textContent} from ${V0.toFixed(1)} V.`; }

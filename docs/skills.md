@@ -1,6 +1,6 @@
 # Skills in simulation
 
-Every skill the motion tracker has learned, on the current 1.41 m model (RS10P arm motors, the
+Every skill the motion tracker has learned, on the earlier 1.41 m model (RS10P arm motors, the
 rounded head). The solid robot is the trained policy; the translucent blue robot is the reference
 motion it follows (a human motion generated with Kimodo and retargeted to Marvin Bot). One policy
 plays all 25 clips: tracker v6, warm-started from the previous tracker (about 5,000 epochs on the

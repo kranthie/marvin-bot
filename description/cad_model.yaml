@@ -1797,28 +1797,37 @@ head_shell_back:
   material: petg
   process: print
   budget: head
-  mass: 0.15245
-  com: [-0.0289104, 0.0, 0.103744]
-  inertia: [0.000902314, 0.000497599, 0.000810505, 0.0, -2.93972e-05, 0.0]
-  size_mm: [115.0, 186.0, 128.0]
+  mass: 0.16752
+  com: [-0.0249618, 0.0, 0.105222]
+  inertia: [0.000952772, 0.000553625, 0.000869957, 0.0, -3.48143e-05, 0.0]
+  size_mm: [120.0, 186.0, 128.0]
 head_face_panel:
   link: head_link
   material: petg
   process: print
   budget: head
-  mass: 0.02531
-  com: [0.0765121, 0.0, 0.107089]
-  inertia: [6.25541e-05, 1.42755e-05, 4.92655e-05, 0.0, 1.4121e-06, 0.0]
-  size_mm: [19.6, 144.0, 78.0]
+  mass: 0.02862
+  com: [0.0757001, 0.0, 0.109569]
+  inertia: [6.6587e-05, 1.55563e-05, 5.23662e-05, 0.0, 1.8131e-06, 0.0]
+  size_mm: [20.8, 144.0, 78.0]
 head_light_bar:
   link: head_link
   material: petg
   process: print
   budget: head
-  mass: 0.00257
-  com: [0.0760915, 0.0, 0.12691]
-  inertia: [1.6426e-06, 2.35e-08, 1.622e-06, 0.0, 4.0e-10, 0.0]
-  size_mm: [3.0, 90.0, 12.0]
+  mass: 0.00278
+  com: [0.0757947, 0.0, 0.127006]
+  inertia: [1.7659e-06, 2.56e-08, 1.7459e-06, 0.0, 3.1e-09, 0.0]
+  size_mm: [4.7, 90.0, 12.0]
+head_light_back:
+  link: head_link
+  material: petg
+  process: print
+  budget: head
+  mass: 0.00466
+  com: [0.0641125, -0.0004053, 0.127]
+  inertia: [3.232e-06, 7.74e-08, 3.1615e-06, 2.0e-10, 0.0, 0.0]
+  size_mm: [3.0, 93.0, 15.0]
 head_ear_pod_l:
   link: head_link
   material: petg

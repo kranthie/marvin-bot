@@ -30,7 +30,7 @@ export function partGeometry(p, AB) {
 
 // Finish colours: what the built robot looks like, the same palette as tools/render_robot.py (which
 // renders docs/media/robot.webp): machined aluminium, graphite printed parts, dark motors, light
-// covers and a glossy dark visor. The URDF's own colours instead code each motor model by colour
+// covers and a glossy dark face panel. The URDF's own colours instead code each motor model by colour
 // (codeColour), which the 3-D page uses for its X-ray and "by layer" views.
 const FINISH = {
   alu: [0.78, 0.80, 0.83], graphite: [0.16, 0.17, 0.19], motor: [0.30, 0.31, 0.34], cover: [0.92, 0.93, 0.94],

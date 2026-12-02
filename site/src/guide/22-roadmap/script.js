@@ -163,7 +163,7 @@ function updateNote(S){
   if(state.sel!==DEFAULTS.sel) parts.push(`a focus on phase ${state.sel} (${PH[state.sel].n})`);
   if(!parts.length){ $('note').textContent='Change a control above to build a note.'; return; }
   const i=state.sel;
-  $('note').textContent=`For Marvin Bot (1.41 m, 40 kg, 27-DOF humanoid; currently in phase 1, robot in simulation, since 2026-10-25), I planned the build with ${parts.join(', ')}.
+  $('note').textContent=`For Marvin Bot (1.42 m, 40 kg, 27-DOF humanoid; currently in phase 1, robot in simulation, since 2026-10-25), I planned the build with ${parts.join(', ')}.
 Projected: actuator bench (phase 2) starts ${fmtD(S[2].s)}; lower body walking (end of phase 4) ${fmtD(S[4].e)}; whole robot (end of phase 5) ${fmtD(S[5].e)}.
 Phase ${i} pass check: ${PH[i].pass} Approximate parts spend: ${money(SPEND[i])} (single prices; guide's mapping of bom/bom.xlsx to phases). Risks it retires: ${PH[i].risks}
 Before ordering, verify the docs/roadmap.md open items settled in or before this phase. Durations are indicative, from docs/plan.md, scaled by hours; not a forecast.`;

@@ -279,7 +279,7 @@ def build() -> str:
         "neck_pitch",
         neck[1]["link"],
         neck[1]["xyz"],
-        ["servo (12 V + serial)", "camera USB-C"],
+        ["servo (12 V + serial)", "light bar (off the servos' 12 V)", "camera USB-C"],
         [],
     )
     data = dict(
@@ -394,7 +394,13 @@ def build_lite(robot, acts, skel, max_limbs, current, exit_xyz) -> dict:
     waist = motors["waist_yaw"]
     waist_a = DIVERSITY * current("waist_yaw")
     exit_w = at(waist["link"], exit_xyz(waist))
-    carries = ["left_arm", "right_arm", "servo (12 V + serial)", "camera USB-C"]
+    carries = [
+        "left_arm",
+        "right_arm",
+        "servo (12 V + serial)",
+        "light bar (off the servos' 12 V)",
+        "camera USB-C",
+    ]
     riser = seg("base_pdb", pdb, "waist_yaw", exit_w, ["column_lift"], arms_a + waist_a, carries)
     riser["fuse_a"] = fuse(arms_a + waist_a)
     torso = at(*HUBS["torso_pdb"])

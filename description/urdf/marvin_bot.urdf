@@ -174,7 +174,7 @@
     <visual><origin xyz="0 -0.001 0.0235" rpy="0 0 0"/><geometry><box size="0.0248 0.0358 0.0453"/></geometry><material name="STS3250"><color rgba="0.88 0.66 0.0 1"/></material></visual>
   </link>
   <link name="head_link">
-    <inertial><origin xyz="0.0249187 0 0.0933695"/><mass value="0.453"/><inertia ixx="0.0016896" ixy="0" ixz="2.15139e-05" iyy="0.0017211" iyz="0" izz="0.0022755"/></inertial>
+    <inertial><origin xyz="0.0253184 -3.96577e-06 0.0948065"/><mass value="0.47625"/><inertia ixx="0.00176186" ixy="7.34703e-08" ixz="1.85605e-05" iyy="0.00178195" iyz="6.08039e-08" izz="0.00233038"/></inertial>
     <visual><geometry><mesh filename="../meshes/head_frame_side_horn.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_frame_side_idler.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_frame_bridge.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -184,6 +184,7 @@
     <visual><geometry><mesh filename="../meshes/head_shell_back.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_face_panel.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_light_bar.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/head_light_back.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_ear_pod_l.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_ear_pod_r.stl"/></geometry><material name="petg"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/head_camera.stl"/></geometry><material name="bought"><color rgba="0.45 0.45 0.47 1"/></material></visual>

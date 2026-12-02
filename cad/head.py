@@ -10,10 +10,14 @@ servos (STS3250, 45.3 x 35.8 x 24.8 mm) and the depth camera (Orbbec Gemini 335L
   forward under the camera, and a top bar that carries the shell;
 - head shell: a helmet, a box 160 x 174 x 128 mm (deep, wide, tall) with every edge rounded
   38 mm, 1.8 mm wall, in two light pieces split front and back (the mini's head at this
-  robot's size). A rounded opening in its front holds a dark face panel set back 6 mm; a domed
-  dark lens pod sits in a ring on each side; the neck comes up through a hole in its floor;
+  robot's size). The back piece stands on the head frame's top bar by two pillars from its
+  roof, and a tongue round its edge runs inside the seam for the face piece to slide over.
+  A rounded opening in its front holds a dark face panel set back 6 mm; a domed dark lens
+  pod sits in a ring on each side; the neck comes up through a hole in its floor;
 - face panel: dark, with a sleeve round the camera standing out of it and a slot above the
-  camera for a light bar (a clear printed diffuser; the lights behind it are to come);
+  camera for a light bar: a clear printed diffuser in the slot, and behind it a light box
+  closed by a cap that carries a 75 mm length of 12 V LED strip (fed from the neck servos'
+  12 V, so the bar is lit whenever the servo rail is live);
 - the camera, as a bought part, with the outline of Orbbec's model of it (OrbbecSDK_ROS2,
   Apache-2.0, fetched by tools/fetch_vendor_cad.py): a 124 x 29 mm stadium (fully rounded
   ends), 27 mm deep, its lenses 4 mm behind the front. It slides into the sleeve from the
@@ -27,7 +31,8 @@ motor_mounts), which puts the neck cheeks and the head frame's side plates the s
 either side of the centre line.
 
 The head sits on a light neck sleeve (cad/covers.py) that runs up through the hole in its floor.
-No fasteners yet.
+No fasteners yet: the pillars are bored for screws into the top bar, and the face piece's
+catches on the tongue come with the fastener pass.
 """
 
 from __future__ import annotations
@@ -63,6 +68,10 @@ CAMERA_AT = (CAMERA_FRONT - CAMERA[2] / 2, 0.0, CAMERA_Z)  # its centre
 FACE, FACE_R, FACE_Z, FACE_REC = (144.0, 78.0), 23.0, CAMERA_Z + 15.0, 6.0
 LIGHT, LIGHT_Z = (84.0, 6.0), CAMERA_Z + 35.0
 POD_D, POD_H, POD_X = 54.0, 7.0, HELMET_AT[0] - 8.0  # the side pods: diameter, dome height, x
+# the light box behind the light bar: its depth, wall, and the fit round the diffuser's flange
+LIGHT_DEPTH, LIGHT_WALL, LIGHT_FIT = 12.0, 1.2, 0.3
+PILLAR_D, PILLAR_BORE, PILLAR_Y = 10.0, 4.0, 12.0  # the helmet's pillars onto the top bar
+LIP_T, LIP_BACK, LIP_AHEAD = 1.2, 4.0, 5.0  # the seam's tongue: thickness, grip, reach ahead
 FRAME_RIM = 3.0  # the camera frame's wall
 FRAME_GAP = 0.3  # round the camera, and round the frame where it passes through the shell
 TRIPOD_BACK = 15.8  # its tripod thread behind its front (Orbbec's URDF: 11.7 behind the lenses)
@@ -202,10 +211,21 @@ def parts() -> list[Part]:
     socket = stadium(cw + 2 * FRAME_GAP, ch + 2 * FRAME_GAP, 60.0, CAMERA_FRONT - 20.0, cz)
     slot = rounded(LIGHT, (0.0, LIGHT_Z), LIGHT[1] / 2 - 0.1, "x", x0 - 10, big)
     panel = ((panel + sleeve) - socket) - slot
+    panel = panel - box((30.0, 17.0, 6.6), (CAMERA_FRONT - TRIPOD_BACK - 7.0, 0, arm_top - 3))
     # the light bar: a diffuser filling the slot, flush with the panel, with a flange behind
-    flange = rounded([v + 6.0 for v in LIGHT], (0.0, LIGHT_Z), 3.0, "x", x0 - 1.2, x0)
-    light = (slot ^ box((FACE_REC + WALL, big, big), (front - (FACE_REC + WALL) / 2, 0, 0))) ^ pan_o
-    light = light + flange
+    # that follows the panel's back (the panel starts to curve back at this height)
+    flange = rounded([v + 6.0 for v in LIGHT], (0.0, LIGHT_Z), 3.0, "x", x0 - 10, big)
+    light = ((slot ^ pan_o) + (flange ^ pan_i)) - pan_i.translate([-1.2, 0, 0])
+    # the light box: a tube back from the panel round the diffuser's flange, closed by a cap
+    # that carries the LED strip 10 mm behind the diffuser, so the bar lights evenly and none
+    # of it leaks into the helmet
+    lb = [v + 6.0 + 2 * LIGHT_FIT for v in LIGHT]
+    xb = x0 - LIGHT_DEPTH
+    tube = rounded([v + 2 * LIGHT_WALL for v in lb], (0.0, LIGHT_Z), 4.5, "x", xb, x0 + 0.5)
+    panel = panel + ((tube - rounded(lb, (0.0, LIGHT_Z), 3.3, "x", xb - 1.0, x0 + 1.0)) ^ pan_o)
+    cap = rounded([v + 2 * LIGHT_WALL for v in lb], (0.0, LIGHT_Z), 4.5, "x", xb - 1.5, xb)
+    cap = cap + rounded([v - 0.4 for v in lb], (0.0, LIGHT_Z), 3.1, "x", xb, xb + 1.5)
+    cap = cap - box((6.0, 4.0, 3.0), (xb, lb[0] / 2 - 4.0, LIGHT_Z))  # the strip's lead
     # the side pods: a domed lens (a short cylinder capped by a large sphere) in a light ring
     pods = []
     dome_r = (POD_D / 2) ** 2 / (2 * POD_H) + POD_H / 2
@@ -221,13 +241,45 @@ def parts() -> list[Part]:
             [0, -sy * WALL, 0]
         )
         pods.append(((lens ^ dome ^ keep) - inner) - hollow)
+    # the helmet stands on the head frame's top bar by two pillars down from its roof
+    bar_top = 105.0
+    for sy in (1, -1):
+        at = (-1.25, sy * PILLAR_Y, (bar_top + hz + HELMET[2] / 2) / 2)
+        pillar = cyl(PILLAR_D, hz + HELMET[2] / 2 - bar_top, "z", at) ^ outer
+        skin = skin + (pillar - cyl(PILLAR_BORE, big, "z", at))
     ahead = box((big, big, big), (SPLIT_X + big / 2, 0, 0))
+    # a tongue round the back piece's edge, inside the seam: the face piece slides over it
+    grip = box((LIP_BACK, big, big), (SPLIT_X - LIP_BACK / 2, 0, 0))
+    reach = box((LIP_AHEAD, big, big), (SPLIT_X + LIP_AHEAD / 2, 0, 0))
+    lip_in = rbox([v - 2 * (WALL + LIP_T) for v in HELMET], HELMET_AT, HELMET_R - WALL - LIP_T)
+    slide = rbox([v - 2 * (WALL + 0.2) for v in HELMET], HELMET_AT, HELMET_R - WALL - 0.2)
+    lip = (((outer - lip_in) ^ grip) + ((slide - lip_in) ^ reach)) - neck_hole
     out.append(Part("head_shell_face", "head_link", "petg", skin ^ ahead, "print"))
-    out.append(Part("head_shell_back", "head_link", "petg", skin - ahead, "print"))
-    out.append(Part("head_face_panel", "head_link", "petg", panel, "print"))
-    out.append(Part("head_light_bar", "head_link", "petg", light, "print"))
+    out.append(Part("head_shell_back", "head_link", "petg", (skin - ahead) + lip, "print"))
+    out.append(
+        Part("head_face_panel", "head_link", "petg", panel, "print", notes="glued into the face")
+    )
+    out.append(
+        Part(
+            "head_light_bar", "head_link", "petg", light, "print", notes="clear; glued in its slot"
+        )
+    )
+    out.append(
+        Part(
+            "head_light_back",
+            "head_link",
+            "petg",
+            cap,
+            "print",
+            notes="the LED strip sticks to its inside face; pushes into the light box",
+        )
+    )
     for side, pod in zip(("l", "r"), pods, strict=True):
-        out.append(Part(f"head_ear_pod_{side}", "head_link", "petg", pod, "print"))
+        out.append(
+            Part(
+                f"head_ear_pod_{side}", "head_link", "petg", pod, "print", notes="glued in its ring"
+            )
+        )
     cam = stadium(cw, ch, cd, cx, cz)
     out.append(Part("head_camera", "head_link", "bought", cam, "bought", mass_g=cmass))
     return out
