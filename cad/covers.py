@@ -2,13 +2,15 @@
 
 The robot is designed to look finished without them (graphite printed shells, aluminium
 plates, the actuators' own housings). The shells give it a finished body: a smooth light
-torso tapering to the waist, a white pelvis front with dark hip caps and discs, long leg
-shells, arm sleeves with dark elbow caps, toe caps and a light neck sleeve under the head, with
-the joints left visible between them. They add some fall protection.
+torso tapering to the waist, a white pelvis front with dark hip caps and discs, faceted thigh,
+shin and upper arm shells in the torso's language (flat faces, cut corners, rounded edges, split
+by grooves), dark knee and elbow caps, forearm sleeves, toe caps and a light neck sleeve under
+the head, with the joints left visible between them. They add some fall protection.
 
 Each shell is a 1.0 mm printed skin following its link's parts and motors at a 4 mm gap: the
-hull of everything on the link, grown outward (rounded), kept only where it cannot reach the
-next link, and split where it must come off for service. It is slotted where it hugs a motor
+hull of everything on the link, grown outward (rounded), or for the faceted limb shells a set
+of planes each pushed out just clear of the parts; kept only where it cannot reach the next
+link, and split where it must come off for service. It is slotted where it hugs a motor
 housing (`vents`, for the motor's cooling) and cut back round each joint's harness service
 loop (`loop_rooms`). Shells clip onto the parts under them
 (clip and boss details come with the fastener pass), so every one comes off without tools,
@@ -102,6 +104,10 @@ def wrap(solids, keep, cut=(), extra: float = 0.0):
 ELBOW_CAPS = (("outer", 1, 50.0, 4.0, 5.0), ("inner", -1, 32.0, 3.0, 4.0))
 CAP_CLEAR = 0.7  # the rim's gap to the plate under it
 HIP_DISC = (54.0, 4.0, 5.0)  # the hip caps and discs: radius, dome rise, rim depth
+KNEE_CAP = HIP_DISC  # the knee caps: radius, dome rise, rim depth
+THIGH_CUTS = (18.0, 10.0, 10.0, 18.0)  # lower thigh's corner cuts at the knee, from front-outer
+BAND_CUT, SHIN_CUT = 26.0, 18.0  # the upper thigh band's corner cuts at the top; the shin's
+SLEEVE_CUT, UPPER_ARM_CUTS = 14.0, (12.0, 8.0, 8.0, 12.0)  # the upper arm's, at the cap and elbow
 BRIEF = (64.0, 28.0, 66.0)  # the pelvis front: band half-width, strip half-width, chamfer foot z
 
 
@@ -131,6 +137,87 @@ def half(axis: str, sign: int, at: float = 0.0, lo=None, hi=None):
         hi = BIG if hi is None else hi
         region = region ^ box((BIG, BIG, hi - lo), (0, 0, (lo + hi) / 2))
     return region
+
+
+# the faceted limb shells (thigh, shin, upper arm), in the torso's language: flat faces and cut
+# corners, their edges rounded, a limb's sections split by grooves
+LEG_ROUND, ARM_ROUND = 8.0, 6.0  # edge rounding
+GROOVE = 3.0
+OCT = [np.array([np.cos(a), np.sin(a), 0.0]) for a in np.radians(np.arange(0, 360, 45))]
+
+
+def points_in(solids, region) -> np.ndarray:
+    """The vertices of `solids` inside `region` (mm)."""
+    pts = [np.asarray((s ^ region).to_mesh().vert_properties)[:, :3] for s in solids]
+    return np.vstack([p for p in pts if len(p)])
+
+
+def halfspace(n, h: float):
+    """The half-space n.p <= h (n a unit vector)."""
+    n = np.asarray(n, float)
+    u = np.cross(n, [0.0, 0.0, 1.0] if abs(n[2]) < 0.9 else [1.0, 0.0, 0.0])
+    u /= np.linalg.norm(u)
+    return box((BIG, BIG, BIG), (-BIG / 2, 0, 0)).transform(
+        np.c_[n, u, np.cross(n, u), h * n].tolist()
+    )
+
+
+def facet_shell(planes, z0: float, z1: float, r: float):
+    """A SKIN-thick shell whose inner face is bounded by `planes` ((n, h): n.p <= h), its edges
+    rounded by r, open at z0 and z1."""
+
+    def body(off):
+        core = half("z", 1, z0 - r - 30) ^ half("z", -1, z1 + r + 30)
+        for n, h in planes:
+            core = core ^ halfspace(n, h + off - r)
+        return offset_hull([core], r)
+
+    return (body(SKIN) - body(0.0)) ^ half("z", 1, z0) ^ half("z", -1, z1)
+
+
+def _offset_at(plane, z: float) -> float:
+    n, h = plane
+    return (h - n[2] * z) / np.linalg.norm(n[:2])
+
+
+def hinged(d0, pts, zj: float, z_end: float, cuts):
+    """Planes hinged off the edges of an octagon round the z axis (offsets d0 along OCT) at zj,
+    leaning in towards z_end as far as `pts` allow (by GAP): the faces as far as they can, the
+    corners so their cuts' legs come to `cuts` at z_end (less where the points need)."""
+    sgn = 1.0 if z_end > zj else -1.0
+    s = sgn * (pts[:, 2] - zj)
+    near = s > 1
+
+    def lean(i, want=None):
+        t = float(((d0[i] - pts[near] @ OCT[i] - GAP) / s[near]).min()) if near.any() else 0.7
+        if want is not None:
+            t = min(t, (d0[i] - want) / abs(z_end - zj))
+        t = float(np.clip(t, -0.2, 0.7))
+        n = np.array([OCT[i][0], OCT[i][1], sgn * t])
+        return n / np.linalg.norm(n), (d0[i] + sgn * t * zj) / np.linalg.norm(n)
+
+    planes = [lean(i) if i % 2 == 0 else None for i in range(8)]
+    for i, c in zip((1, 3, 5, 7), cuts, strict=True):
+        da, db = _offset_at(planes[i - 1], z_end), _offset_at(planes[(i + 1) % 8], z_end)
+        planes[i] = lean(i, (da + db - c) / np.sqrt(2))
+    return planes
+
+
+def corner_cut(pts, fa, fb, cut: float, zs):
+    """A 45-degree cut of leg `cut` along the corner of face planes fa and fb, through the
+    heights zs, moved out where `pts` need it (by GAP)."""
+    (na, ha), (nb, hb) = fa, fb
+    ua, ub = (v * [1, 1, 0] / np.linalg.norm(v[:2]) for v in (na, nb))
+    da = np.cross(ua, [0, 0, 1.0]) * (-1 if np.cross(ua, [0, 0, 1.0]) @ ub > 0 else 1)
+    db = np.cross(ub, [0, 0, 1.0]) * (-1 if np.cross(ub, [0, 0, 1.0]) @ ua > 0 else 1)
+    q = []
+    for z in zs:
+        p = np.linalg.solve(np.array([na, nb, [0, 0, 1.0]]), [ha, hb, z])
+        q += [p + cut * da, p + cut * db]
+    q = np.array(q)
+    n = np.linalg.svd(q - q.mean(0))[2][2]
+    n = n if n @ (ua + ub) > 0 else -n
+    return n, max(float((pts @ n).max()) + GAP, float(n @ q.mean(0)))
 
 
 def parts() -> list[Part]:
@@ -234,66 +321,149 @@ def parts() -> list[Part]:
     face = max(m_.bounding_box()[4] for m_ in near) + CAP_CLEAR + HIP_DISC[2]
     add("left_hip_cap", "left_hip_pitch_link", elbow_cap(face, 1, *HIP_DISC))
 
-    # --- thigh shell: all round the thigh from its hip yaw ring (the yaw motor is the thigh's)
-    # to the knee, except a strip at the back of the inner side (harness); over the knee motor
-    # only in front
+    # --- thigh: three sections on one octagon round the hip yaw axis, split by grooves, so each
+    # facet runs on from one to the next: the upper band (on the hip pitch link, round the pitch
+    # yoke under the motor), the top band (round the thigh's yaw ring and floor, which turn with
+    # yaw under the upper band) and the lower thigh (to the knee; over the knee motor only in
+    # front). The octagon clears the floor and ring all round and the lower thigh's parts at its
+    # corners; each face and corner of the upper band and lower thigh hinges off its edges, in
+    # as far as the parts allow, the lower thigh's corner cuts narrowing to THIGH_CUTS at the
+    # knee. The back of the inner side stays open (harness)
     knee_z = j["left_knee"][2]
+    yaw = np.array(j["left_hip_yaw"])
+    named_leg = {p.name: p.solid for p in leg.parts()}
+    top = leg.YAW_RING_FRONT - 1
+    floor = named_leg["left_thigh_floor"].bounding_box()[2]
+    back_lo, cap_lo = knee_z + d04 / 2 + 10, knee_z - 10
+    band_lo, band_hi = leg.YAW_RING_FRONT + 1, -d04 / 2 - 8 - yaw[2]  # thigh frame
     thigh = on("left_thigh_link")
-    upper = half("z", -1, leg.YAW_RING_FRONT - 1) ^ half("z", 1, knee_z + d04 / 2 + 10)
-    kneecap = half("z", 1, knee_z - 10, None, knee_z + d04 / 2 + 12) ^ half("x", 1, 40)
+    ring_pts = points_in(thigh, half("z", 1, floor - 1) ^ half("z", -1, top + 1))
+    low_pts = points_in(
+        thigh,
+        (half("z", 1, back_lo) ^ half("z", -1, floor + 1))
+        + (half("z", 1, cap_lo) ^ half("z", -1, back_lo + 1) ^ half("x", 1, 39)),
+    )
+    band_pts = (
+        points_in(
+            on("left_hip_pitch_link"),
+            half("z", 1, yaw[2] + band_lo - 1)
+            ^ half("z", -1, yaw[2] + band_hi + 1)
+            ^ half("x", 1, -39)
+            ^ half("y", 1, -31),
+        )
+        - yaw
+    )
+    r0 = float(np.hypot(*ring_pts[:, :2].T).max()) + GAP
+    d0 = [
+        max(r0, float((ring_pts @ u).max()) + GAP, float((low_pts @ u).max()) + GAP if i % 2 else 0)
+        for i, u in enumerate(OCT)
+    ]
+    strip = half("x", -1, -25) ^ half("y", -1, -10)
+    lower = facet_shell(
+        hinged(d0, low_pts, floor, cap_lo, THIGH_CUTS), cap_lo, floor - GROOVE / 2, LEG_ROUND
+    )
     add(
         "left_thigh_cover",
         "left_thigh_link",
-        wrap(thigh, (upper + kneecap) - (half("x", -1, -25) ^ half("y", -1, -10))),
+        lower ^ ((half("z", 1, back_lo) + half("x", 1, 40)) - strip),
+    )
+    ring = facet_shell(list(zip(OCT, d0, strict=True)), floor + GROOVE / 2, top, LEG_ROUND)
+    add("left_thigh_top_cover", "left_thigh_link", ring - strip)
+    band = facet_shell(
+        hinged(d0, band_pts, band_lo, band_hi, (BAND_CUT,) * 4), band_lo, band_hi, LEG_ROUND
+    )
+    band = band ^ half("x", 1, -38 - yaw[0])  # the hip roll motor and carrier pass behind it
+    band = band ^ half("y", 1, -30 - yaw[1])  # and the pelvis inboard of it as the hip flexes
+    add("left_upper_thigh_cover", "left_hip_pitch_link", band.translate(list(yaw)))
+
+    # --- shin: front and sides from below the knee to above the ankle, in the thigh's faces:
+    # the front leaning back 6 degrees, the sides closing in 5 degrees towards the ankle, the
+    # front corners cut SHIN_CUT and its top edge chamfered; open behind x 12, where the ankle
+    # cranks and push rods move
+    ankle_z = j["left_ankle_pitch"][2]
+    lo, hi, back = ankle_z + 55, -d04 / 2 - 12, 12.0
+    pts = points_in(
+        on("left_shin_link"), half("z", 1, lo - 2) ^ half("z", -1, hi + 2) ^ half("x", 1, back - 1)
     )
 
-    # --- shin shell: front and sides, from below the knee to above the ankle; open at the back
-    # where the cranks and push rods move
-    ankle_z = j["left_ankle_pitch"][2]
-    shin = on("left_shin_link")
+    def face(n):
+        n = np.asarray(n, float) / np.linalg.norm(n)
+        return n, float((pts @ n).max()) + GAP
+
+    lean, close = np.radians(6), np.radians(5)
+    front = face([np.cos(lean), 0, -np.sin(lean)])
+    sides = [face([0, s * np.cos(close), -np.sin(close)]) for s in (1, -1)]
+    edge = face([1, 0, 1])
+    planes = [front, *sides, (edge[0], max(edge[1], (_offset_at(front, hi) + hi - 8) / np.sqrt(2)))]
+    planes += [face([1, 0, -1])] + [corner_cut(pts, front, s, SHIN_CUT, (hi, lo)) for s in sides]
     add(
         "left_shin_cover",
         "left_shin_link",
-        wrap(shin, half("x", 1, 0, ankle_z + 55, -d04 / 2 - 12)),
+        facet_shell(planes, lo, hi, LEG_ROUND) ^ half("x", 1, back),
     )
 
-    # --- upper thigh: round the hip pitch yoke down to its floor on the yaw hub, between the
-    # pitch motor (which the yoke turns round) and the thigh's yaw ring, where the thigh shell
-    # starts; its contents get a disc the size of the thigh's floor plate on the yaw axis at its
-    # bottom, so it meets the thigh shell flush there and tapers up to the pitch box
-    yaw = j["left_hip_yaw"]
-    lo = yaw[2] + leg.YAW_RING_FRONT + 1
-    add(
-        "left_upper_thigh_cover",
-        "left_hip_pitch_link",
-        wrap(
-            on("left_hip_pitch_link") + [cyl(124, 2, "z", (yaw[0], yaw[1], lo + 1))],
-            half("z", -1, -d04 / 2 - 8)
-            ^ half("z", 1, lo)
-            ^ half("x", 1, -38)  # the hip roll motor and carrier are behind it as the hip extends
-            ^ half("y", 1, -30),  # and the pelvis inboard of it when the hip flexes
-        ),
-    )
-    # --- upper arm sleeve, on the shoulder roll link: round the yaw motor, the roll plate's legs
-    # and the yaw ring, from under the top plate (the shoulder cap's lower edge) to the yaw ring's
-    # underside, where the upper arm cover takes over; round the upper arm's ring (a disc, as it
-    # turns with yaw) where it nests in that band
+    # --- knee caps (dark), on the shin: a dome over each end of the knee axis, like the elbow
+    # caps, its rim just off the shin's outer knee plate (outside) and its inner plate (inside)
+    near = [
+        p.solid
+        for p in leg.parts()
+        if p.link == "left_shin_link" and p.solid.bounding_box()[5] > -70
+    ]
+    ys = [y for m in near for y in (m.bounding_box()[1], m.bounding_box()[4])]
+    for name, sy in (("outer", 1), ("inner", -1)):
+        face_y = (max(ys) if sy > 0 else min(ys)) + sy * (CAP_CLEAR + KNEE_CAP[2])
+        add(f"left_knee_cap_{name}", "left_shin_link", elbow_cap(face_y, sy, *KNEE_CAP))
+
+    # --- upper arm: the sleeve on the shoulder roll link (round the yaw motor and the roll
+    # plate's legs, from under the shoulder cap to the yaw ring) and the cover on the upper arm
+    # (which turns with yaw under it, down to the elbow motor and down its back), on one octagon
+    # round the yaw axis as the thigh's: it clears the upper arm's ring, which turns inside the
+    # sleeve's bottom, round, and the parts either side of the groove; each face and corner
+    # hinges off it, the sleeve's up to the cap, the cover's down to the elbow
     named = {p.name: p.solid for p in arm.parts()}
-    s_top = named["left_shoulder_roll_top"].bounding_box()[2] - GAP
-    s_bot = named["left_shoulder_yaw_ring"].bounding_box()[2]
-    s_band = half("z", -1, s_top) ^ half("z", 1, s_bot)
+    dz = j["left_shoulder_yaw"][2]  # the upper arm's frame in the roll link's, on the yaw axis
+    s_top = named["left_shoulder_roll_top"].bounding_box()[2] - GAP - dz  # upper arm frame
+    s_bot = named["left_shoulder_yaw_ring"].bounding_box()[2] - dz
+    # the yaw motor's centre in the upper arm's frame (skeleton.yaml motor_mounts)
+    yaw_mount = skel.get("motor_mounts", {}).get("left_shoulder_yaw", {}).get("xyz")
+    um_z = (yaw_mount[2] * 1000 - dz) if yaw_mount else 0.0
+    c_top, el_z = um_z - t_yaw / 2 - 8, j["left_elbow"][2]
+    c_band = el_z + d_elbow / 2 + 6  # all round down to here, then down the elbow motor's back
     roll_link = on("left_shoulder_roll_link")
-    inside = [m ^ s_band for m in roll_link]
-    dz = j["left_shoulder_yaw"][2]  # the upper arm's frame in the roll link's
+    turning = []
     for m in on("left_upper_arm_link"):
         b = m.bounding_box()
-        lo_, hi_ = max(b[2] + dz, s_bot), min(b[5] + dz, s_top)
+        lo_, hi_ = max(b[2], s_bot), min(b[5], s_top)
         if hi_ > lo_:
             r = max(abs(v) for v in (b[0], b[1], b[3], b[4]))
-            inside.append(cyl(2 * r, hi_ - lo_, "z", (0, 0, (lo_ + hi_) / 2)))
-    inside = [m for m in inside if m.volume() > 1.0]
-    upper_sleeve = (offset_hull(inside, GAP + SKIN) - offset_hull(inside, GAP)) ^ s_band
+            turning.append(cyl(2 * r, hi_ - lo_, "z", (0, 0, (lo_ + hi_) / 2)))
+    s_pts = points_in(
+        [m.translate([0, 0, -dz]) for m in roll_link] + turning,
+        half("z", 1, s_bot - 1) ^ half("z", -1, s_top + 1),
+    )
+    c_pts = points_in(
+        on("left_upper_arm_link"),
+        (half("z", 1, c_band) ^ half("z", -1, c_top + 1))
+        + (half("z", 1, el_z - 1) ^ half("z", -1, c_band + 1) ^ half("x", -1, -23)),
+    )
+    r_turn = max(
+        float(np.hypot(*points_in([t], half("z", 1, -BIG))[:, :2].T).max()) for t in turning
+    )
+    near_s, near_c = s_pts[s_pts[:, 2] < s_bot + 25], c_pts[c_pts[:, 2] > c_top - 25]
+    d0 = [
+        max(r_turn + GAP, float((near_s @ u).max()) + GAP, float((near_c @ u).max()) + GAP)
+        for u in OCT
+    ]
+    zj = (s_bot + c_top) / 2
+    upper_sleeve = facet_shell(
+        hinged(d0, s_pts, zj, s_top, (SLEEVE_CUT,) * 4), s_bot, s_top, ARM_ROUND
+    )
+    upper_sleeve = upper_sleeve.translate([0, 0, dz])
     add("left_upper_arm_sleeve", "left_shoulder_roll_link", upper_sleeve)
+    upper_arm = facet_shell(hinged(d0, c_pts, zj, el_z, UPPER_ARM_CUTS), el_z, c_top, ARM_ROUND)
+    # the forearm swings forward of the elbow motor, never back
+    upper_arm = upper_arm ^ (half("z", 1, c_band) + half("x", -1, -24))
+    add("left_upper_arm_cover", "left_upper_arm_link", upper_arm)
 
     # --- shoulder cap (cad/shoulder_shell.py): over the shoulder roll motor, clear of the roll
     # link, its sleeve and the upper arm as the arm rolls through its range
@@ -315,17 +485,7 @@ def parts() -> list[Part]:
         ),
     )
 
-    # --- arm sleeves: the upper arm from the yaw output to above the elbow motor, the forearm
-    # from below the elbow motor to the wrist output
     el = j["left_elbow"]
-    # the yaw motor's centre in the upper arm's frame (skeleton.yaml motor_mounts)
-    yaw_mount = skel.get("motor_mounts", {}).get("left_shoulder_yaw", {}).get("xyz")
-    um_z = (yaw_mount[2] * 1000 - j["left_shoulder_yaw"][2]) if yaw_mount else 0.0
-    band = half("z", -1, um_z - t_yaw / 2 - 8) ^ half("z", 1, el[2] + d_elbow / 2 + 6)
-    # and down the back of the elbow motor: the forearm swings forward, never back
-    elbow_back = half("z", -1, um_z - t_yaw / 2 - 8) ^ half("z", 1, el[2]) ^ half("x", -1, -24)
-    upper_arm = wrap(on("left_upper_arm_link"), band + elbow_back)
-    add("left_upper_arm_cover", "left_upper_arm_link", upper_arm)
 
     # --- elbow caps (dark), on the forearm: a shallow dome over each end of the elbow axis, its
     # rim just off the forearm's outer plates, where it clips on

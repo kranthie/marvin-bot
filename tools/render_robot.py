@@ -132,6 +132,7 @@ def colour(model: mujoco.MjModel) -> None:
                 or "hip_cap" in name
                 or "glute" in name
                 or "elbow_cap" in name
+                or "knee_cap" in name
             ):
                 model.geom_rgba[g] = DARK
             elif p.get("process") == "cover":

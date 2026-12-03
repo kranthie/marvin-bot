@@ -2,6 +2,21 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-03: Faceted thigh, shin and upper arm shells, and dark knee caps
+
+**Decision.** The thigh, shin and upper arm shells are redrawn in the torso's language (`cad/covers.py`): flat faces and cut corners, their edges rounded, split by 3 mm grooves, instead of hulls wrapped round the parts.
+
+- **Thigh.** Three sections on one octagon round the hip yaw axis: the upper band (on the hip pitch link, round the pitch yoke), a top band round the thigh's yaw ring and floor, and the lower thigh down to the knee (over the knee motor only in front). The octagon clears the floor plate all round and the lower thigh's parts at its corners. Every face and corner of the upper band and the lower thigh hinges off its edges and leans in as far as the parts allow, so each facet runs on through the grooves. The lower thigh's corner cuts narrow from the octagon's to 18 mm (front) and 10 mm (back) at the knee.
+- **Shin.** The front leans back 6° and the sides close in 5° towards the ankle, each pushed out just clear of the parts; the front corners are cut 18 mm and the top front edge is chamfered. It stays open behind, where the ankle cranks and push rods move, and now stops 12 mm further forward so its bottom can narrow.
+- **Upper arm.** The sleeve on the shoulder roll link and the cover on the upper arm share one octagon round the shoulder yaw axis in the same way, clear of the upper arm's ring, which turns inside the sleeve's bottom.
+- **Knee caps.** Dark domes like the elbow caps (54 mm radius) on both ends of the knee axis, on the shin's outer knee plate and inner plate.
+
+**Why.** The hull shells had irregular, pinched facets that changed from one shell to the next. Now the legs and upper arms read as one faceted form in bands, like the torso, and the knees show a dark joint as the hips and elbows do. Each was chosen from rendered options; they pass `cad.covers --check`.
+
+**Costs.** 0.13 kg, most of it the knee caps (shells 1.29 kg; the robot 41.36 kg with them, Lite 40.78 kg). The octagon's corners turn with yaw under the band above them, so with the hip or shoulder turned the two step out of line by a few millimetres at the corners (a round band avoided this but did not match the facets). The check holds the ankle cranks still on the shin; by estimate they stay behind the shin's back edge as they swing, but that is not checked.
+
+**Alternatives.** The hull shells refined (a wider upper-thigh band, U1, earlier today, now replaced), the band in dark; tapering long triangular facets like the old thigh's (S3-S12, T1); dark or white grooved bands down the shin (L2, L3); designed lofts (blocked at deep hip flexion, where a full upper thigh hits the pelvis frame).
+
 ## 2026-12-03: The upper-thigh shell meets the thigh shell flush
 
 **Decision.** The upper-thigh shell (round the hip pitch yoke, on the hip pitch link) widens at its bottom to the thigh shell's outline: its contents get a disc the size of the thigh's floor plate (62 mm radius) on the yaw axis, so both shells are the same 4 mm gap and skin round it where they meet, and it tapers up to the pitch box under the motor. It stays white and keeps its cuts behind and inboard (`cad/covers.py`).

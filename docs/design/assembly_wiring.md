@@ -101,7 +101,7 @@ Rules the harness follows:
 
 ## Body shells (add-on)
 
-The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light helmet head with a dark face panel (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a rounded helmet head with a dark face panel, the camera and a light bar in it, over a slim neck, a torso with a white chest over a dark banded abdomen, a white pelvis front with dark hip caps and discs, long light leg shells, arm sleeves with dark elbow caps and toe caps, with the joints left visible between them.
+The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light helmet head with a dark face panel (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a rounded helmet head with a dark face panel, the camera and a light bar in it, over a slim neck, a torso with a white chest over a dark banded abdomen, a white pelvis front with dark hip caps and discs, faceted leg and upper arm shells in the torso's language with dark knee and elbow caps, forearm sleeves and toe caps, with the joints left visible between them.
 
 | Shell | Pieces | Notes |
 |---|---|---|
@@ -109,10 +109,11 @@ The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, th
 | Neck sleeve | 1, dark, flexible print | flares from the hole in the helmet's floor down into the collar; turns with neck yaw inside the torso's neck opening; the head pitches over it |
 | Pelvis front | 1 | round the pelvis frame and waist motor in front: a band under the torso shell, chamfered in to a strip between the hips; the back of the pelvis is left bare but for the hip discs |
 | Hip caps, hip discs | 2 per side, dark | shallow domes like the elbow caps: a cap over the outer end of each hip pitch axis, on the hip pitch link, and a disc over each hip roll motor's back end, on the pelvis's back plate |
-| Upper thigh | 1 per leg | round the hip pitch yoke from under the pitch motor down to the thigh's yaw ring, where it widens to meet the thigh shell flush; open behind and inboard, where the hip roll motor and the pelvis pass it |
-| Thigh, shin | 1 each per leg | thigh all round except a strip at the back of the inner side (harness), and over the front of the knee motor; shin front and sides, open at the back where the cranks and rods move |
+| Thigh | 3 per leg | three sections on one octagon round the hip yaw axis, split by grooves: a band on the hip pitch link round the pitch yoke (open behind and inboard, where the hip roll motor and the pelvis pass it), a band round the thigh's yaw ring and floor, and the lower thigh down to the knee (over the knee motor only in front); every face and corner hinges off the octagon's edges, so the facets run on through the grooves; a strip at the back of the inner side stays open (harness) |
+| Shin | 1 per leg | front and sides in the thigh's faces: the front leaning back, the sides closing in towards the ankle, the front corners cut; open at the back where the cranks and rods move |
+| Knee caps | 2 per side, dark | shallow domes like the elbow caps over each end of the knee axis, on the shin's knee plates |
 | Shoulder | 1 per side | `cad/shoulder_shell.py`: a rounded box over the shoulder roll motor, its outer top edge cut by a 45° facet like the chest's; front and back walls whole, the outer side open where the arm swings out |
-| Upper arm | 2 per side | a sleeve on the shoulder roll link round the yaw motor and the roll plate's legs, from under the shoulder cap to the yaw ring; below it a sleeve on the upper arm down to the elbow motor (and down its back), each with a grille of slots over the front of the motor housing it covers, as the motors' ratings assume their housings shed heat |
+| Upper arm | 2 per side | a sleeve on the shoulder roll link round the yaw motor and the roll plate's legs, from under the shoulder cap to the yaw ring; below it a sleeve on the upper arm down to the elbow motor (and down its back); both faceted on one octagon round the yaw axis, like the thigh's, each with a grille of slots over the front of the motor housing it covers, as the motors' ratings assume their housings shed heat |
 | Elbow caps | 2 per side, dark | shallow domes over each end of the elbow axis, on the forearm's plates |
 | Forearm, toe | 1 each per side | the forearm sleeve from the elbow caps' rim to the wrist output, carved clear of the upper arm through the elbow's 135°; a cap over the front of the foot |
 
@@ -123,7 +124,7 @@ How they are made and checked:
 - `python -m cad.covers --check` (run in CI) moves every joint to both ends and to half of each end of its range, plus combined poses (deep squat, knee up, arm up, hand to chest, looking down while turned), and fails if any shell touches a part or shell of another link. Shells on one limb are not checked against the other limbs; limb-to-limb contact is the policy's job.
 - They clip on (clip and boss details come with the fastener pass), so they come off without tools, and they carry no load; they add some fall protection (R53).
 
-The shells weigh 1.15 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.08 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.23 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
+The shells weigh 1.29 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.08 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.36 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
 
 ## Still to do
 
