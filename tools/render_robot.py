@@ -127,7 +127,9 @@ def colour(model: mujoco.MjModel) -> None:
             elif name.startswith("head_shell") or name == "neck_cover":
                 model.geom_rgba[g] = COVER
             elif (
-                name.startswith(("pelvis_cover", "torso_band"))
+                name.startswith("torso_band")
+                or "hip_disc" in name
+                or "hip_cap" in name
                 or "glute" in name
                 or "elbow_cap" in name
             ):

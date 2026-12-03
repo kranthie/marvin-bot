@@ -2,9 +2,9 @@
 
 The robot is designed to look finished without them (graphite printed shells, aluminium
 plates, the actuators' own housings). The shells give it a finished body: a smooth light
-torso tapering to the waist, a dark hip girdle, long leg shells, arm sleeves with dark elbow
-caps, toe caps and a light neck sleeve under the head, with the joints left visible between
-them. They add some fall protection.
+torso tapering to the waist, a white pelvis front with dark hip caps and discs, long leg
+shells, arm sleeves with dark elbow caps, toe caps and a light neck sleeve under the head, with
+the joints left visible between them. They add some fall protection.
 
 Each shell is a 1.0 mm printed skin following its link's parts and motors at a 4 mm gap: the
 hull of everything on the link, grown outward (rounded), kept only where it cannot reach the
@@ -101,6 +101,8 @@ def wrap(solids, keep, cut=(), extra: float = 0.0):
 # one over the forearm's frame plate, the inner one over its yoke's bearing
 ELBOW_CAPS = (("outer", 1, 50.0, 4.0, 5.0), ("inner", -1, 32.0, 3.0, 4.0))
 CAP_CLEAR = 0.7  # the rim's gap to the plate under it
+HIP_DISC = (54.0, 4.0, 5.0)  # the hip caps and discs: radius, dome rise, rim depth
+BRIEF = (64.0, 28.0, 66.0)  # the pelvis front: band half-width, strip half-width, chamfer foot z
 
 
 def elbow_cap(face: float, sy: int, r: float, rise: float, rim: float):
@@ -198,20 +200,39 @@ def parts() -> list[Part]:
     )
     add("neck_cover", "neck_link", sleeve)
 
-    # --- hip girdle (dark): round the pelvis frame and the waist motor, between the hips
-    # (the hip pitch motors swing round the roll axes on either side of it)
+    # --- pelvis front (white): round the pelvis frame and the waist motor in front, a band
+    # +-BRIEF[0] wide under the torso shell (above the hip roll brackets' swing), chamfered in
+    # to a strip +-BRIEF[1] wide between the hips; not under the front of the gussets, where the
+    # thighs swing to the centre line. The back is left bare but for the hip discs.
     pel = [m_ for m_ in on("pelvis") if abs((m_.bounding_box()[1] + m_.bounding_box()[4]) / 2) < 50]
     waist_top = j["waist_yaw"][2] + 18.0  # below the torso shell's bottom edge
-    centre = half("y", 1, -28) ^ half("y", -1, 28)
-    # not under the front of the gussets: the thighs swing to the centre line there; in two
-    # pieces, front and back, each inside the printer's 250 mm
-    girdle = wrap(
+    bw, sw, cz = BRIEF
+    outline = [(bw, waist_top), (bw, cz + bw - sw), (sw, cz), (sw, -75.0)]
+    ring = outline + [(-y, z) for y, z in reversed(outline)]
+    brief = (
+        mf.CrossSection([ring[::-1]])
+        .extrude(BIG)
+        .transform([[0, 0, 1, -BIG / 2], [1, 0, 0, 0], [0, 1, 0, 0]])
+    )
+    front = wrap(
         pel,
-        (centre ^ half("z", -1, waist_top) ^ half("z", 1, -75))
+        (brief ^ half("z", -1, waist_top) ^ half("z", 1, -75) ^ half("x", 1, -60))
         - (half("x", 1, -62) ^ half("z", -1, -10)),
     )
-    add("pelvis_cover_back", "pelvis", girdle ^ half("x", -1, -60))
-    add("pelvis_cover_front", "pelvis", girdle ^ half("x", 1, -60))
+    add("pelvis_front_cover", "pelvis", front)
+
+    # --- hip discs (dark), behind the pelvis: a shallow dome over each hip roll motor's back
+    # end, its rim just off the pelvis's back plate
+    plate = next(p_.solid for p_ in torso.parts() if p_.name == "pelvis_back")
+    face = -plate.bounding_box()[0] + CAP_CLEAR + HIP_DISC[2]
+    disc = elbow_cap(face, 1, *HIP_DISC).rotate([0, 0, 90])  # facing back (-x)
+    add("left_hip_disc", "pelvis", disc.translate([0, j["left_hip_roll"][1], 0]))
+
+    # --- hip caps (dark), on the hip pitch links: a dome over the outer end of the pitch axis,
+    # like the elbow caps
+    near = [m_ for m_ in on("left_hip_pitch_link") if m_.bounding_box()[2] > -60]  # round the axis
+    face = max(m_.bounding_box()[4] for m_ in near) + CAP_CLEAR + HIP_DISC[2]
+    add("left_hip_cap", "left_hip_pitch_link", elbow_cap(face, 1, *HIP_DISC))
 
     # --- thigh shell: all round the thigh from its hip yaw ring (the yaw motor is the thigh's)
     # to the knee, except a strip at the back of the inner side (harness); over the knee motor
@@ -236,7 +257,6 @@ def parts() -> list[Part]:
         wrap(shin, half("x", 1, 0, ankle_z + 55, -d04 / 2 - 12)),
     )
 
-    # (no shell over the hip roll motors behind the hips: they are left bare)
     # --- upper thigh: round the hip pitch yoke down to its floor on the yaw hub, between the
     # pitch motor (which the yoke turns round) and the thigh's yaw ring, where the thigh shell
     # starts

@@ -2098,24 +2098,33 @@ neck_cover:
   com: [0.0, 0.0, 0.0218108]
   inertia: [0.000103827, 9.44926e-05, 0.000102645, 0.0, 0.0, 0.0]
   size_mm: [92.0, 92.0, 97.0]
-pelvis_cover_back:
+pelvis_front_cover:
   link: pelvis
   material: petg
   process: cover
   budget: covers
-  mass: 0.02037
-  com: [-0.136928, 0.0, 0.0029937]
-  inertia: [9.51961e-05, 0.000102707, 1.81559e-05, 0.0, 1.75896e-05, 0.0]
-  size_mm: [91.8, 56.0, 200.0]
-pelvis_cover_front:
+  mass: 0.018
+  com: [0.0705204, -2.9e-06, 0.0740031]
+  inertia: [5.10686e-05, 4.14439e-05, 2.47618e-05, 5.3e-09, -6.5351e-06, 2.3e-09]
+  size_mm: [152.0, 128.0, 143.0]
+left_hip_disc:
   link: pelvis
   material: petg
   process: cover
   budget: covers
-  mass: 0.01174
-  com: [0.0720964, 2.0e-07, 0.0553516]
-  inertia: [2.36682e-05, 2.52244e-05, 7.6949e-06, 6.0e-10, -8.2794e-06, -1.0e-10]
-  size_mm: [67.7, 56.0, 143.0]
+  mass: 0.02454
+  com: [-0.153179, 0.1, 0.0]
+  inertia: [3.75006e-05, 1.88131e-05, 1.8813e-05, 0.0, 0.0, 0.0]
+  size_mm: [9.0, 108.0, 108.0]
+left_hip_cap:
+  link: left_hip_pitch_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.02454
+  com: [0.0, 0.0531792, 0.0]
+  inertia: [1.8813e-05, 3.75006e-05, 1.8813e-05, 0.0, 0.0, 0.0]
+  size_mm: [108.0, 9.0, 108.0]
 left_thigh_cover:
   link: left_thigh_link
   material: petg
@@ -2206,6 +2215,24 @@ left_toe_cover:
   com: [0.0960107, -0.0020984, -0.029197]
   inertia: [1.65393e-05, 1.54351e-05, 2.41526e-05, 8.421e-07, 2.8357e-06, -8.71e-08]
   size_mm: [99.1, 119.4, 63.9]
+right_hip_disc:
+  link: pelvis
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.02454
+  com: [-0.153179, -0.1, 0.0]
+  inertia: [3.75006e-05, 1.88131e-05, 1.8813e-05, 0.0, 0.0, 0.0]
+  size_mm: [9.0, 108.0, 108.0]
+right_hip_cap:
+  link: right_hip_pitch_link
+  material: petg
+  process: cover
+  budget: covers
+  mass: 0.02454
+  com: [0.0, -0.0531792, 0.0]
+  inertia: [1.8813e-05, 3.75006e-05, 1.8813e-05, 0.0, 0.0, 0.0]
+  size_mm: [108.0, 9.0, 108.0]
 right_thigh_cover:
   link: right_thigh_link
   material: petg

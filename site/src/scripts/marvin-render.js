@@ -42,7 +42,7 @@ function finishOf(p) {
   const n = p.name || '';
   if (n === 'head_face_panel' || n.startsWith('head_ear_pod')) return 'gloss';
   if (n.startsWith('head_shell') || n === 'neck_cover') return 'cover';
-  if (n === 'pelvis_cover' || n.startsWith('torso_band') || n.includes('elbow_cap') || n.includes('glute')) return 'dark';
+  if (n.startsWith('torso_band') || n.includes('hip_disc') || n.includes('hip_cap') || n.includes('elbow_cap') || n.includes('glute')) return 'dark';
   if (p.process === 'cover') return 'cover';
   if (p.process === 'cnc' || p.process === 'service') return 'alu';
   if (p.material === 'tpu') return 'tpu';

@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-02: Hip shells: a white pelvis front, dark hip caps and dark discs behind
+
+**Decision.** The dark hip girdle (a 56 mm strip round the pelvis, front and back) is replaced (`cad/covers.py`). In front, a white shell round the pelvis frame and waist motor: a band 128 mm wide under the torso shell, chamfered in to the old 56 mm strip between the hips, which still stops at the gussets' lower front, where the thighs swing to the centre line. Dark domed caps like the elbow caps (54 mm radius) sit on the outer ends of the hip pitch axes, on the hip pitch links, and two matching dark discs cover the hip roll motors' back ends on the pelvis's back plate. The rest of the back is bare.
+
+**Why.** It follows the shell concept: a white pelvis under the white chest, with dark round joints at the hips as at the elbows. Chosen from rendered options; it passes `cad.covers --check`.
+
+**Costs.** 0.09 kg (shells 1.15 kg; the robot 41.23 kg with them; Lite unchanged). The hip pitch motors' fronts stay bare, as the hip pitch box sweeps round them. A finer pose sweep than the check's (hip roll, pitch and yaw in 5-10° steps) finds the front touching the hip pitch link by up to 0.3 cm³ with the hip flexed past 110° and the leg out, where the upper-thigh shell already touches the pelvis frame by similar amounts, both under the check's 0.5 cm³ limit.
+
+**Alternatives.** Rounded shells over the hip roll motors behind the hips (glutes) and a full back panel (both looked bulky); a back panel shaped like the front; the front run down to the back plate's bottom (the adducted thighs pass there, so it had to be carved to a frill); smaller back discs (44 mm, leaving the plate's rim showing).
+
 ## 2026-12-02: Arm shells: an upper-arm sleeve, dark elbow caps and a forearm sleeve up to them
 
 **Decision.** Three changes to the arm shells (`cad/covers.py`). A sleeve on the shoulder roll link wraps the yaw motor, the roll plate's legs and the yaw ring, from under the shoulder cap down to the yaw ring, where the upper arm's own sleeve starts; it is round enough for the upper arm's ring turning inside it, and the shoulder cap is recut to clear it as the arm rolls. Two dark domed caps sit on the ends of the elbow axis, on the forearm's outer plates (50 mm radius outside, 32 mm inside). The forearm sleeve now reaches up to the caps' rim (4 mm outside the larger cap, 54 mm from the elbow axis) instead of stopping below the elbow motor, and is carved where the upper arm, its motor and its sleeve pass it through the elbow's 135°.

@@ -101,15 +101,16 @@ Rules the harness follows:
 
 ## Body shells (add-on)
 
-The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light helmet head with a dark face panel (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a rounded helmet head with a dark face panel, the camera and a light bar in it, over a slim neck, a torso with a white chest over a dark banded abdomen, a dark hip girdle, long light leg shells, arm sleeves with dark elbow caps and toe caps, with the joints left visible between them.
+The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light helmet head with a dark face panel (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a rounded helmet head with a dark face panel, the camera and a light bar in it, over a slim neck, a torso with a white chest over a dark banded abdomen, a white pelvis front with dark hip caps and discs, long light leg shells, arm sleeves with dark elbow caps and toe caps, with the joints left visible between them.
 
 | Shell | Pieces | Notes |
 |---|---|---|
 | Torso | 6: the chest in four (front and back, left and right), the dark bands in two (front and back) | `cad/torso_shell.py`: one rounded, faceted core from the waist to the neck, its front corners cut where the chest bulges; a white chest bulging 40 mm over the pecs and rounding in at the shoulders, with a raised panel 7 mm proud above a flat-bottomed chevron; four dark bands below it split by 3 mm grooves, their front corner facets carried down from the chest; a chamfered top back edge, a slight bulge over the shoulder blades and vents over the computer; countersunk side openings for the shoulder motors; the back halves come off for the battery |
 | Neck sleeve | 1, dark, flexible print | flares from the hole in the helmet's floor down into the collar; turns with neck yaw inside the torso's neck opening; the head pitches over it |
-| Hip girdle | 1, dark | round the pelvis frame and waist motor; reaches over the hip motors in front, stays clear of the hip roll motors that swing round the hip behind |
+| Pelvis front | 1 | round the pelvis frame and waist motor in front: a band under the torso shell, chamfered in to a strip between the hips; the back of the pelvis is left bare but for the hip discs |
+| Hip caps, hip discs | 2 per side, dark | shallow domes like the elbow caps: a cap over the outer end of each hip pitch axis, on the hip pitch link, and a disc over each hip roll motor's back end, on the pelvis's back plate |
 | Thigh, shin | 1 each per leg | thigh all round except a strip at the back of the inner side (harness), and over the front of the knee motor; shin front and sides, open at the back where the cranks and rods move |
-| Shoulder | 1 per side | `cad/shoulder_shell.py`: a rounded box over the shoulder roll motor, its outer top edge cut by a 45° facet like the chest's; front and back walls whole, the outer side open where the arm swings out (the hip roll motors behind the hips are left bare) |
+| Shoulder | 1 per side | `cad/shoulder_shell.py`: a rounded box over the shoulder roll motor, its outer top edge cut by a 45° facet like the chest's; front and back walls whole, the outer side open where the arm swings out |
 | Upper arm | 2 per side | a sleeve on the shoulder roll link round the yaw motor and the roll plate's legs, from under the shoulder cap to the yaw ring; below it a sleeve on the upper arm down to the elbow motor (and down its back), each with a grille of slots over the front of the motor housing it covers, as the motors' ratings assume their housings shed heat |
 | Elbow caps | 2 per side, dark | shallow domes over each end of the elbow axis, on the forearm's plates |
 | Forearm, toe | 1 each per side | the forearm sleeve from the elbow caps' rim to the wrist output, carved clear of the upper arm through the elbow's 135°; a cap over the front of the foot |
@@ -121,7 +122,7 @@ How they are made and checked:
 - `python -m cad.covers --check` (run in CI) moves every joint to both ends and to half of each end of its range, plus combined poses (deep squat, knee up, arm up, hand to chest, looking down while turned), and fails if any shell touches a part or shell of another link. Shells on one limb are not checked against the other limbs; limb-to-limb contact is the policy's job.
 - They clip on (clip and boss details come with the fastener pass), so they come off without tools, and they carry no load; they add some fall protection (R53).
 
-The shells weigh 1.07 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.08 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.14 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
+The shells weigh 1.15 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.08 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.23 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
 
 ## Still to do
 
