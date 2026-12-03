@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-03: The upper-thigh shell meets the thigh shell flush
+
+**Decision.** The upper-thigh shell (round the hip pitch yoke, on the hip pitch link) widens at its bottom to the thigh shell's outline: its contents get a disc the size of the thigh's floor plate (62 mm radius) on the yaw axis, so both shells are the same 4 mm gap and skin round it where they meet, and it tapers up to the pitch box under the motor. It stays white and keeps its cuts behind and inboard (`cad/covers.py`).
+
+**Why.** Seen whole, the upper thigh was a narrow strip above a wider thigh shell, with a step between them. Now the leg reads as one white piece from under the hip down to the knee, as in the shell concept. Chosen from rendered options; it passes `cad.covers --check`.
+
+**Costs.** 2 g for both legs (shells 1.15 kg; the robot 41.23 kg with them, unchanged). The shell is still cut away behind (the hip roll motor passes there as the hip extends) and inboard (the pelvis passes there as the hip flexes), so the yoke shows from the back.
+
+**Alternatives.** The same band in dark, as a hip joint band under the dark hip caps. A designed upper thigh lofted from the hip to the knee: at more than 95° of hip flexion a full upper thigh hits the pelvis frame, so it would need the same cuts and loses its shape.
+
 ## 2026-12-02: Hip shells: a white pelvis front, dark hip caps and dark discs behind
 
 **Decision.** The dark hip girdle (a 56 mm strip round the pelvis, front and back) is replaced (`cad/covers.py`). In front, a white shell round the pelvis frame and waist motor: a band 128 mm wide under the torso shell, chamfered in to the old 56 mm strip between the hips, which still stops at the gussets' lower front, where the thighs swing to the centre line. Dark domed caps like the elbow caps (54 mm radius) sit on the outer ends of the hip pitch axes, on the hip pitch links, and two matching dark discs cover the hip roll motors' back ends on the pelvis's back plate. The rest of the back is bare.

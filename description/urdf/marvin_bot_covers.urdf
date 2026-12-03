@@ -49,7 +49,7 @@
     <visual><origin xyz="0 -0.00375 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.047" length="0.0132"/></geometry><material name="RS04"><color rgba="0.85 0.33 0.31 1"/></material></visual>
   </link>
   <link name="left_hip_pitch_link">
-    <inertial><origin xyz="0.000519917 0.0136363 -0.0570091"/><mass value="0.46443"/><inertia ixx="0.00215638" ixy="2.35331e-07" ixz="1.26804e-05" iyy="0.00182705" iyz="0.000101976" izz="0.000734756"/></inertial>
+    <inertial><origin xyz="0.000902368 0.0139847 -0.0570998"/><mass value="0.46546"/><inertia ixx="0.00217151" ixy="-2.60365e-06" ixz="2.11551e-05" iyy="0.00184023" iyz="0.000109592" izz="0.000758934"/></inertial>
     <visual><geometry><mesh filename="../meshes/left_hip_pitch_flange.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_hip_yaw_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_hip_pitch_inner.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -279,7 +279,7 @@
     <visual><origin xyz="0 0.00375 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.047" length="0.0132"/></geometry><material name="RS04"><color rgba="0.85 0.33 0.31 1"/></material></visual>
   </link>
   <link name="right_hip_pitch_link">
-    <inertial><origin xyz="0.000519917 -0.0136363 -0.0570091"/><mass value="0.46443"/><inertia ixx="0.00215638" ixy="-2.35331e-07" ixz="1.26804e-05" iyy="0.00182705" iyz="-0.000101976" izz="0.000734756"/></inertial>
+    <inertial><origin xyz="0.000902368 -0.0139847 -0.0570998"/><mass value="0.46546"/><inertia ixx="0.00217151" ixy="2.60365e-06" ixz="2.11551e-05" iyy="0.00184023" iyz="-0.000109592" izz="0.000758934"/></inertial>
     <visual><geometry><mesh filename="../meshes/right_hip_pitch_flange.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_hip_yaw_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_hip_pitch_inner.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>

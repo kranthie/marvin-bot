@@ -259,15 +259,17 @@ def parts() -> list[Part]:
 
     # --- upper thigh: round the hip pitch yoke down to its floor on the yaw hub, between the
     # pitch motor (which the yoke turns round) and the thigh's yaw ring, where the thigh shell
-    # starts
+    # starts; its contents get a disc the size of the thigh's floor plate on the yaw axis at its
+    # bottom, so it meets the thigh shell flush there and tapers up to the pitch box
     yaw = j["left_hip_yaw"]
+    lo = yaw[2] + leg.YAW_RING_FRONT + 1
     add(
         "left_upper_thigh_cover",
         "left_hip_pitch_link",
         wrap(
-            on("left_hip_pitch_link"),
+            on("left_hip_pitch_link") + [cyl(124, 2, "z", (yaw[0], yaw[1], lo + 1))],
             half("z", -1, -d04 / 2 - 8)
-            ^ half("z", 1, yaw[2] + leg.YAW_RING_FRONT + 1)
+            ^ half("z", 1, lo)
             ^ half("x", 1, -38)  # the hip roll motor and carrier are behind it as the hip extends
             ^ half("y", 1, -30),  # and the pelvis inboard of it when the hip flexes
         ),

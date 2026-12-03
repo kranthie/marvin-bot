@@ -2148,10 +2148,10 @@ left_upper_thigh_cover:
   material: petg
   process: cover
   budget: covers
-  mass: 0.01464
-  com: [0.0224697, 0.0375759, -0.100665]
-  inertia: [2.24438e-05, 1.77575e-05, 3.03009e-05, 6.598e-06, -4.11e-07, -9.17e-08]
-  size_mm: [91.0, 108.0, 63.7]
+  mass: 0.01567
+  com: [0.0323872, 0.0463521, -0.10049]
+  inertia: [2.75243e-05, 2.04214e-05, 3.73624e-05, 1.23411e-05, 3.958e-07, 5.487e-07]
+  size_mm: [105.0, 122.0, 63.7]
 left_upper_arm_sleeve:
   link: left_shoulder_roll_link
   material: petg
@@ -2256,10 +2256,10 @@ right_upper_thigh_cover:
   material: petg
   process: cover
   budget: covers
-  mass: 0.01464
-  com: [0.0224697, -0.0375759, -0.100665]
-  inertia: [2.24438e-05, 1.77575e-05, 3.03009e-05, -6.598e-06, -4.11e-07, 9.17e-08]
-  size_mm: [91.0, 108.0, 63.7]
+  mass: 0.01567
+  com: [0.0323872, -0.0463521, -0.10049]
+  inertia: [2.75243e-05, 2.04214e-05, 3.73624e-05, -1.23411e-05, 3.958e-07, -5.487e-07]
+  size_mm: [105.0, 122.0, 63.7]
 right_upper_arm_sleeve:
   link: right_shoulder_roll_link
   material: petg
