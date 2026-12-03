@@ -216,7 +216,7 @@
     <visual><origin xyz="0 0.048 -0.025" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0285" length="0.0606"/></geometry><material name="RS10P"><color rgba="0.18 0.66 0.70 1"/></material></visual>
   </link>
   <link name="left_shoulder_roll_link">
-    <inertial><origin xyz="-0.00295735 -0.000159372 -0.0641269"/><mass value="0.74535"/><inertia ixx="0.00116342" ixy="-1.93273e-06" ixz="4.15274e-05" iyy="0.00137606" iyz="1.55886e-06" izz="0.00066618"/></inertial>
+    <inertial><origin xyz="-0.00296671 -0.000142082 -0.0641235"/><mass value="0.74526"/><inertia ixx="0.00116242" ixy="-2.47407e-06" ixz="4.13831e-05" iyy="0.0013755" iyz="1.84448e-06" izz="0.000665058"/></inertial>
     <visual><geometry><mesh filename="../meshes/left_shoulder_roll_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_shoulder_roll_plate.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_shoulder_roll_plate_clip.stl"/></geometry><material name="tpu"><color rgba="0.17 0.18 0.20 1"/></material></visual>
@@ -278,7 +278,7 @@
     <visual><origin xyz="0 -0.048 -0.025" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0285" length="0.0606"/></geometry><material name="RS10P"><color rgba="0.18 0.66 0.70 1"/></material></visual>
   </link>
   <link name="right_shoulder_roll_link">
-    <inertial><origin xyz="-0.00295735 0.000159372 -0.0641269"/><mass value="0.74535"/><inertia ixx="0.00116342" ixy="1.93273e-06" ixz="4.15274e-05" iyy="0.00137606" iyz="-1.55886e-06" izz="0.00066618"/></inertial>
+    <inertial><origin xyz="-0.00296671 0.000142082 -0.0641235"/><mass value="0.74526"/><inertia ixx="0.00116242" ixy="2.47407e-06" ixz="4.13831e-05" iyy="0.0013755" iyz="-1.84448e-06" izz="0.000665058"/></inertial>
     <visual><geometry><mesh filename="../meshes/right_shoulder_roll_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_shoulder_roll_plate.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_shoulder_roll_plate_clip.stl"/></geometry><material name="tpu"><color rgba="0.17 0.18 0.20 1"/></material></visual>

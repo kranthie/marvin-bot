@@ -167,7 +167,8 @@ def facet_shell(planes, z0: float, z1: float, r: float):
     rounded by r, open at z0 and z1."""
 
     def body(off):
-        core = half("z", 1, z0 - r - 30) ^ half("z", -1, z1 + r + 30)
+        # just past the rounding: further out, steep faces close to a near-degenerate apex
+        core = half("z", 1, z0 - r - 1) ^ half("z", -1, z1 + r + 1)
         for n, h in planes:
             core = core ^ halfspace(n, h + off - r)
         return offset_hull([core], r)
