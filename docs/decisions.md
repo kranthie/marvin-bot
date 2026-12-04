@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-03: Faceted shoes
+
+**Decision.** The toe caps become faceted shoes (`left_shoe_cover` in `cad/covers.py`), in the legs' language: walls rising from the sole's top round the toes, sides and heel, the front leaning back 8°, the heel 6° and the sides 3°, each pushed out just clear of the foot's parts; the toe corners cut 40 mm and the heel's 15 mm; a top face closing over the toes and rising back to the instep, its front edge chamfered; the edges rounded like the thigh and shin. It stays open round the ankle, where the shin, the ankle cross and the push rods move.
+
+**Why.** The toe cap was a small hull over the front of the foot that matched nothing above it. The shoe carries the thigh's and shin's flat faces and cut corners down to the floor, so the leg reads as one faceted form. Chosen from rendered options; it passes `cad.covers --check`.
+
+**Costs.** 47 g a side, 62 g more than the toe caps for both (shells 1.35 kg; the robot 41.43 kg with them; Lite unchanged at 40.78 kg). The walls sit on the sole's top edge, so a hard toe-first landing loads the shell; the clips (fastener pass) must let it ride on the sole rather than carry the impact.
+
+**Alternatives.** The faceted toe cap alone (G1); the shoe split by a groove at the instep with the back in dark (G3); a lower shoe that overhung the sole (F).
+
 ## 2026-12-03: Faceted thigh, shin and upper arm shells, and dark knee caps
 
 **Decision.** The thigh, shin and upper arm shells are redrawn in the torso's language (`cad/covers.py`): flat faces and cut corners, their edges rounded, split by 3 mm grooves, instead of hulls wrapped round the parts.

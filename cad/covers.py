@@ -4,8 +4,8 @@ The robot is designed to look finished without them (graphite printed shells, al
 plates, the actuators' own housings). The shells give it a finished body: a smooth light
 torso tapering to the waist, a white pelvis front with dark hip caps and discs, faceted thigh,
 shin and upper arm shells in the torso's language (flat faces, cut corners, rounded edges, split
-by grooves), dark knee and elbow caps, forearm sleeves, toe caps and a light neck sleeve under
-the head, with the joints left visible between them. They add some fall protection.
+by grooves), dark knee and elbow caps, forearm sleeves, faceted shoes and a light neck
+sleeve under the head, with the joints left visible between them. They add some fall protection.
 
 Each shell is a 1.0 mm printed skin following its link's parts and motors at a 4 mm gap: the
 hull of everything on the link, grown outward (rounded), or for the faceted limb shells a set
@@ -108,6 +108,7 @@ KNEE_CAP = HIP_DISC  # the knee caps: radius, dome rise, rim depth
 THIGH_CUTS = (18.0, 10.0, 10.0, 18.0)  # lower thigh's corner cuts at the knee, from front-outer
 BAND_CUT, SHIN_CUT = 26.0, 18.0  # the upper thigh band's corner cuts at the top; the shin's
 SLEEVE_CUT, UPPER_ARM_CUTS = 14.0, (12.0, 8.0, 8.0, 12.0)  # the upper arm's, at the cap and elbow
+SHOE_TOP, SHOE_CUTS = -6.0, (40.0, 15.0)  # the shoe's top (foot frame), toe and heel corner cuts
 BRIEF = (64.0, 28.0, 66.0)  # the pelvis front: band half-width, strip half-width, chamfer foot z
 
 
@@ -517,9 +518,31 @@ def parts() -> list[Part]:
         max(forearm.decompose(), key=lambda m: m.volume()),
     )
 
-    # --- toe cap: over the front of the foot, above the sole
+    # --- shoe: faceted walls rising from the sole's top, the front leaning back, the heel and
+    # sides leaning in, the toe corners cut SHOE_CUTS[0] and the heel's SHOE_CUTS[1], a top face
+    # closing over the toes and rising back to the instep, its front edge chamfered; open round
+    # the ankle, where the shin, the ankle cross and the push rods move
     foot = on("left_foot_link")
-    add("left_toe_cover", "left_foot_link", wrap(foot, half("x", 1, 55) ^ half("z", 1, -54)))
+    sole = next(p.solid for p in leg.parts() if p.name == "left_foot_sole")
+    z0, z1 = sole.bounding_box()[5] + 0.5, SHOE_TOP
+    pts = points_in(foot, half("z", 1, z0) ^ half("z", -1, z1))
+    toe_pts = pts[pts[:, 0] > 45]
+
+    def face(n, p=pts):
+        n = np.asarray(n, float) / np.linalg.norm(n)
+        return n, float((p @ n).max()) + GAP
+
+    fr, back_lean, side_lean = np.radians(8), np.radians(6), np.radians(3)
+    front = face([np.cos(fr), 0, np.sin(fr)])
+    back = face([-np.cos(back_lean), 0, np.sin(back_lean)])
+    sides = [face([0, s * np.cos(side_lean), np.sin(side_lean)]) for s in (1, -1)]
+    edge = face([1, 0, 1], toe_pts)
+    xf = (front[1] - front[0][2] * z1) / front[0][0]  # the front face's x at the top
+    planes = [front, back, *sides, face([0.26, 0, 1], toe_pts)]
+    planes += [(edge[0], max(edge[1], (xf + z1 - 30) / np.sqrt(2)))]
+    planes += [corner_cut(pts, front, s, SHOE_CUTS[0], (z0, z1)) for s in sides]
+    planes += [corner_cut(pts, back, s, SHOE_CUTS[1], (z0, z1)) for s in sides]
+    add("left_shoe_cover", "left_foot_link", facet_shell(planes, z0, z1, LEG_ROUND))
 
     # vents where a shell hugs a motor housing, and room for the harness's service loops
     made_parts = leg.parts() + torso.parts() + arm.parts() + head.parts()

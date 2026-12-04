@@ -2233,15 +2233,15 @@ left_forearm_cover:
   com: [-0.0097832, -0.0034247, -0.098156]
   inertia: [5.19539e-05, 4.39187e-05, 4.57455e-05, -1.3624e-06, 9.1162e-06, 1.8568e-06]
   size_mm: [76.6, 91.6, 112.3]
-left_toe_cover:
+left_shoe_cover:
   link: left_foot_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.01571
-  com: [0.0960107, -0.0020984, -0.029197]
-  inertia: [1.65393e-05, 1.54351e-05, 2.41526e-05, 8.421e-07, 2.8357e-06, -8.71e-08]
-  size_mm: [99.1, 119.4, 63.9]
+  mass: 0.04683
+  com: [0.0306591, 0.0, -0.0294492]
+  inertia: [0.000103902, 0.000286981, 0.000370926, 0.0, -2.453e-06, 0.0]
+  size_mm: [240.9, 114.9, 50.5]
 right_hip_disc:
   link: pelvis
   material: petg
@@ -2368,12 +2368,12 @@ right_forearm_cover:
   com: [-0.0097832, 0.0034247, -0.098156]
   inertia: [5.19539e-05, 4.39187e-05, 4.57455e-05, 1.3624e-06, 9.1162e-06, -1.8568e-06]
   size_mm: [76.6, 91.6, 112.3]
-right_toe_cover:
+right_shoe_cover:
   link: right_foot_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.01571
-  com: [0.0960107, 0.0020984, -0.029197]
-  inertia: [1.65393e-05, 1.54351e-05, 2.41526e-05, -8.421e-07, 2.8357e-06, 8.71e-08]
-  size_mm: [99.1, 119.4, 63.9]
+  mass: 0.04683
+  com: [0.0306591, 0.0, -0.0294492]
+  inertia: [0.000103902, 0.000286981, 0.000370926, 0.0, -2.453e-06, 0.0]
+  size_mm: [240.9, 114.9, 50.5]

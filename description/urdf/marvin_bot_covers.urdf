@@ -112,7 +112,7 @@
     <visual><geometry><mesh filename="../meshes/left_ankle_cross.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
   </link>
   <link name="left_foot_link">
-    <inertial><origin xyz="0.010822 -0.000648622 -0.043031"/><mass value="0.40734"/><inertia ixx="0.00043549" ixy="2.53869e-05" ixz="6.59334e-05" iyy="0.00163323" iyz="-8.89906e-07" izz="0.00185464"/></inertial>
+    <inertial><origin xyz="0.00988843 -0.0005274 -0.042076"/><mass value="0.43846"/><inertia ixx="0.000528065" ixy="2.19523e-05" ixz="6.6151e-05" iyy="0.00181405" iyz="-1.47968e-06" izz="0.00210543"/></inertial>
     <visual><geometry><mesh filename="../meshes/left_foot_sole.stl"/></geometry><material name="tpu"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_foot_base.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_foot_rib_a.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -122,7 +122,7 @@
     <visual><geometry><mesh filename="../meshes/left_foot_post_b.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_foot_lug_front.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_foot_lug_back.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/left_toe_cover.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/left_shoe_cover.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
     <collision><origin xyz="0.03 0 -0.045"/><geometry><box size="0.24 0.11 0.03"/></geometry></collision>
   </link>
   <link name="torso_link">
@@ -345,7 +345,7 @@
     <visual><geometry><mesh filename="../meshes/right_ankle_cross.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
   </link>
   <link name="right_foot_link">
-    <inertial><origin xyz="0.010822 0.000648622 -0.043031"/><mass value="0.40734"/><inertia ixx="0.00043549" ixy="-2.53869e-05" ixz="6.59334e-05" iyy="0.00163323" iyz="8.89906e-07" izz="0.00185464"/></inertial>
+    <inertial><origin xyz="0.00988843 0.0005274 -0.042076"/><mass value="0.43846"/><inertia ixx="0.000528065" ixy="-2.19523e-05" ixz="6.6151e-05" iyy="0.00181405" iyz="1.47968e-06" izz="0.00210543"/></inertial>
     <visual><geometry><mesh filename="../meshes/right_foot_sole.stl"/></geometry><material name="tpu"><color rgba="0.17 0.18 0.20 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_foot_base.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_foot_rib_a.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -355,7 +355,7 @@
     <visual><geometry><mesh filename="../meshes/right_foot_post_b.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_foot_lug_front.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_foot_lug_back.stl"/></geometry><material name="al6061"><color rgba="0.72 0.74 0.77 1"/></material></visual>
-    <visual><geometry><mesh filename="../meshes/right_toe_cover.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
+    <visual><geometry><mesh filename="../meshes/right_shoe_cover.stl"/></geometry><material name="petg"><color rgba="0.88 0.89 0.91 1"/></material></visual>
     <collision><origin xyz="0.03 0 -0.045"/><geometry><box size="0.24 0.11 0.03"/></geometry></collision>
   </link>
   <link name="right_shoulder_pitch_link">

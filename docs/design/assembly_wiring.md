@@ -101,7 +101,7 @@ Rules the harness follows:
 
 ## Body shells (add-on)
 
-The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light helmet head with a dark face panel (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a rounded helmet head with a dark face panel, the camera and a light bar in it, over a slim neck, a torso with a white chest over a dark banded abdomen, a white pelvis front with dark hip caps and discs, faceted leg and upper arm shells in the torso's language with dark knee and elbow caps, forearm sleeves and toe caps, with the joints left visible between them.
+The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, the actuators' own housings and a light helmet head with a dark face panel (its printed chest, thigh and arm shells were removed in 2026-10-30's redesign, as the covers below do their job). The body shells are an optional layer that gives it a finished body: a rounded helmet head with a dark face panel, the camera and a light bar in it, over a slim neck, a torso with a white chest over a dark banded abdomen, a white pelvis front with dark hip caps and discs, faceted leg and upper arm shells in the torso's language with dark knee and elbow caps, forearm sleeves and faceted shoes, with the joints left visible between them.
 
 | Shell | Pieces | Notes |
 |---|---|---|
@@ -115,7 +115,8 @@ The bare robot is an open aluminium frame: bead-blasted 7075 and 6061 plates, th
 | Shoulder | 1 per side | `cad/shoulder_shell.py`: a rounded box over the shoulder roll motor, its outer top edge cut by a 45° facet like the chest's; front and back walls whole, the outer side open where the arm swings out |
 | Upper arm | 2 per side | a sleeve on the shoulder roll link round the yaw motor and the roll plate's legs, from under the shoulder cap to the yaw ring; below it a sleeve on the upper arm down to the elbow motor (and down its back); both faceted on one octagon round the yaw axis, like the thigh's, each with a grille of slots over the front of the motor housing it covers, as the motors' ratings assume their housings shed heat |
 | Elbow caps | 2 per side, dark | shallow domes over each end of the elbow axis, on the forearm's plates |
-| Forearm, toe | 1 each per side | the forearm sleeve from the elbow caps' rim to the wrist output, carved clear of the upper arm through the elbow's 135°; a cap over the front of the foot |
+| Forearm | 1 per side | the forearm sleeve from the elbow caps' rim to the wrist output, carved clear of the upper arm through the elbow's 135° |
+| Shoe | 1 per side | faceted walls on the sole's top round the toes, sides and heel, a top face over the toes rising to the instep; open round the ankle |
 
 How they are made and checked:
 
@@ -124,7 +125,7 @@ How they are made and checked:
 - `python -m cad.covers --check` (run in CI) moves every joint to both ends and to half of each end of its range, plus combined poses (deep squat, knee up, arm up, hand to chest, looking down while turned), and fails if any shell touches a part or shell of another link. Shells on one limb are not checked against the other limbs; limb-to-limb contact is the policy's job.
 - They clip on (clip and boss details come with the fastener pass), so they come off without tools, and they carry no load; they add some fall protection (R53).
 
-The shells weigh 1.29 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.08 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.36 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
+The shells weigh 1.35 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.08 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.43 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
 
 ## Still to do
 
