@@ -11,11 +11,13 @@ Each shell is a 1.0 mm printed skin following its link's parts and motors at a 4
 hull of everything on the link, grown outward (rounded), or for the faceted limb shells a set
 of planes each pushed out just clear of the parts; kept only where it cannot reach the next
 link, and split where it must come off for service. It is slotted where it hugs a motor
-housing (`vents`, for the motor's cooling) and cut back round each joint's harness service
-loop (`loop_rooms`). Each is held by magnets (`magnet_spots`, `magnet_mount`): N52 disc
-magnets in printed posts on its inside, each landing on a steel disc bonded into a shallow
-pocket in a part on its link (`seated` cuts the pockets, so each disc's place is marked), placed
-where the post reaches the shell squarely and kept far enough from every motor's
+housing (`vents`, for the motor's cooling), cut back round each joint's harness service
+loop (`loop_rooms`), and given room wherever a cable of the harness has no way past it
+(cad/wiring.py routes the harness inside the shells where it can). Each is held by magnets
+(`magnet_spots`, `magnet_mount`): N52 disc magnets in printed posts on its inside, each
+landing on a steel disc bonded into a shallow pocket in a part on its link (`seated` cuts the
+pockets, so each disc's place is marked), placed where the post reaches the shell squarely, clear
+of the harness, and kept far enough from every motor's
 encoder that its field there stays under ENCODER_FIELD. Every shell pulls off by hand, and none
 carries load. `python -m cad.covers --check` moves every joint through its range and
 fails if a shell touches a part of another link.
@@ -239,7 +241,9 @@ def corner_cut(pts, fa, fb, cut: float, zs):
     return n, max(float((pts @ n).max()) + GAP, float(n @ q.mean(0)))
 
 
-def parts() -> list[Part]:
+def parts(harness: bool = True) -> list[Part]:
+    """The shells (left side and centre), their magnets and discs. harness=False: the shells
+    before the harness's rooms and the magnets, as cad/wiring.py routes the harness inside."""
     by_link: dict[str, list] = {}
     for p in leg.parts() + torso.parts() + arm.parts() + head.parts():
         by_link.setdefault(p.link, []).append(p.solid)
@@ -577,6 +581,16 @@ def parts() -> list[Part]:
             if link == p.link:
                 solid = solid - room
         out[k] = Part(p.name, p.link, p.material, solid, p.process)
+    if not harness:
+        return out
+
+    # room for the harness wherever a cable (description/harness_routes.yaml) meets a shell
+    from . import wiring  # noqa: PLC0415
+
+    cables = wiring.rooms()
+    for k, p in enumerate(out):
+        if p.link in cables:
+            out[k] = Part(p.name, p.link, p.material, p.solid - cables[p.link], p.process)
 
     # magnets: posts on each shell's inside onto steel discs on its link's parts
     enc = encoders(skel)
@@ -591,7 +605,8 @@ def parts() -> list[Part]:
             p.mass() * 1000,
             seats.get(p.link, []),
             on(p.link) + keep_out.get(p.name, []),
-            [r for link, r in rooms if link == p.link],
+            [r for link, r in rooms if link == p.link]
+            + ([cables[p.link]] if p.link in cables else []),
             enc[p.link],
         )
         if not spots:  # where no part is in reach: discs on a motor housing's side
@@ -601,7 +616,8 @@ def parts() -> list[Part]:
                 p.mass() * 1000,
                 seats.get(p.link, []) + housings,
                 on(p.link) + keep_out.get(p.name, []),
-                [r for link, r in rooms if link == p.link],
+                [r for link, r in rooms if link == p.link]
+                + ([cables[p.link]] if p.link in cables else []),
                 enc[p.link],
             )
         if not spots:

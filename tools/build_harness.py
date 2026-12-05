@@ -120,6 +120,20 @@ def fuse(current: float) -> int:
     return next(f for f in FUSES if f >= 1.25 * current)
 
 
+def exit_xyz(m: dict) -> list[float]:
+    """Where a motor's cable comes out: a RobStride's driver cap, at its rear end, or the side
+    of a capless body `cable_back` mm in front of its rear face (on the axis here)."""
+    shape = m.get("shape") or {}
+    t = m["envelope"][2]
+    if shape.get("cap_d"):
+        back = t / 2
+    elif shape.get("cable_back") is not None:
+        back = t / 2 - shape["cable_back"] / 1000
+    else:
+        return list(m["xyz"])
+    return [x - o * back for x, o in zip(m["xyz"], m["output"], strict=True)]
+
+
 def build() -> str:
     robot = yaml.safe_load((bu.DESC / "robot.yaml").read_text())
     acts = yaml.safe_load((bu.DESC / "actuators.yaml").read_text())
@@ -143,19 +157,6 @@ def build() -> str:
                 raise SystemExit(f"clip plate {name} for {joint} is not in cad_model.yaml")
             out.append(name)
         return out
-
-    def exit_xyz(m: dict) -> list[float]:
-        """Where a motor's cable comes out: a RobStride's driver cap, at its rear end, or the side
-        of a capless body `cable_back` mm in front of its rear face (on the axis here)."""
-        shape = m.get("shape") or {}
-        t = m["envelope"][2]
-        if shape.get("cap_d"):
-            back = t / 2
-        elif shape.get("cable_back") is not None:
-            back = t / 2 - shape["cable_back"] / 1000
-        else:
-            return list(m["xyz"])
-        return [x - o * back for x, o in zip(m["xyz"], m["output"], strict=True)]
 
     bus_of = {m["name"]: m["bus"] for m in bu.expand(robot["motors"])}
 

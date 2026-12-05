@@ -76,7 +76,7 @@
     <collision><origin xyz="0 0 -0.06"/><geometry><box size="0.09 0.09 0.16"/></geometry></collision>
   </link>
   <link name="left_shin_link">
-    <inertial><origin xyz="0.0130628 0.0014797 -0.168572"/><mass value="2.72672"/><inertia ixx="0.0182914" ixy="0.000157772" ixz="-0.00359113" iyy="0.0206601" iyz="0.00017876" izz="0.00518956"/></inertial>
+    <inertial><origin xyz="0.0130629 0.0014797 -0.168571"/><mass value="2.72672"/><inertia ixx="0.0182915" ixy="0.000157787" ixz="-0.00359118" iyy="0.0206603" iyz="0.00017878" izz="0.00518959"/></inertial>
     <visual><origin xyz="0.04 0 -0.03"/><geometry><box size="0.02 0.08 0.06"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_shin_inner.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_shin_outer.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -115,7 +115,7 @@
     <collision><origin xyz="0.03 0 -0.045"/><geometry><box size="0.24 0.11 0.03"/></geometry></collision>
   </link>
   <link name="torso_link">
-    <inertial><origin xyz="-0.0255464 0.000773114 0.223816"/><mass value="9.05432"/><inertia ixx="0.143555" ixy="-0.000488329" ixz="-0.00789266" iyy="0.112545" iyz="-0.000153062" izz="0.0632266"/></inertial>
+    <inertial><origin xyz="-0.0255465 0.000773145 0.223812"/><mass value="9.05449"/><inertia ixx="0.143558" ixy="-0.00048802" ixz="-0.00789424" iyy="0.112547" iyz="-0.000155082" izz="0.0632276"/></inertial>
     <visual><origin xyz="0.01 0 0.1"/><geometry><box size="0.072 0.11 0.11"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><origin xyz="-0.062 0 0.2055"/><geometry><box size="0.06 0.14 0.17"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><origin xyz="-0.068 0 0.07"/><geometry><box size="0.05 0.08 0.05"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
@@ -166,7 +166,7 @@
     <collision><origin xyz="-0.02 0 0.135"/><geometry><box size="0.16 0.2 0.25"/></geometry></collision>
   </link>
   <link name="neck_link">
-    <inertial><origin xyz="-0.0008096 0.00625406 0.0147093"/><mass value="0.12849"/><inertia ixx="0.000116796" ixy="-6.65802e-07" ixz="-4.54867e-06" iyy="0.000120611" iyz="-1.70548e-05" izz="3.60438e-05"/></inertial>
+    <inertial><origin xyz="-0.000830036 0.00624292 0.0147055"/><mass value="0.12849"/><inertia ixx="0.000116841" ixy="-6.77088e-07" ixz="-4.55286e-06" iyy="0.00012064" iyz="-1.70568e-05" izz="3.6052e-05"/></inertial>
     <visual><geometry><mesh filename="../meshes/neck_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/neck_bracket.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/neck_cheek_l.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -288,7 +288,7 @@
     <collision><origin xyz="0 0 -0.06"/><geometry><box size="0.09 0.09 0.16"/></geometry></collision>
   </link>
   <link name="right_shin_link">
-    <inertial><origin xyz="0.0130628 -0.0014797 -0.168572"/><mass value="2.72672"/><inertia ixx="0.0182914" ixy="-0.000157772" ixz="-0.00359113" iyy="0.0206601" iyz="-0.00017876" izz="0.00518956"/></inertial>
+    <inertial><origin xyz="0.0130629 -0.0014797 -0.168571"/><mass value="2.72672"/><inertia ixx="0.0182915" ixy="-0.000157787" ixz="-0.00359118" iyy="0.0206603" iyz="-0.00017878" izz="0.00518959"/></inertial>
     <visual><origin xyz="0.04 0 -0.03"/><geometry><box size="0.02 0.08 0.06"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_shin_inner.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_shin_outer.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>

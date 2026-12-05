@@ -34,6 +34,7 @@ MOTOR = [0.30, 0.31, 0.34, 1]
 COVER = [0.92, 0.93, 0.94, 1]
 GLOSS = [0.05, 0.05, 0.06, 1]
 DARK = [0.09, 0.09, 0.10, 1]
+CABLE = [0.05, 0.05, 0.05, 1]  # the harness's black sleeving
 LIGHT = [0.25, 0.90, 0.95, 1]  # the head's light bar
 BOUGHT = [0.25, 0.25, 0.27, 1]
 # standing, arms relaxed, palms turned in towards the thighs
@@ -124,6 +125,8 @@ def colour(model: mujoco.MjModel) -> None:
                 model.geom_rgba[g] = GLOSS
             elif name == "head_light_bar":
                 model.geom_rgba[g] = LIGHT
+            elif "_cable_" in name:
+                model.geom_rgba[g] = CABLE
             elif name.startswith("head_shell") or name == "neck_cover":
                 model.geom_rgba[g] = COVER
             elif (

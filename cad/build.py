@@ -33,7 +33,7 @@ import numpy as np
 import trimesh
 import yaml
 
-from . import arm, covers, electrical, head, leg, lite_base, lite_column, torso
+from . import arm, covers, electrical, head, leg, lite_base, lite_column, torso, wiring
 
 ROOT = Path(__file__).resolve().parent.parent
 MESHES = ROOT / "description" / "meshes"
@@ -129,6 +129,7 @@ def build() -> tuple[str, str, dict, list]:
         covers.seated(leg.all_parts() + torso.parts() + arm.all_parts() + head.parts(), shells)
         + electrical.parts()
         + shells
+        + wiring.parts()
     )
     meshes, too_big = {}, []
     text = dump(table(parts, meshes, too_big))
