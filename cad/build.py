@@ -126,7 +126,10 @@ def dump(model: dict) -> str:
 def build() -> tuple[str, str, dict, list]:
     shells = covers.all_parts()  # the shells' discs pocket the parts
     parts = (
-        covers.seated(leg.all_parts() + torso.parts() + arm.all_parts() + head.parts(), shells)
+        covers.seated(
+            wiring.drilled(leg.all_parts() + torso.parts() + arm.all_parts() + head.parts()),
+            shells,
+        )
         + electrical.parts()
         + shells
         + wiring.parts()

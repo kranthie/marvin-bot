@@ -38,7 +38,7 @@ import yaml
 
 from tools.bom import book as bom_book
 
-from . import arm, covers, electrical, head, leg, torso
+from . import arm, covers, electrical, head, leg, torso, wiring
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs" / "parts"
@@ -49,7 +49,10 @@ PAIR = re.compile(r"^(left|right)_|_(l|r)$")
 def all_parts():
     shells = covers.all_parts()  # the shells' discs pocket the parts
     return (
-        covers.seated(leg.all_parts() + torso.parts() + arm.all_parts() + head.parts(), shells)
+        covers.seated(
+            wiring.drilled(leg.all_parts() + torso.parts() + arm.all_parts() + head.parts()),
+            shells,
+        )
         + electrical.parts()
         + shells
     )

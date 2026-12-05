@@ -125,7 +125,7 @@
     <collision><origin xyz="0 0 0.4"/><geometry><box size="0.08 0.05 0.43"/></geometry></collision>
   </link>
   <link name="torso_link">
-    <inertial><origin xyz="-0.00403444 0.00116463 0.23448"/><mass value="6.15543"/><inertia ixx="0.137449" ixy="-0.00035563" ixz="-0.00451333" iyy="0.102801" iyz="-4.8082e-05" izz="0.0557199"/></inertial>
+    <inertial><origin xyz="-0.00396591 0.00106899 0.234727"/><mass value="6.15524"/><inertia ixx="0.137574" ixy="-0.000357233" ixz="-0.00453519" iyy="0.102961" iyz="-0.000209666" izz="0.0556765"/></inertial>
     <visual><origin xyz="0.01 0 0.1"/><geometry><box size="0.072 0.11 0.11"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><origin xyz="-0.068 0 0.07"/><geometry><box size="0.05 0.08 0.05"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/torso_waist_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>

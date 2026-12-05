@@ -17,14 +17,22 @@ NEAR of its own link's parts so the cable lies on the frame rather than across a
 with no way so close is let out to 2 and then 4 times NEAR), then pulled straight wherever a
 straight line keeps to the free voxels.
 
-The routes are written to description/harness_routes.yaml (each stretch in its link's frame, mm)
-by `python -m cad.wiring`, which takes a few minutes; `parts()` draws them from that file.
+Between its clips each stretch is tied down at most TIE_PITCH apart (`place_ties`): a push-in
+cable-tie mount in a hole drilled in a plate of its link (a flat, solid TIE_PAD pad in a plate
+TIE_THICK thick, facing the cable within TIE_REACH), or a screw-on mount in a tapped M3 hole in
+thicker metal (`drilled` cuts the holes), or where neither fits, a self-adhesive mount on the
+nearest face (a motor's housing, a thin or narrow part).
+
+The routes and ties are written to description/harness_routes.yaml (in their links' frames, mm)
+by `python -m cad.wiring`, which takes a few minutes (`--ties` places the ties again on the routes
+as they are); `parts()` draws them from that file.
 """
 
 from __future__ import annotations
 
 import argparse
 import heapq
+import re
 import sys
 from pathlib import Path
 
@@ -55,6 +63,17 @@ SMOOTH_STEP, SMOOTH_PASSES = 3.0, 60  # mm between points while smoothing; how m
 TIE_SLACK = 8.0  # mm a cable may ease off its clip's point (the tie's loop round it)
 PLUG = 15.0  # mm at each end of a cable where it meets its connector, not checked
 CLIP_HOLE_R = 3.25  # a push-in cable-tie mount's hole (cad/mounts.py CLIP_HOLE / 2)
+TIE_PITCH = 100.0  # mm: the most a stretch runs between ties (its ends are held by clips/plugs)
+TIE_MERGE = 30.0  # mm: one tie holds a harness's cables where their ties would fall this close
+TIE_CLIP = 25.0  # mm: no tie this close to a joint's clip
+TIE_REACH = 12.0  # mm from the bundle's surface to the face a tie's mount sits on
+# mm along the cable a tie may move to find a face
+TIE_SHIFTS = (0.0, 12.0, -12.0, 24.0, -24.0, 36.0, -36.0, 48.0, -48.0)
+TIE_THICK = (1.5, 6.0)  # mm: the plates a push-in mount fits (the BOM's mounts: 1-6 mm panels)
+TIE_PAD = 14.0  # mm: the solid, flat pad round a push-in mount's hole (cad/mounts.py CLIP_PAD)
+MOUNTED = ("cnc", "service", "print")  # parts a push-in mount's hole may be drilled in
+SCREW = (2.5, 6.0, 12.0)  # a screw-on mount's M3 tapped hole: tap drill, depth; its flat pad
+TAPPED = ("cnc", "service")  # parts a screw-on mount's hole may be tapped in (metal)
 EQUIPMENT = ("compute", "battery", "keep_alive", "electronics")  # skeleton boxes in the way
 
 
@@ -517,6 +536,243 @@ def route(only: str | None = None) -> dict:
     return out
 
 
+def load() -> tuple[dict, list]:
+    """The routed cables and their ties, from description/harness_routes.yaml."""
+    if not OUT.exists():
+        return {}, []
+    data = yaml.safe_load(OUT.read_text())
+    return data["cables"], data.get("ties", [])
+
+
+def part_meshes() -> dict[str, list]:
+    """Each link's built parts but the shells (name, process, world mesh at zero), and its motors
+    (process "motor")."""
+    from .covers import motor_solid  # noqa: PLC0415
+
+    origin, _ = frames()
+    cad = yaml.safe_load((ROOT / "description" / "cad_model.yaml").read_text())
+    out: dict[str, list] = {}
+    for name, p in cad.items():
+        if p["budget"] == "covers":
+            continue
+        m = trimesh.load(ROOT / "description" / "meshes" / f"{name}.stl", force="mesh")
+        m.apply_scale(1000.0)
+        m.apply_translation(origin[p["link"]])
+        out.setdefault(p["link"], []).append((name, p["process"], m))
+    for mp in bu.motor_placements():
+        g = motor_solid(mp).to_mesh()
+        m = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts))
+        m.apply_translation(origin[mp["link"]])
+        out.setdefault(mp["link"], []).append((mp["name"], "motor", m))
+    return out
+
+
+def place_ties(cables: dict) -> list[dict]:
+    """The ties along every stretch (left side and centre; the right side's mirrored): each run
+    split into equal parts at most TIE_PITCH long, a tie at each split (one for a harness where
+    two fall within TIE_MERGE, none within TIE_CLIP of a joint's clip), each on a push-in mount
+    in a plate or a screw-on mount in thick metal where one fits, moved up to TIE_SHIFTS along
+    the cable to find one, else on a self-adhesive mount.
+    [{harness, link, part, kind, at, normal, cable, d}] (link frame, mm)."""
+    from .covers import _ray_hits  # noqa: PLC0415
+
+    origin, _ = frames()
+    meshes = part_meshes()
+    procs = {name: proc for ms in meshes.values() for name, proc, _ in ms}
+    clips = [c for pts in clip_points().values() for c in pts]
+    tris = {}
+
+    def faces(name, m):
+        if name not in tris:
+            tris[name] = np.asarray(m.triangles)
+        return tris[name]
+
+    def fits(name, m, q, n, kind) -> bool:
+        """A mount's hole fits at q (normal n) on part m: a flat, solid pad, and for a push-in
+        mount a plate TIE_THICK thick, for a screw-on one SCREW's depth of metal under it."""
+        u = np.cross(n, [0.0, 0.0, 1.0] if abs(n[2]) < 0.9 else [1.0, 0.0, 0.0])
+        u /= np.linalg.norm(u)
+        v = np.cross(n, u)
+        pad = TIE_PAD if kind == "push-in" else SCREW[2]
+        ring = [q] + [
+            q + pad / 2 * (np.cos(a) * u + np.sin(a) * v) for a in np.radians(range(0, 360, 30))
+        ]
+        tri = faces(name, m)
+        top, _ = _ray_hits(np.array(ring) + n * 0.6, np.tile(-n, (len(ring), 1)), tri, 1.2)
+        if not np.isfinite(top).all():
+            return False  # a window, an edge or a step under the pad
+        back, _ = _ray_hits(np.array(ring) - n * 0.05, np.tile(-n, (len(ring), 1)), tri, 30.0)
+        if kind == "push-in":
+            return bool((back >= TIE_THICK[0]).all() and (back <= TIE_THICK[1]).all())
+        return bool(back[0] >= SCREW[1] + 1.0 and (back >= 3.0).all())
+
+    samples = {}
+
+    def surface(name, m):
+        """Points every ~2 mm over a part's faces, with their normals."""
+        if name not in samples:
+            n = max(200, int(m.area / 4.0))
+            pts, fi = trimesh.sample.sample_surface(m, n, seed=0)
+            samples[name] = (np.asarray(pts), m.face_normals[fi])
+        return samples[name]
+
+    def mount(link, p, r):
+        """The best mount for a tie on `link` at cable point p (world): the nearest face point
+        facing the cable within reach where a push-in mount fits, else a screw-on one (in
+        metal), else the nearest facing point of a made part or a motor's housing (adhesive)."""
+        push, glue = [], []
+        for name, proc, m in meshes.get(link, []):
+            lo, hi = m.bounds
+            if np.any(p < lo - r - TIE_REACH - 5) or np.any(p > hi + r + TIE_REACH + 5):
+                continue
+            pts, nrm = surface(name, m)
+            d = p - pts
+            dist = np.linalg.norm(d, axis=1)
+            ok = (dist <= r + TIE_REACH) & (np.einsum("ij,ij->i", d, nrm) > 0.7 * dist)
+            if proc not in (*MOUNTED, "motor"):
+                continue  # not on the electronics or bought parts
+            for i in np.nonzero(ok)[0]:
+                (push if proc in MOUNTED else glue).append(
+                    (float(dist[i]), name, m, pts[i], nrm[i])
+                )
+        push.sort(key=lambda x: x[0])
+        for _, name, m, q, n in push[:40]:
+            if fits(name, m, q, n, "push-in"):
+                return "push-in", name, q, n
+        for _, name, m, q, n in push[:40]:
+            if procs[name] in TAPPED and fits(name, m, q, n, "screw"):
+                return "screw", name, q, n
+        glue += push
+        if glue:
+            dist, name, m, q, n = min(glue, key=lambda x: x[0])
+            return "adhesive", name, q, n
+        return None
+
+    out = []
+    for h, cs in cables.items():
+        if h.startswith("right_"):
+            continue
+        taken: list = []
+        for c in cs:
+            r = c["d"] / 2
+            for run in c["runs"]:
+                pts = np.array(run["points"]) + origin[run["link"]]
+                seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+                length = float(seg.sum())
+                n = int(np.ceil(length / TIE_PITCH)) - 1
+                cum = np.concatenate([[0.0], np.cumsum(seg)])
+                for k in range(1, n + 1):
+                    for shift in TIE_SHIFTS:
+                        s_at = length * k / (n + 1) + shift
+                        if not 0 < s_at < length:
+                            continue
+                        i = min(int(np.searchsorted(cum, s_at)) - 1, len(seg) - 1)
+                        t = (s_at - cum[i]) / max(seg[i], 1e-9)
+                        p = pts[i] + (pts[i + 1] - pts[i]) * t
+                        if any(np.linalg.norm(p - c0) < TIE_CLIP for c0 in clips):
+                            continue
+                        if any(
+                            lk == run["link"] and np.linalg.norm(p - q0) < TIE_MERGE
+                            for lk, q0 in taken
+                        ):
+                            break  # a tie already holds the harness here
+                        m = mount(run["link"], p, r)
+                        if m is None or (m[0] == "adhesive" and shift != TIE_SHIFTS[-1]):
+                            if m is None and shift == TIE_SHIFTS[-1]:
+                                print(f"  no mount for a tie on {run['link']} at {np.round(p)}")
+                            if m is None or shift != TIE_SHIFTS[-1]:
+                                continue
+                        kind, name, q, nrm = m
+                        o = origin[run["link"]]
+                        out.append(
+                            {
+                                "harness": h,
+                                "link": run["link"],
+                                "part": name,
+                                "kind": kind,
+                                "at": _r(q - o),
+                                "normal": [round(float(x), 4) for x in nrm],
+                                "cable": _r(p - o),
+                                "d": c["d"],
+                            }
+                        )
+                        taken.append((run["link"], p))
+                        break
+    cad = yaml.safe_load((ROOT / "description" / "cad_model.yaml").read_text())
+    for t in [t for t in out if t["harness"].startswith("left_")]:
+        out.append(
+            dict(
+                t,
+                harness=t["harness"].replace("left_", "right_"),
+                link=t["link"].replace("left_", "right_"),
+                part=_twin(t["part"], cad),
+                at=[t["at"][0], -t["at"][1], t["at"][2]],
+                normal=[t["normal"][0], -t["normal"][1], t["normal"][2]],
+                cable=[t["cable"][0], -t["cable"][1], t["cable"][2]],
+            )
+        )
+    return out
+
+
+def _twin(name: str, cad: dict) -> str:
+    """The right side's part for a left or centre part (torso_upright_l -> torso_upright_r; a
+    centre part with no twin is its own)."""
+    if name.startswith("left_"):
+        return name.replace("left_", "right_")
+    twin = re.sub(r"_l(\d*)$", r"_r\1", name)
+    return twin if twin in cad else name
+
+
+def drilled(made: list) -> list:
+    """The made parts with a hole for each push-in tie mount on them (description/
+    harness_routes.yaml), in the mesh and the B-rep."""
+    from dataclasses import replace  # noqa: PLC0415
+
+    from .covers import _along  # noqa: PLC0415
+    from .lib import union  # noqa: PLC0415
+    from .mounts import CLIP_HOLE  # noqa: PLC0415
+
+    holes: dict[str, list] = {}
+    for t in load()[1]:
+        if t["kind"] in ("push-in", "screw"):
+            holes.setdefault(t["part"], []).append(
+                (np.array(t["at"]), np.array(t["normal"]), t["kind"])
+            )
+    out = []
+    for p in made:
+        if p.name not in holes:
+            out.append(p)
+            continue
+        hs = holes[p.name]
+        # a push-in mount's hole right through; a screw-on one's tapped M3, SCREW deep
+        cut = [
+            (CLIP_HOLE, TIE_THICK[1] + 2) if k == "push-in" else (SCREW[0], SCREW[1])
+            for _, _, k in hs
+        ]
+        solid = p.solid - union(
+            *[_along(d, -depth, 1.0, q, n) for (q, n, _), (d, depth) in zip(hs, cut, strict=True)]
+        )
+        brep = p.brep
+        if brep is not None:
+            import build123d as bd  # noqa: PLC0415
+
+            for (q, n, _), (d, depth) in zip(hs, cut, strict=True):
+                plane = bd.Plane(origin=tuple(q), z_dir=tuple(n)).offset(-depth)
+                brep = brep - bd.Solid.make_cylinder(d / 2, depth + 1.0, plane)
+        n_push = sum(k == "push-in" for _, _, k in hs)
+        n_screw = len(hs) - n_push
+        note = ", ".join(
+            x
+            for x in (
+                f"{n_push} harness tie hole{'s' * (n_push > 1)} {CLIP_HOLE:g} mm" if n_push else "",
+                f"{n_screw} M3 tapped harness tie hole{'s' * (n_screw > 1)}" if n_screw else "",
+            )
+            if x
+        )
+        out.append(replace(p, solid=solid, brep=brep, notes=f"{p.notes}; {note}".lstrip("; ")))
+    return out
+
+
 def mirror(c: dict) -> dict:
     """A left cable as the right side's: names swapped, y negated."""
 
@@ -605,10 +861,8 @@ def rooms() -> dict[str, mf.Manifold]:
     """The room each link's shells give the harness (its frame, mm): every cable's stretches and
     loops on the link (a loop on both its joint's links) grown ROOM_GAP all round."""
     origin, joints = frames()
-    if not OUT.exists():
-        return {}
     by_link: dict[str, list] = {}
-    for cables in yaml.safe_load(OUT.read_text()).values():
+    for cables in load()[0].values():
         for c in cables:
             for run in c["runs"] + c["loops"]:
                 world = np.array(run["points"]) + origin[run["link"]]
@@ -633,13 +887,15 @@ def tube(points, d: float) -> mf.Manifold:
     )
 
 
-def drawn(routes: dict) -> dict[str, mf.Manifold]:
-    """Each link's cables as one solid in its frame (mm)."""
+def drawn(routes: dict, ties: list = ()) -> dict[str, mf.Manifold]:
+    """Each link's cables and ties as one solid in its frame (mm)."""
     by_link: dict[str, list] = {}
     for cables in routes.values():
         for c in cables:
             for run in c["runs"] + c["loops"]:
                 by_link.setdefault(run["link"], []).append(tube(run["points"], c["d"]))
+    for t in ties:
+        by_link.setdefault(t["link"], []).append(tie_solid(t))
     return {k: mf.Manifold.batch_boolean(v, mf.OpType.Add) for k, v in by_link.items()}
 
 
@@ -697,6 +953,24 @@ def check(routes: dict) -> list[str]:
     return bad
 
 
+def tie_solid(t: dict) -> mf.Manifold:
+    """A tie as drawn: its mount on the face (a push-in mount's head, or an adhesive mount's
+    base) and the cable tie's band round the bundle."""
+    from .covers import _along  # noqa: PLC0415
+
+    at, n, p = (np.array(t[k], float) for k in ("at", "normal", "cable"))
+    d = p - at
+    size = {"push-in": (12.0, 2.5), "screw": (13.0, 5.0), "adhesive": (19.0, 4.0)}[t["kind"]]
+    head = _along(size[0], 0.0, size[1], at, n)
+    # the band: a ring round the bundle, square to the face and through the mount
+    side = np.cross(n, d) if np.linalg.norm(np.cross(n, d)) > 1e-6 else np.array([1.0, 0, 0])
+    side /= np.linalg.norm(side)
+    up = np.cross(side, n)
+    r = t["d"] / 2 + 1.0
+    ring = [p + r * (np.cos(a) * n + np.sin(a) * up) for a in np.radians(range(0, 361, 20))]
+    return head + tube(ring + [at], 2.4)
+
+
 def parts() -> list:
     """The harness as drawn: each harness's cables on each link as one part, in the link's frame,
     with the shells' add-on (cad/build.py: outside the mass budget and the default URDF). They
@@ -704,14 +978,16 @@ def parts() -> list:
     allowances."""
     from .lib import Part  # noqa: PLC0415
 
-    if not OUT.exists():
-        return []
+    cables, ties = load()
     out = []
-    for h, cables in yaml.safe_load(OUT.read_text()).items():
+    for h, cs in cables.items():
         by_link: dict[str, list] = {}
-        for c in cables:
+        for c in cs:
             for run in c["runs"] + c["loops"]:
                 by_link.setdefault(run["link"], []).append(tube(run["points"], c["d"]))
+        for t in ties:
+            if t["harness"] == h:
+                by_link.setdefault(t["link"], []).append(tie_solid(t))
         for link, ts in sorted(by_link.items()):
             out.append(
                 Part(
@@ -733,23 +1009,34 @@ def main() -> int:
     ap.add_argument("--only", help="one harness, e.g. left_leg (not written to the file)")
     ap.add_argument("--stl", help="also write each link's cables as STL (m) into this folder")
     ap.add_argument("--check", action="store_true", help="check the routes in the file")
+    ap.add_argument("--ties", action="store_true", help="place the ties again on the file's routes")
     args = ap.parse_args()
     if args.check:
-        bad = check(yaml.safe_load(OUT.read_text()))
+        cables, ties = load()
+        bad = check(cables)
         print("\n".join(bad) or "every cable clear of the parts and the shells")
+        kinds = [t["kind"] for t in ties]
+        print(
+            f"ties: {kinds.count('push-in')} push-in, {kinds.count('screw')} screw-on, "
+            f"{kinds.count('adhesive')} adhesive mounts"
+        )
         return 1 if bad else 0
-    routes = route(args.only)
+    routes = load()[0] if args.ties else route(args.only)
+    ties = place_ties(routes)
     text = (
         "# Generated by python -m cad.wiring (electrical/harness.yaml, the CAD); do not edit.\n"
-        "# Each cable's stretches and service loops, as points in their link's frame (mm).\n"
-        + yaml.safe_dump(routes, sort_keys=False, width=100, default_flow_style=None)
+        "# Each cable's stretches and service loops, and the ties holding them, in their links'\n"
+        "# frames (mm).\n"
+        + yaml.safe_dump(
+            {"cables": routes, "ties": ties}, sort_keys=False, width=100, default_flow_style=None
+        )
     )
     if args.only is None:
         OUT.write_text(text)
     if args.stl:
         d = Path(args.stl)
         d.mkdir(parents=True, exist_ok=True)
-        for link, m in drawn(routes).items():
+        for link, m in drawn(routes, ties).items():
             g = m.to_mesh()
             t = trimesh.Trimesh(
                 np.asarray(g.vert_properties)[:, :3] / 1000, np.asarray(g.tri_verts)

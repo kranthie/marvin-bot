@@ -588,6 +588,7 @@ def parts(harness: bool = True) -> list[Part]:
     from . import wiring  # noqa: PLC0415
 
     cables = wiring.rooms()
+    made_parts = wiring.drilled(made_parts)  # the discs keep off the harness's tie holes
     for k, p in enumerate(out):
         if p.link in cables:
             out[k] = Part(p.name, p.link, p.material, p.solid - cables[p.link], p.process)
