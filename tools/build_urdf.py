@@ -17,7 +17,7 @@ Model:
 - collision geometry is the skeleton's boxes; visuals are the remaining estimate boxes (except
   the fasteners and limb harness, spread through their links), the CAD meshes and the motor
   housings;
-- the clip-on covers (cad/covers.py, an optional add-on) go only into a second URDF,
+- the magnet-held covers (cad/covers.py, an optional add-on) go only into a second URDF,
   marvin_bot_covers.urdf, with their masses; the default model is the bare robot;
 - Lite (robot.yaml variants.lite) keeps Max's links from the waist joint up and adds its base,
   column and wheel links (skeleton.yaml variants.lite) with their CAD parts
@@ -40,7 +40,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 DESC = ROOT / "description"
 URDF_OUT = DESC / "urdf" / "marvin_bot.urdf"
-URDF_COVERS = DESC / "urdf" / "marvin_bot_covers.urdf"  # with the clip-on covers
+URDF_COVERS = DESC / "urdf" / "marvin_bot_covers.urdf"  # with the magnet-held covers
 URDF_LITE = DESC / "urdf" / "marvin_bot_lite.urdf"
 URDF_LITE_COVERS = DESC / "urdf" / "marvin_bot_lite_covers.urdf"
 CAD_MODEL = DESC / "cad_model.yaml"  # written by cad/build.py

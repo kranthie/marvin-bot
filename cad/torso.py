@@ -12,7 +12,7 @@ at their STEP-model sizes:
   and an upper plate) carrying the shoulder pitch RS03s (flat profiles, longer than the desktop
   mill's travel, so cut by an online laser or water-jet service); a shelf carrying the battery
   high, under the shoulder motors, so the torso narrows to the waist; a top bridge carrying the
-  neck yaw servo. The clip-on covers (cad/covers.py) close the torso.
+  neck yaw servo. The body shells (cad/covers.py) close the torso.
 
 The computer and electronics are laid out by cad/electrical.py; the battery and keep-alive pack
 are skeleton.yaml estimate boxes. Plates are pocketed; no fasteners yet.

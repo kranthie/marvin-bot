@@ -20,7 +20,7 @@ An open humanoid robot, about 1.42 m tall and 40 kg, with 27 powered joints and 
 > without warranty, under the licences below. Report safety issues privately
 > ([SECURITY.md](SECURITY.md)).
 
-![Marvin Bot, bare structure and with its clip-on covers (MuJoCo render of the generated model)](docs/media/robot.webp)
+![Marvin Bot, bare structure and with its body shells (MuJoCo render of the generated model)](docs/media/robot.webp)
 
 <sub>MuJoCo render of the generated model (`tools/render_robot.py`). Hands: AmazingHand meshes by Pollen Robotics, CC-BY-4.0.</sub>
 
@@ -38,7 +38,7 @@ Separate walking and stair-climbing policies are trained in Isaac Lab and replay
 
 **Max** is the full humanoid above. **Lite** is Max's upper body from the waist motor up,
 unchanged, on a bought standing-desk lifting column on a round omni-wheel base: 1.26–1.71 m tall,
-40.8 kg with its shells, about $13.4k in parts. Lite has no legs, so it can be built and used for
+40.9 kg with its shells, about $13.5k in parts. Lite has no legs, so it can be built and used for
 manipulation long before the walking robot. Both are described in the same files
 (`description/robot.yaml` `variants:`), so a change to the torso, arms or head reaches both. Lite
 is a first design pass in code-CAD and simulation: on its wheels in MuJoCo it holds 92 mm of
@@ -53,7 +53,7 @@ tipping margin with its arms forward and 2 kg in each hand. Its design is in
 - Walk, turn and stop on flat ground and rough terrain; climb standard household stairs (17–18 cm steps); recover from pushes and get up after a fall.
 - Carry and manipulate light objects with two 6-DOF arms and four-finger hands (1–2 kg is the goal; the v1 hands manage about 0.5 kg), learned from teleoperated demonstrations with a vision-language-action model (GR00T N1.7).
 - Learn skills beyond walking by tracking human motion (gestures, whole-body teleoperation), trained in simulation before the robot is built ([roadmap](docs/roadmap.md#skills-beyond-walking-simulation-before-and-during-the-build)).
-- Look finished without its clip-on covers: the visible parts are the structure, and the covers are an optional add-on.
+- Look finished without its body shells: the visible parts are the structure, and the shells are an optional add-on, held on by magnets.
 - Stay buildable by one person with a desktop CNC mill and a desktop 3D printer, for about $17.6k in parts at November 2026 prices (`bom/bom.xlsx`, totalled by `tools/bom/summary.py`). That includes the Jetson AGX Orin 64 GB developer kit ($3,499) and the two hand kits. Copy the workbook to track what you own and still need to buy. Not included: the desktop CNC mill, the 3D printer, shipping, import duties, and the desktop GPU for training (optional, see `bom/README.md`).
 - Be fully open: CAD, electronics, firmware, simulation and training code.
 

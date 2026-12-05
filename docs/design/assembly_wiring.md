@@ -1,6 +1,6 @@
 # Assembly, wiring and covers
 
-How the robot comes apart, how the wiring runs, and what the optional covers add. Status as of 2026-10-31: first-pass CAD of every structural part (`cad/`), the electronics bay, battery cradle and limb-root bulkheads at their parts' outlines (`cad/electrical.py`), a generated harness (`tools/build_harness.py` → `electrical/harness.yaml`), and the covers as an add-on (`cad/covers.py`). Fastener holes and the harness clip points are in the parts; shell clips and the bought parts' datasheet outlines are still to come.
+How the robot comes apart, how the wiring runs, and what the optional covers add. Status as of 2026-10-31: first-pass CAD of every structural part (`cad/`), the electronics bay, battery cradle and limb-root bulkheads at their parts' outlines (`cad/electrical.py`), a generated harness (`tools/build_harness.py` → `electrical/harness.yaml`), and the covers as an add-on (`cad/covers.py`). Fastener holes, the harness clip points and the shells' magnet mounts are in the parts; the bought parts' datasheet outlines are still to come.
 
 ## Modules
 
@@ -14,7 +14,7 @@ The robot is built from seven modules that are assembled and tested on their own
 | Arm (×2) | shoulder bracket to hand: 4 actuators (shoulder roll, yaw, elbow, wrist yaw), wrist pitch servo, hand | shoulder pitch RS03 output flange | 1 power, 1 signal, at the arm bulkhead |
 | Head | neck bracket, pitch servo, frame, helmet (two pieces), face panel, light bar with its LED strip, ear pods, camera | neck yaw servo horn | servo bus, camera USB-C |
 | Battery | 13S pack with BMS | slides into the cradle from the back | blind-mate power and BMS connector |
-| Body shells | clip-on shells (optional) | clips on the parts below | none |
+| Body shells | magnet-held shells (optional) | magnets onto steel discs on the parts below | none |
 
 Each limb's first actuator stays on the parent module (hip roll on the pelvis, shoulder pitch on the torso), so a limb comes off by removing the bolts on one hub and unplugging two connectors (the hub and its bearing stay on the parent). That meets R63: any actuator in a limb can be changed with only that limb off the robot.
 
@@ -123,14 +123,14 @@ How they are made and checked:
 - Each shell is a 1.0 mm printed skin at a 4 mm gap from the parts it covers (an offset of their hull, rounded; the torso's is the designed core above), so the shells refit automatically when the structure changes. Each has room cut for the harness loops at its joints: a band round the joint's axis over the arc between the loop's two clip points plus 20° of swing, on the rear arc where the two are near equal, as at the knee (`loop_rooms`).
 - Generated this way, the frame sets each shell's shape. They are to be redrawn in build123d as designed panels: lofted through cross-sections, an even wall, filleted, split along chosen seams, with clips, and these hulls as the keep-out they must clear (`docs/decisions.md`, 2026-10-31).
 - `python -m cad.covers --check` (run in CI) moves every joint to both ends and to half of each end of its range, plus combined poses (deep squat, knee up, arm up, hand to chest, looking down while turned), and fails if any shell touches a part or shell of another link. Shells on one limb are not checked against the other limbs; limb-to-limb contact is the policy's job.
-- They clip on (clip and boss details come with the fastener pass), so they come off without tools, and they carry no load; they add some fall protection (R53).
+- They are held by magnets (`magnet_spots`, `magnet_mount`): N52 disc magnets glued into printed posts on each shell's inside, each landing on a steel disc bonded to a part on the shell's link, 2 to 6 per shell (a magnet per 15 g), 98 in all (44 of 10 x 3 mm, 54 of 6 x 2 mm). Each post is found where it reaches the shell squarely from a flat face, clear of the link's other parts and the loop rooms, with each magnet's field at the nearest motor encoder under 0.8 mT (the 6 x 2 mm magnet where the 10 x 3 mm one would be too close). The shoulder caps' discs are on the roll motor's housing, the only face in reach clear of the arm's roll. Nothing shows outside, the shells pull off by hand, and they carry no load; they add some fall protection (R53) and can come off in a hard fall rather than break (`docs/decisions.md`, 2026-12-05).
 
-The shells weigh 1.35 kg in all (white and dark PETG). The default model (`description/urdf/marvin_bot.urdf`, 40.08 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.43 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
+The shells weigh 1.63 kg in all (white and dark PETG, with their magnets and discs). The default model (`description/urdf/marvin_bot.urdf`, 40.08 kg with the hands) is the bare robot, and the policies are trained on it. `marvin_bot_covers.urdf` (41.71 kg) adds the shells' mass and visuals, inside the 42 kg limit, which applies to the robot with them; a robot that runs with them should be trained on it.
 
 ## Still to do
 
 - Connector footprints on the bulkheads, and the RobStride caps' connector positions from a real motor (the paths above assume connectors on the cap's side, between the cage strips).
 - Loop envelopes in the packaging check: the shells leave each loop room, but the sweeps check the parts, not the loops themselves.
-- Torso shell seams: clip and alignment details at the six pieces' joins, and where the chest's lower edge laps over the bands' top groove.
+- Torso shell seams: alignment details at the six pieces' joins, and where the chest's lower edge laps over the bands' top groove.
 - Datasheet outlines for the bought electronics once chosen (the layout uses typical sizes).
 - Measured bus currents (phase 2) to confirm the gauges and fuses.

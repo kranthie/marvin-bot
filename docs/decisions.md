@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-05: Shells held by magnets
+
+**Decision.** Every body shell is held on by magnets (`magnet_spots` and `magnet_mount` in `cad/covers.py`): N52 disc magnets glued into printed posts on the shell's inside, each landing on a steel disc bonded to a part on the shell's link, with a 0.6 mm gap between them. The posts are found, not placed by hand: points on the link's parts' outward faces from which a post along the face normal reaches the shell's inner face within 45 mm and 25° of square (40° where nothing squarer fits), clear of everything else on the link and of the harness loop rooms, with the disc's whole seat on the face. Each magnet's field at the nearest motor encoder (either end face of a RobStride, as the datasheets do not say which end holds it) must stay under 0.8 mT on the magnet's axis, which takes a 10 x 3 mm magnet about 39 mm away and a 6 x 2 mm one about 24 mm away; the smaller one is used where the larger is too close. A shell gets a magnet per 15 g, 2 to 6, spread as far apart as the spots allow. The posts are 1.6 mm tubes behind a 1 mm floor under the magnet; where the gap is tight the magnet sinks into the skin, leaving 0.6 mm of it. The shoulder caps' posts also clear the roll link and arm through their roll range; nothing else in reach is clear of that swing, so their discs go on the roll motor's housing, on its side, away from both end faces. In all: 98 magnets (44 of 10 x 3 mm, 54 of 6 x 2 mm) and as many discs (12 and 8 mm, 1 mm thick).
+
+**Why.** Chosen from rendered options on the shin. Nothing shows outside, every shell pulls off by hand, and no part needs slots or tapped holes: the discs are bonded to the faces already there. It passes `cad.covers --check`.
+
+**Costs.** The shells weigh 1.63 kg with their posts, magnets and discs (1.35 kg before); the robot 41.71 kg with them, under the 42 kg limit by 0.29 kg; Lite 40.94 kg with its shells (40.78 before). A hard fall can knock a shell off rather than break it, but it can then be lost. The 0.8 mT limit is a worst case on the magnet's axis and a few per cent of the field an encoder's own magnet puts on its sensor (typically tens of mT), but it is not a measured immunity; once the motors are here, check each joint's reading with its shell on and off. The bonded discs need a clean face and an adhesive good to the motors' case temperature on the shoulder housings.
+
+**Alternatives.** M3 screws into standoffs (firm, but heads show on every shell); printed snap hooks into slots cut in the plates (slots weaken the plates, and PETG hooks wear); hooks at one end and screws at the other, as on the Mini.
+
 ## 2026-12-03: Faceted shoes
 
 **Decision.** The toe caps become faceted shoes (`left_shoe_cover` in `cad/covers.py`), in the legs' language: walls rising from the sole's top round the toes, sides and heel, the front leaning back 8°, the heel 6° and the sides 3°, each pushed out just clear of the foot's parts; the toe corners cut 40 mm and the heel's 15 mm; a top face closing over the toes and rising back to the instep, its front edge chamfered; the edges rounded like the thigh and shin. It stays open round the ankle, where the shin, the ankle cross and the push rods move.

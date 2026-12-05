@@ -65,7 +65,7 @@ def budget_item(p) -> str:
         return "lite_column"
     if p.link == "lite_base" or p.link.startswith("wheel_"):
         return "lite_base"
-    if p.process == "cover":
+    if p.process == "cover" or p.extra.get("covers"):
         return "covers"  # add-on, outside the mass budget and the default URDF
     return next((v for k, v in BUDGET.items() if k in p.name), "leg_structure")
 

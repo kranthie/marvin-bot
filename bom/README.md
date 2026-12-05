@@ -51,7 +51,7 @@ actuators $6.3k, compute and sensors $4.7k (the Jetson AGX Orin 64 GB developer 
 $3,499, up from $1,999 before NVIDIA's July 2026 price rise), structure and materials $2.6k,
 power $1.6k, and the rest $2.4k. This is the cost of building the robot from nothing.
 
-**Lite** ([docs/design/lite.md](../docs/design/lite.md)) comes to about **$13.4k**: each line's
+**Lite** ([docs/design/lite.md](../docs/design/lite.md)) comes to about **$13.5k**: each line's
 Lite qty at its unit price, with no spares, on the Summary sheet and from `tools/bom/summary.py`.
 It drops the legs' actuators, bearings, machining and test gear, and adds the desk column, its
 driver, four omni wheels and RS00s, the base's plates, springs and bearings, and a lidar. Lines

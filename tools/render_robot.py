@@ -1,4 +1,4 @@
-"""Render the README's robot picture: the bare robot and the robot with its clip-on covers, each
+"""Render the README's robot picture: the bare robot and the robot with its body shells, each
 from the front, three-quarter, side and back, standing with the palms towards the thighs.
 
 Kinematic only (no physics): the generated URDFs (tools/build_urdf.py) with the CAD meshes
@@ -189,7 +189,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=ROOT / "docs" / "media" / "robot.webp")
     args = ap.parse_args()
     both = np.concatenate(
-        [label(sheet(False), "bare structure"), label(sheet(True), "with clip-on covers")], axis=0
+        [label(sheet(False), "bare structure"), label(sheet(True), "with body shells")], axis=0
     )
     img = Image.fromarray(both)
     img.resize((both.shape[1] // 2, both.shape[0] // 2)).save(args.out, quality=88)
