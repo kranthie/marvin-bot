@@ -47,13 +47,11 @@ PAIR = re.compile(r"^(left|right)_|_(l|r)$")
 
 
 def all_parts():
+    shells = covers.all_parts()  # the shells' discs pocket the parts
     return (
-        leg.all_parts()
-        + torso.parts()
-        + arm.all_parts()
-        + head.parts()
+        covers.seated(leg.all_parts() + torso.parts() + arm.all_parts() + head.parts(), shells)
         + electrical.parts()
-        + covers.all_parts()
+        + shells
     )
 
 
@@ -98,14 +96,17 @@ def stock(t: float) -> int | str:
 
 def build_parts(parts):
     rows: dict[str, dict] = {}
-    files = {}
+    files, first = {}, {}
     for p in parts:
         key = base_name(p.name)
         shape = flat(p) if p.process in ("cnc", "service") else None
         files[p.name] = (p, shape)  # both sides: the right part is the left one mirrored
         if key in rows:
             rows[key]["qty"] += 1
+            if p.notes != rows[key]["notes"]:  # the pair differs (the shells' disc pockets)
+                rows[key]["notes"] = f"{first[key]}: {rows[key]['notes']}; {p.name}: {p.notes}"
             continue
+        first[key] = p.name
         size = p.bounds()
         if p.process in ("cnc", "service"):
             form = f"flat {shape[0]:.1f} mm" if shape else "3D"

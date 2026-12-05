@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-05: Pockets for the shells' steel discs
+
+**Decision.** Each steel disc a shell's magnet lands on sits in a pocket in its part (`seated` in `cad/covers.py`): 0.2 mm wider than the disc and 0.6 mm deep, with at least 1 mm of the part left behind it, cut into the part's mesh and its B-rep. The magnet search now only takes a spot where the part is thick enough for that, and records which part each disc is on; the build then cuts the pockets (the right side's mirrored from the left's). The discs sit 0.4 mm proud and the magnets 0.6 mm lower, so the gap between them stays 0.6 mm. 42 parts get pockets. On the laser- or water-jet-cut plates (the shin plates, foot bases, pelvis back plate and torso uprights) they are milled after cutting, as their notes in the BOM say. The two discs on each shoulder roll motor's housing stay bonded flat.
+
+**Why.** Asked for at review: with flat faces there was nothing to show where each disc goes. The pocket marks the place, holds the glue and takes the side load off the bond. It passes `cad.covers --check`.
+
+**Costs.** A counterbore per disc on the machined parts, and a second operation on the cut plates. The search found a slightly different set of spots: 98 magnets still, now 50 of 10 x 3 mm and 48 of 6 x 2 mm. The frame is 14 g lighter (bare robot 40.06 kg); the shells 17 g heavier (1.65 kg), mostly the larger magnets; the robot 41.71 kg with them; Lite 40.03 kg bare, 40.95 kg with its shells.
+
+**Alternatives.** Flat faces with a printed placing jig per shell (one more part for each shell, easy to lose); a scribed or engraved mark (shows where, but gives the glue no edge).
+
 ## 2026-12-05: Shells held by magnets
 
 **Decision.** Every body shell is held on by magnets (`magnet_spots` and `magnet_mount` in `cad/covers.py`): N52 disc magnets glued into printed posts on the shell's inside, each landing on a steel disc bonded to a part on the shell's link, with a 0.6 mm gap between them. The posts are found, not placed by hand: points on the link's parts' outward faces from which a post along the face normal reaches the shell's inner face within 45 mm and 25° of square (40° where nothing squarer fits), clear of everything else on the link and of the harness loop rooms, with the disc's whole seat on the face. Each magnet's field at the nearest motor encoder (either end face of a RobStride, as the datasheets do not say which end holds it) must stay under 0.8 mT on the magnet's axis, which takes a 10 x 3 mm magnet about 39 mm away and a 6 x 2 mm one about 24 mm away; the smaller one is used where the larger is too close. A shell gets a magnet per 15 g, 2 to 6, spread as far apart as the spots allow. The posts are 1.6 mm tubes behind a 1 mm floor under the magnet; where the gap is tight the magnet sinks into the skin, leaving 0.6 mm of it. The shoulder caps' posts also clear the roll link and arm through their roll range; nothing else in reach is clear of that swing, so their discs go on the roll motor's housing, on its side, away from both end faces. In all: 98 magnets (44 of 10 x 3 mm, 54 of 6 x 2 mm) and as many discs (12 and 8 mm, 1 mm thick).

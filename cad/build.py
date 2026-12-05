@@ -124,13 +124,11 @@ def dump(model: dict) -> str:
 
 
 def build() -> tuple[str, str, dict, list]:
+    shells = covers.all_parts()  # the shells' discs pocket the parts
     parts = (
-        leg.all_parts()
-        + torso.parts()
-        + arm.all_parts()
-        + head.parts()
+        covers.seated(leg.all_parts() + torso.parts() + arm.all_parts() + head.parts(), shells)
         + electrical.parts()
-        + covers.all_parts()
+        + shells
     )
     meshes, too_big = {}, []
     text = dump(table(parts, meshes, too_big))

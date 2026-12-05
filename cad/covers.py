@@ -13,8 +13,9 @@ of planes each pushed out just clear of the parts; kept only where it cannot rea
 link, and split where it must come off for service. It is slotted where it hugs a motor
 housing (`vents`, for the motor's cooling) and cut back round each joint's harness service
 loop (`loop_rooms`). Each is held by magnets (`magnet_spots`, `magnet_mount`): N52 disc
-magnets in printed posts on its inside, each landing on a steel disc bonded to a part on its
-link, placed where the post reaches the shell squarely and kept far enough from every motor's
+magnets in printed posts on its inside, each landing on a steel disc bonded into a shallow
+pocket in a part on its link (`seated` cuts the pockets, so each disc's place is marked), placed
+where the post reaches the shell squarely and kept far enough from every motor's
 encoder that its field there stays under ENCODER_FIELD. Every shell pulls off by hand, and none
 carries load. `python -m cad.covers --check` moves every joint through its range and
 fails if a shell touches a part of another link.
@@ -26,6 +27,7 @@ mass, only into description/urdf/marvin_bot_covers.urdf.
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as mf
@@ -117,6 +119,7 @@ BRIEF = (64.0, 28.0, 66.0)  # the pelvis front: band half-width, strip half-widt
 # a steel disc bonded to a part on the shell's link. Kind: magnet d, t; post d; disc d
 MAGNETS = {"10x3": (10.0, 3.0, 15.0, 12.0), "6x2": (6.0, 2.0, 10.0, 8.0)}
 DISC_T, MAG_GAP = 1.0, 0.6  # the disc's thickness; the magnet face's gap to it
+DISC_POCKET = (0.6, 0.2, 1.0)  # a disc's pocket in its part: depth, oversize, least wall behind
 SKIN_BEHIND = 0.6  # the least skin left behind a magnet where its pocket runs into the skin
 POST_WALL, POST_FLOOR = 1.6, 1.0  # a post's wall, and its floor under the magnet
 POST_SAG = (0.3, 2.5)  # the shell over a post: most it may dip in (a valley), curve away (mm)
@@ -580,7 +583,7 @@ def parts() -> list[Part]:
     seats = {}
     for p in made_parts:
         if not any(w in p.name for w in NOT_SEATS):
-            seats.setdefault(p.link, []).append((p.name, p.solid))
+            seats.setdefault(p.link, []).append((p.name, p.solid, DISC_POCKET[0]))
     hardware = []
     for k, p in enumerate(out):
         spots = magnet_spots(
@@ -592,7 +595,7 @@ def parts() -> list[Part]:
             enc[p.link],
         )
         if not spots:  # where no part is in reach: discs on a motor housing's side
-            housings = [(f"{p.link}_motor_{i}", m) for i, m in enumerate(motors_on(p.link))]
+            housings = [(f"{p.link}_motor_{i}", m, 0.0) for i, m in enumerate(motors_on(p.link))]
             spots = magnet_spots(
                 p.solid,
                 p.mass() * 1000,
@@ -608,22 +611,20 @@ def parts() -> list[Part]:
         count = ", ".join(
             f"{n} x {kind} mm" for kind in MAGNETS if (n := sum(s[4] == kind for s in spots))
         )
+        pockets = [
+            (owner, at.tolist(), m.tolist(), MAGNETS[kind][3] + DISC_POCKET[1], depth)
+            for at, m, _, _, kind, _, owner, depth in spots
+            if depth
+        ]
         for what, material, s in (("magnets", "ndfeb", mags), ("discs", "steel", discs)):
             note = (
                 f"{count} N52 disc magnets"
                 if what == "magnets"
                 else f"steel discs, {count} magnets"
             )
+            extra = {"covers": True} | ({"pockets": pockets} if what == "discs" else {})
             hardware.append(
-                Part(
-                    f"{p.name}_{what}",
-                    p.link,
-                    material,
-                    s,
-                    "bought",
-                    notes=note,
-                    extra={"covers": True},
-                )
+                Part(f"{p.name}_{what}", p.link, material, s, "bought", notes=note, extra=extra)
             )
     return out + hardware
 
@@ -817,21 +818,23 @@ def encoders(skel: dict) -> dict[str, np.ndarray]:
 
 def magnet_spots(shell, mass_g: float, seats: list, blockers: list, rooms: list, enc):
     """Where a shell's magnets go: points on the outward faces of its link's parts (`seats`,
-    [(name, solid)]) from which a post along the face normal reaches the shell's inner face
-    within POST_REACH and POST_LEAN of square, clear of everything on the link and anything else
-    it must keep clear of (`blockers`), and
-    of the harness loop rooms; with the disc's whole seat on the face, the post's rim reaching
-    the shell as well, and the magnet's field at the nearest encoder (`enc`) under
-    ENCODER_FIELD (the smaller magnet where the larger is too strong). A magnet per MAGNET_G of
-    shell, 2 to 6, spread out (furthest first). [(point, normal, reach, shell normal, kind)]"""
+    [(name, solid, pocket depth)], depth 0 for a disc bonded flat) from which a post along the
+    face normal reaches the shell's inner face within POST_REACH and POST_LEAN of square, clear
+    of everything on the link and anything else it must keep clear of (`blockers`), and of the
+    harness loop rooms; with the disc's whole seat on the face, the part thick enough under it
+    for the disc's pocket, the post's rim reaching the shell as well, and the magnet's field at
+    the nearest encoder (`enc`) under ENCODER_FIELD (the smaller magnet where the larger is too
+    strong). A magnet per MAGNET_G of shell, 2 to 6, spread out (furthest first).
+    [(point, normal, reach, shell normal, kind, sag, seat's name, pocket depth)]"""
     want = int(np.clip(round(mass_g / MAGNET_G), 2, 6))
     tris_s = _tris(shell)
     sb = np.array(shell.bounding_box())
     tris_b = np.vstack([_tris(b) for b in blockers]) if blockers else np.zeros((0, 3, 3))
     tris_r = np.vstack([_tris(r) for r in rooms]) if rooms else np.zeros((0, 3, 3))
-    seat_tris, pts, nrms, owner = {}, [], [], []
+    seat_tris, depth, pts, nrms, owner = {}, {}, [], [], []
     rng = np.random.default_rng(0)
-    for name, solid in seats:
+    for name, solid, d in seats:
+        depth[name] = d
         b = np.array(solid.bounding_box())
         if np.any(b[:3] > sb[3:] + 6) or np.any(b[3:] < sb[:3] - 6):
             continue
@@ -869,7 +872,7 @@ def magnet_spots(shell, mass_g: float, seats: list, blockers: list, rooms: list,
             rims = [np.cos(a) * u + np.sin(a) * v for a in np.radians(np.arange(0, 360, 45))]
             for kind, (_, mt, post_d, disc_d) in MAGNETS.items():
                 if (
-                    reach + SKIN - SKIN_BEHIND < DISC_T + MAG_GAP + mt
+                    reach + SKIN - SKIN_BEHIND < DISC_T - depth[owner[i]] + MAG_GAP + mt
                     or magnet_field(kind, d_enc[i]) > ENCODER_FIELD
                 ):
                     continue
@@ -878,6 +881,12 @@ def magnet_spots(shell, mass_g: float, seats: list, blockers: list, rooms: list,
                     _ray_hits(seat, np.tile(-m, (8, 1)), seat_tris[owner[i]], 1.2)[0]
                 ).all():
                     continue
+                dp = depth[owner[i]]
+                if dp:  # the pocket's floor: DISC_POCKET[2] of the part left behind it
+                    under = p - 0.05 * m + np.vstack([[0, 0, 0], disc_d / 2 * np.array(rims)])
+                    t_u = _ray_hits(under, np.tile(-m, (9, 1)), seat_tris[owner[i]], 3 * dp)[0]
+                    if (t_u < dp + DISC_POCKET[2]).any():
+                        continue
                 # the shell over the post: whole (no groove or edge), no valley (the post is a
                 # hull up to it) and not too curved, from 32 rays round its rim and 8 half way
                 ring = np.array(
@@ -899,7 +908,16 @@ def magnet_spots(shell, mass_g: float, seats: list, blockers: list, rooms: list,
                     and not np.isfinite(tr).any()
                 ):
                     good.append(
-                        (np.round(p, 1), m, round(float(reach), 1), n_s[i], kind, float(sag.max()))
+                        (
+                            np.round(p, 1),
+                            m,
+                            round(float(reach), 1),
+                            n_s[i],
+                            kind,
+                            float(sag.max()),
+                            owner[i],
+                            depth[owner[i]],
+                        )
                     )
                     break
         if len(good) >= min(2, want):
@@ -932,11 +950,11 @@ def magnet_mount(shell, spots):
     and the patch of skin over it, so it fuses with the skin and stands no prouder than it;
     the magnet's pocket in its tip (into the skin where the gap is tight, SKIN_BEHIND left); the
     post a POST_WALL tube behind a POST_FLOOR under the magnet, its bore stopping short of the
-    skin where the skin curves in most. The magnets; the discs."""
+    skin where the skin curves in most. The magnets; the discs, sunk into their pockets."""
     posts, pockets, mags, discs = [], [], [], []
-    for p, m, reach, n_s, kind, sag in spots:
+    for p, m, reach, n_s, kind, sag, _, depth in spots:
         md, mt, post_d, disc_d = MAGNETS[kind]
-        z0 = DISC_T + MAG_GAP
+        z0 = DISC_T - depth + MAG_GAP
         top = p + reach * m
         patch = shell ^ _along(post_d, z0, reach + SKIN + POST_SAG[0] + 1, p, m)
         posts.append(hull(_along(post_d, z0, z0 + 0.1, p, m), patch))
@@ -944,8 +962,45 @@ def magnet_mount(shell, spots):
         bore = _along(post_d - 2 * POST_WALL, z0 + mt + POST_FLOOR, reach + post_d, p, m)
         pockets.append(bore ^ halfspace(-n_s, float(-n_s @ top) - sag - 0.4))
         mags.append(_along(md, z0, z0 + mt, p, m))
-        discs.append(_along(disc_d, 0.0, DISC_T, p, m))
+        discs.append(_along(disc_d, -depth, DISC_T - depth, p, m))
     return union(shell, *posts) - union(*pockets), union(*mags), union(*discs)
+
+
+def seated(made: list[Part], shells: list[Part]) -> list[Part]:
+    """The made parts with a pocket for each steel disc the shells' magnets land on (from the
+    shells' disc parts, the right side's mirrored from the left's), so each disc's place is
+    marked and its glue held; cut in the mesh and in the B-rep."""
+    cuts: dict[str, list] = {}
+    flip = np.array([1.0, -1.0, 1.0])
+    for s in shells:
+        for owner, at, m, d, depth in s.extra.get("pockets", []):
+            cuts.setdefault(owner, []).append((np.array(at), np.array(m), d, depth))
+            if s.name.startswith("left_"):
+                twin = owner.replace("left_", "right_")
+                cuts.setdefault(twin, []).append(
+                    (np.array(at) * flip, np.array(m) * flip, d, depth)
+                )
+    out = []
+    for p in made:
+        if p.name not in cuts:
+            out.append(p)
+            continue
+        solid = p.solid - union(
+            *[_along(d, -depth, 1.0, at, m) for at, m, d, depth in cuts[p.name]]
+        )
+        brep = p.brep
+        if brep is not None:
+            import build123d as bd  # noqa: PLC0415
+
+            for at, m, d, depth in cuts[p.name]:
+                plane = bd.Plane(origin=tuple(at), z_dir=tuple(m)).offset(-depth)
+                brep = brep - bd.Solid.make_cylinder(d / 2, depth + 1.0, plane)
+        n = len(cuts[p.name])
+        across = " and ".join(f"{d:g}" for d in sorted({c[2] for c in cuts[p.name]}, reverse=True))
+        pockets = f"{n} disc pocket{'s' * (n > 1)} {across} mm across, {DISC_POCKET[0]} mm deep"
+        pockets += ", milled after cutting" if p.process == "service" else ""
+        out.append(replace(p, solid=solid, brep=brep, notes=f"{p.notes}; {pockets}".lstrip("; ")))
+    return out
 
 
 def all_parts() -> list[Part]:
