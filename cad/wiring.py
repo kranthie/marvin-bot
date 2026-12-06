@@ -17,7 +17,9 @@ NEAR of its own link's parts so the cable lies on the frame rather than across a
 with no way so close is let out to 2 and then 4 times NEAR), then pulled straight wherever a
 straight line keeps to the free voxels.
 
-Between its clips each stretch is tied down at most TIE_PITCH apart (`place_ties`): a push-in
+Next to each connector a cable is held by a hook-and-loop strap (`place_ties`), screwed down
+through its eyelet, so a motor or a limb comes free without cutting a tie; between those and
+its clips each stretch is tied down at most TIE_PITCH apart by zip ties: on a push-in
 cable-tie mount in a hole drilled in a plate of its link (a flat, solid TIE_PAD pad in a plate
 TIE_THICK thick, facing the cable within TIE_REACH), or a screw-on mount in a tapped M3 hole in
 thicker metal (`drilled` cuts the holes), or where neither fits, a self-adhesive mount on the
@@ -74,6 +76,8 @@ TIE_PAD = 14.0  # mm: the solid, flat pad round a push-in mount's hole (cad/moun
 MOUNTED = ("cnc", "service", "print")  # parts a push-in mount's hole may be drilled in
 SCREW = (2.5, 6.0, 12.0)  # a screw-on mount's M3 tapped hole: tap drill, depth; its flat pad
 TAPPED = ("cnc", "service")  # parts a screw-on mount's hole may be tapped in (metal)
+SERVICE_AT = 40.0  # mm from a connector along its cable: a hook-and-loop strap, not a zip tie
+BOLT = 3.4  # a hook-and-loop strap's eyelet screw: its M3 clearance hole through a thin plate
 EQUIPMENT = ("compute", "battery", "keep_alive", "electronics")  # skeleton boxes in the way
 
 
@@ -569,11 +573,11 @@ def part_meshes() -> dict[str, list]:
 
 def place_ties(cables: dict) -> list[dict]:
     """The ties along every stretch (left side and centre; the right side's mirrored): each run
-    split into equal parts at most TIE_PITCH long, a tie at each split (one for a harness where
-    two fall within TIE_MERGE, none within TIE_CLIP of a joint's clip), each on a push-in mount
-    in a plate or a screw-on mount in thick metal where one fits, moved up to TIE_SHIFTS along
-    the cable to find one, else on a self-adhesive mount.
-    [{harness, link, part, kind, at, normal, cable, d}] (link frame, mm)."""
+    held SERVICE_AT from each connector by a hook-and-loop strap (undone to free a motor or a
+    limb), and between those and the joints' clips split into equal parts at most TIE_PITCH
+    long, a zip tie at each split (one tie for a harness where two fall within TIE_MERGE, none
+    within TIE_CLIP of a joint's clip); each moved up to TIE_SHIFTS along the cable to find a
+    mount (`mount`). [{harness, link, part, kind, strap, at, normal, cable, d}] (link frame)."""
     from .covers import _ray_hits  # noqa: PLC0415
 
     origin, _ = frames()
@@ -589,11 +593,12 @@ def place_ties(cables: dict) -> list[dict]:
 
     def fits(name, m, q, n, kind) -> bool:
         """A mount's hole fits at q (normal n) on part m: a flat, solid pad, and for a push-in
-        mount a plate TIE_THICK thick, for a screw-on one SCREW's depth of metal under it."""
+        mount or a strap's bolt a plate TIE_THICK thick, for a screw (a screw-on mount, or a
+        strap's screw tapped in) SCREW's depth of metal under it."""
         u = np.cross(n, [0.0, 0.0, 1.0] if abs(n[2]) < 0.9 else [1.0, 0.0, 0.0])
         u /= np.linalg.norm(u)
         v = np.cross(n, u)
-        pad = TIE_PAD if kind == "push-in" else SCREW[2]
+        pad = TIE_PAD if kind == "push-in" else SCREW[2]  # a screw's head and washer
         ring = [q] + [
             q + pad / 2 * (np.cos(a) * u + np.sin(a) * v) for a in np.radians(range(0, 360, 30))
         ]
@@ -602,7 +607,7 @@ def place_ties(cables: dict) -> list[dict]:
         if not np.isfinite(top).all():
             return False  # a window, an edge or a step under the pad
         back, _ = _ray_hits(np.array(ring) - n * 0.05, np.tile(-n, (len(ring), 1)), tri, 30.0)
-        if kind == "push-in":
+        if kind in ("push-in", "bolt"):
             return bool((back >= TIE_THICK[0]).all() and (back <= TIE_THICK[1]).all())
         return bool(back[0] >= SCREW[1] + 1.0 and (back >= 3.0).all())
 
@@ -616,10 +621,12 @@ def place_ties(cables: dict) -> list[dict]:
             samples[name] = (np.asarray(pts), m.face_normals[fi])
         return samples[name]
 
-    def mount(link, p, r):
+    def mount(link, p, r, strap="zip"):
         """The best mount for a tie on `link` at cable point p (world): the nearest face point
-        facing the cable within reach where a push-in mount fits, else a screw-on one (in
-        metal), else the nearest facing point of a made part or a motor's housing (adhesive)."""
+        facing the cable within reach where a push-in mount fits (for a hook-and-loop strap, its
+        eyelet bolted through), else a screw tapped into metal (a screw-on mount, or the strap's
+        eyelet screwed down), else the nearest facing point of a made part or a motor's housing
+        (an adhesive mount and a zip tie)."""
         push, glue = [], []
         for name, proc, m in meshes.get(link, []):
             lo, hi = m.bounds
@@ -636,9 +643,10 @@ def place_ties(cables: dict) -> list[dict]:
                     (float(dist[i]), name, m, pts[i], nrm[i])
                 )
         push.sort(key=lambda x: x[0])
+        first = "bolt" if strap == "hook-and-loop" else "push-in"  # an eyelet strap is screwed
         for _, name, m, q, n in push[:40]:
-            if fits(name, m, q, n, "push-in"):
-                return "push-in", name, q, n
+            if fits(name, m, q, n, first):
+                return first, name, q, n
         for _, name, m, q, n in push[:40]:
             if procs[name] in TAPPED and fits(name, m, q, n, "screw"):
                 return "screw", name, q, n
@@ -659,11 +667,26 @@ def place_ties(cables: dict) -> list[dict]:
                 pts = np.array(run["points"]) + origin[run["link"]]
                 seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
                 length = float(seg.sum())
-                n = int(np.ceil(length / TIE_PITCH)) - 1
                 cum = np.concatenate([[0.0], np.cumsum(seg)])
-                for k in range(1, n + 1):
-                    for shift in TIE_SHIFTS:
-                        s_at = length * k / (n + 1) + shift
+                # a connector at an end (not a joint's clip): a strap SERVICE_AT along from it
+                plug = [
+                    min(np.linalg.norm(e - c0) for c0 in clips) > TIE_SLACK + 6
+                    for e in pts[[0, -1]]
+                ]
+                want, lo, hi = [], 0.0, length
+                if plug[0] and length > SERVICE_AT + 20:
+                    want.append((SERVICE_AT, 1.0, "hook-and-loop"))
+                    lo = SERVICE_AT
+                if plug[1] and length > SERVICE_AT + 20 and hi - SERVICE_AT > lo + TIE_MERGE:
+                    want.append((length - SERVICE_AT, -1.0, "hook-and-loop"))
+                    hi = length - SERVICE_AT
+                n = int(np.ceil((hi - lo) / TIE_PITCH)) - 1
+                want += [(lo + (hi - lo) * k / (n + 1), 0.0, "zip") for k in range(1, n + 1)]
+                for s0, inward, strap in want:
+                    # a strap moves only away from its connector; a zip tie either way
+                    shifts = [x * inward for x in TIE_SHIFTS if x >= 0] if inward else TIE_SHIFTS
+                    for shift in shifts:
+                        s_at = s0 + shift
                         if not 0 < s_at < length:
                             continue
                         i = min(int(np.searchsorted(cum, s_at)) - 1, len(seg) - 1)
@@ -676,11 +699,12 @@ def place_ties(cables: dict) -> list[dict]:
                             for lk, q0 in taken
                         ):
                             break  # a tie already holds the harness here
-                        m = mount(run["link"], p, r)
-                        if m is None or (m[0] == "adhesive" and shift != TIE_SHIFTS[-1]):
-                            if m is None and shift == TIE_SHIFTS[-1]:
+                        m = mount(run["link"], p, r, strap)
+                        last = shift == shifts[-1]
+                        if m is None or (m[0] == "adhesive" and not last):
+                            if m is None and last:
                                 print(f"  no mount for a tie on {run['link']} at {np.round(p)}")
-                            if m is None or shift != TIE_SHIFTS[-1]:
+                            if m is None or not last:
                                 continue
                         kind, name, q, nrm = m
                         o = origin[run["link"]]
@@ -690,6 +714,7 @@ def place_ties(cables: dict) -> list[dict]:
                                 "link": run["link"],
                                 "part": name,
                                 "kind": kind,
+                                "strap": "zip" if kind == "adhesive" else strap,
                                 "at": _r(q - o),
                                 "normal": [round(float(x), 4) for x in nrm],
                                 "cable": _r(p - o),
@@ -734,7 +759,7 @@ def drilled(made: list) -> list:
 
     holes: dict[str, list] = {}
     for t in load()[1]:
-        if t["kind"] in ("push-in", "screw"):
+        if t["kind"] in ("push-in", "screw", "bolt"):
             holes.setdefault(t["part"], []).append(
                 (np.array(t["at"]), np.array(t["normal"]), t["kind"])
             )
@@ -744,11 +769,9 @@ def drilled(made: list) -> list:
             out.append(p)
             continue
         hs = holes[p.name]
-        # a push-in mount's hole right through; a screw-on one's tapped M3, SCREW deep
-        cut = [
-            (CLIP_HOLE, TIE_THICK[1] + 2) if k == "push-in" else (SCREW[0], SCREW[1])
-            for _, _, k in hs
-        ]
+        # a push-in mount's hole and a strap's bolt hole right through; a screw's tapped M3
+        size = {"push-in": CLIP_HOLE, "bolt": BOLT}
+        cut = [(size[k], TIE_THICK[1] + 2) if k in size else (SCREW[0], SCREW[1]) for _, _, k in hs]
         solid = p.solid - union(
             *[_along(d, -depth, 1.0, q, n) for (q, n, _), (d, depth) in zip(hs, cut, strict=True)]
         )
@@ -759,15 +782,16 @@ def drilled(made: list) -> list:
             for (q, n, _), (d, depth) in zip(hs, cut, strict=True):
                 plane = bd.Plane(origin=tuple(q), z_dir=tuple(n)).offset(-depth)
                 brep = brep - bd.Solid.make_cylinder(d / 2, depth + 1.0, plane)
-        n_push = sum(k == "push-in" for _, _, k in hs)
-        n_screw = len(hs) - n_push
+        kinds = [k for _, _, k in hs]
+        words = {
+            "push-in": f"harness tie hole {CLIP_HOLE:g} mm",
+            "bolt": f"harness strap hole {BOLT:g} mm",
+            "screw": "M3 tapped harness tie hole",
+        }
         note = ", ".join(
-            x
-            for x in (
-                f"{n_push} harness tie hole{'s' * (n_push > 1)} {CLIP_HOLE:g} mm" if n_push else "",
-                f"{n_screw} M3 tapped harness tie hole{'s' * (n_screw > 1)}" if n_screw else "",
-            )
-            if x
+            f"{kinds.count(k)} {w}{'s' * (kinds.count(k) > 1)}"
+            for k, w in words.items()
+            if k in kinds
         )
         out.append(replace(p, solid=solid, brep=brep, notes=f"{p.notes}; {note}".lstrip("; ")))
     return out
@@ -960,7 +984,13 @@ def tie_solid(t: dict) -> mf.Manifold:
 
     at, n, p = (np.array(t[k], float) for k in ("at", "normal", "cable"))
     d = p - at
-    size = {"push-in": (12.0, 2.5), "screw": (13.0, 5.0), "adhesive": (19.0, 4.0)}[t["kind"]]
+    sizes = {
+        "push-in": (12.0, 2.5),
+        "screw": (13.0, 5.0),
+        "bolt": (7.0, 3.0),
+        "adhesive": (19.0, 4.0),
+    }
+    size = sizes["bolt" if t.get("strap") == "hook-and-loop" else t["kind"]]  # a strap: its screw
     head = _along(size[0], 0.0, size[1], at, n)
     # the band: a ring round the bundle, square to the face and through the mount
     side = np.cross(n, d) if np.linalg.norm(np.cross(n, d)) > 1e-6 else np.array([1.0, 0, 0])
@@ -968,6 +998,9 @@ def tie_solid(t: dict) -> mf.Manifold:
     up = np.cross(side, n)
     r = t["d"] / 2 + 1.0
     ring = [p + r * (np.cos(a) * n + np.sin(a) * up) for a in np.radians(range(0, 361, 20))]
+    if t.get("strap") == "hook-and-loop":  # a 12 mm wide strap
+        bands = [tube([q + side * w for q in ring + [at]], 3.0) for w in (-4.5, -1.5, 1.5, 4.5)]
+        return head + mf.Manifold.batch_boolean(bands, mf.OpType.Add)
     return head + tube(ring + [at], 2.4)
 
 
@@ -1015,10 +1048,11 @@ def main() -> int:
         cables, ties = load()
         bad = check(cables)
         print("\n".join(bad) or "every cable clear of the parts and the shells")
-        kinds = [t["kind"] for t in ties]
+        zips = [t["kind"] for t in ties if t.get("strap") != "hook-and-loop"]
         print(
-            f"ties: {kinds.count('push-in')} push-in, {kinds.count('screw')} screw-on, "
-            f"{kinds.count('adhesive')} adhesive mounts"
+            f"ties: {len(zips)} zip ties ({zips.count('push-in')} push-in, "
+            f"{zips.count('screw')} screw-on, {zips.count('adhesive')} adhesive mounts), "
+            f"{len(ties) - len(zips)} hook-and-loop straps"
         )
         return 1 if bad else 0
     routes = load()[0] if args.ties else route(args.only)

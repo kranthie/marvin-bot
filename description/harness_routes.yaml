@@ -1094,192 +1094,306 @@ ties:
 - harness: trunk
   link: torso_link
   part: torso_upright_l
-  kind: push-in
-  at: [29.1, 77.5, 158.1]
+  kind: adhesive
+  strap: zip
+  at: [21.8, 77.5, 159.8]
   normal: [0.0, -1.0, 0.0]
-  cable: [23.9, 63.8, 161.7]
+  cable: [20.5, 65.6, 160.3]
   d: 14.0
 - harness: trunk
   link: torso_link
-  part: torso_foot_l
-  kind: push-in
-  at: [-50.9, 67.0, 40.0]
-  normal: [0.0, 1.0, -0.0]
-  cable: [-48.0, 77.9, 41.3]
+  part: torso_base
+  kind: bolt
+  strap: hook-and-loop
+  at: [-75.9, 0.6, 34.3]
+  normal: [0.0, 0.0, -1.0]
+  cable: [-66.8, 1.9, 19.0]
+  d: 14.0
+- harness: trunk
+  link: torso_link
+  part: torso_upright_l
+  kind: adhesive
+  strap: zip
+  at: [-15.5, 80.5, 126.0]
+  normal: [-0.0, 1.0, 0.0]
+  cable: [-14.2, 89.8, 125.3]
   d: 14.0
 - harness: trunk
   link: torso_link
   part: torso_base
   kind: push-in
-  at: [-61.4, 53.6, 34.3]
-  normal: [-0.0, 0.0, -1.0]
-  cable: [-59.0, 44.9, 19.5]
+  strap: zip
+  at: [-49.3, 50.8, 34.3]
+  normal: [0.0, 0.0, -1.0]
+  cable: [-56.2, 52.4, 20.1]
   d: 14.0
 - harness: waist_motor
   link: pelvis
   part: pelvis_top
-  kind: push-in
-  at: [-11.3, 46.0, 72.7]
-  normal: [0.0, 0.0, -1.0]
-  cable: [-12.1, 48.1, 66.6]
+  kind: bolt
+  strap: hook-and-loop
+  at: [-55.8, 40.6, 76.7]
+  normal: [0.0, 0.0, 1.0]
+  cable: [-57.9, 45.8, 88.7]
   d: 8.0
 - harness: waist_motor
   link: pelvis
   part: pelvis_gusset_front_l
   kind: screw
-  at: [21.3, 27.0, 46.1]
-  normal: [0.0, 1.0, 0.0]
-  cable: [23.1, 34.2, 41.1]
+  strap: hook-and-loop
+  at: [13.1, 19.0, 46.4]
+  normal: [0.0, -1.0, 0.0]
+  cable: [12.5, 12.5, 40.0]
+  d: 8.0
+- harness: waist_motor
+  link: pelvis
+  part: pelvis_top
+  kind: push-in
+  strap: zip
+  at: [-2.3, 40.0, 72.7]
+  normal: [0.0, 0.0, -1.0]
+  cable: [-2.7, 43.7, 62.4]
   d: 8.0
 - harness: head
   link: torso_link
   part: torso_bridge
   kind: screw
-  at: [-49.9, -55.1, 370.8]
-  normal: [0.0, 0.0, -1.0]
-  cable: [-58.6, -54.9, 358.8]
+  strap: zip
+  at: [-48.7, -54.6, 370.8]
+  normal: [-0.0, 0.0, -1.0]
+  cable: [-58.2, -55.7, 358.0]
   d: 8.0
 - harness: left_leg
   link: pelvis
   part: pelvis_gusset_front_l
   kind: screw
-  at: [-73.8, 27.0, 39.5]
-  normal: [0.0, 1.0, 0.0]
-  cable: [-74.8, 39.1, 38.1]
+  strap: hook-and-loop
+  at: [-79.1, 27.0, 52.2]
+  normal: [-0.0, 1.0, 0.0]
+  cable: [-79.7, 42.2, 51.7]
+  d: 12.0
+- harness: left_leg
+  link: pelvis
+  part: pelvis_gusset_front_l
+  kind: screw
+  strap: hook-and-loop
+  at: [-62.4, 27.0, -41.3]
+  normal: [-0.0, 1.0, 0.0]
+  cable: [-66.1, 41.5, -33.7]
   d: 12.0
 - harness: left_leg
   link: left_hip_pitch_link
   part: left_hip_pitch_outer
   kind: adhesive
-  at: [28.3, 44.8, 25.1]
-  normal: [-0.0, 1.0, 0.0]
-  cable: [32.6, 60.6, 30.5]
+  strap: zip
+  at: [33.2, 44.8, -16.7]
+  normal: [0.0, 1.0, 0.0]
+  cable: [40.8, 60.4, -19.7]
   d: 12.0
 - harness: left_leg
   link: left_hip_pitch_link
   part: left_hip_pitch_front
   kind: push-in
-  at: [24.0, 15.3, -70.0]
-  normal: [1.0, 0.0, 0.0]
-  cable: [33.4, 15.1, -61.5]
-  d: 12.0
-- harness: left_leg
-  link: left_hip_pitch_link
-  part: left_hip_pitch_front
-  kind: adhesive
-  at: [24.0, -19.7, -63.7]
+  strap: zip
+  at: [24.0, -9.3, -69.6]
   normal: [1.0, -0.0, 0.0]
-  cable: [33.2, -18.9, -62.7]
+  cable: [33.3, -4.9, -62.1]
   d: 12.0
 - harness: left_leg
   link: left_thigh_link
   part: left_thigh_floor
-  kind: adhesive
-  at: [23.8, 56.9, -29.3]
-  normal: [0.0, 0.0, 1.0]
-  cable: [24.3, 56.5, -21.0]
-  d: 12.0
-- harness: left_leg
-  link: left_shin_link
-  part: left_shin_bridge
-  kind: push-in
-  at: [71.5, -21.6, -61.0]
-  normal: [0.0, 0.0, -1.0]
-  cable: [71.9, -25.4, -76.5]
+  kind: bolt
+  strap: hook-and-loop
+  at: [30.8, 45.5, -35.3]
+  normal: [-0.0, 0.0, -1.0]
+  cable: [28.2, 52.5, -48.7]
   d: 12.0
 - harness: left_leg
   link: left_shin_link
   part: left_shin_outer
-  kind: push-in
-  at: [44.9, 28.8, -190.4]
-  normal: [0.0, -1.0, 0.0]
-  cable: [43.3, 19.6, -186.9]
+  kind: bolt
+  strap: hook-and-loop
+  at: [52.2, 28.8, -185.0]
+  normal: [-0.0, -1.0, 0.0]
+  cable: [52.3, 19.6, -182.4]
+  d: 12.0
+- harness: left_leg
+  link: left_shin_link
+  part: left_ankle_b
+  kind: adhesive
+  strap: zip
+  at: [39.8, -31.2, -85.0]
+  normal: [-0.0491, 0.0, 0.9988]
+  cable: [41.4, -39.3, -70.8]
   d: 12.0
 - harness: left_arm
   link: torso_link
-  part: torso_battery_guides
-  kind: push-in
-  at: [-47.6, 73.5, 133.1]
+  part: torso_compute_plate
+  kind: adhesive
+  strap: zip
+  at: [-26.0, 52.0, 139.5]
   normal: [0.0, 1.0, 0.0]
-  cable: [-47.2, 86.5, 133.5]
+  cable: [-23.9, 63.1, 138.2]
+  d: 10.0
+- harness: left_arm
+  link: torso_link
+  part: torso_battery_guides
+  kind: bolt
+  strap: hook-and-loop
+  at: [-49.8, 73.5, 127.9]
+  normal: [0.0, 1.0, 0.0]
+  cable: [-49.1, 86.1, 120.8]
+  d: 10.0
+- harness: left_arm
+  link: left_shoulder_pitch_link
+  part: left_shoulder_flange
+  kind: bolt
+  strap: hook-and-loop
+  at: [6.9, 3.3, -33.0]
+  normal: [0.0, 1.0, 0.0]
+  cable: [7.1, 14.2, -33.3]
+  d: 10.0
+- harness: left_arm
+  link: left_shoulder_roll_link
+  part: left_shoulder_roll_top
+  kind: bolt
+  strap: hook-and-loop
+  at: [-11.9, -25.5, -47.2]
+  normal: [0.0, 0.0, 1.0]
+  cable: [-14.7, -25.4, -38.6]
   d: 10.0
 - harness: left_arm
   link: left_upper_arm_link
   part: left_elbow
   kind: adhesive
-  at: [-13.0, -27.8, -140.4]
-  normal: [-0.4276, 0.0, -0.904]
-  cable: [-15.7, -27.3, -147.4]
+  strap: zip
+  at: [-16.7, 1.8, -91.9]
+  normal: [-0.5957, 0.0, 0.8032]
+  cable: [-24.6, 3.2, -80.0]
+  d: 10.0
+- harness: left_arm
+  link: left_forearm_link
+  part: left_wrist_bracket
+  kind: bolt
+  strap: hook-and-loop
+  at: [-12.9, -21.2, -95.8]
+  normal: [0.0, 0.0, 1.0]
+  cable: [-15.4, -25.9, -85.7]
   d: 10.0
 - harness: right_leg
   link: pelvis
   part: pelvis_gusset_front_r
   kind: screw
-  at: [-73.8, -27.0, 39.5]
-  normal: [0.0, -1.0, 0.0]
-  cable: [-74.8, -39.1, 38.1]
+  strap: hook-and-loop
+  at: [-79.1, -27.0, 52.2]
+  normal: [-0.0, -1.0, 0.0]
+  cable: [-79.7, -42.2, 51.7]
+  d: 12.0
+- harness: right_leg
+  link: pelvis
+  part: pelvis_gusset_front_r
+  kind: screw
+  strap: hook-and-loop
+  at: [-62.4, -27.0, -41.3]
+  normal: [-0.0, -1.0, 0.0]
+  cable: [-66.1, -41.5, -33.7]
   d: 12.0
 - harness: right_leg
   link: right_hip_pitch_link
   part: right_hip_pitch_outer
   kind: adhesive
-  at: [28.3, -44.8, 25.1]
-  normal: [-0.0, -1.0, 0.0]
-  cable: [32.6, -60.6, 30.5]
+  strap: zip
+  at: [33.2, -44.8, -16.7]
+  normal: [0.0, -1.0, 0.0]
+  cable: [40.8, -60.4, -19.7]
   d: 12.0
 - harness: right_leg
   link: right_hip_pitch_link
   part: right_hip_pitch_front
   kind: push-in
-  at: [24.0, -15.3, -70.0]
-  normal: [1.0, -0.0, 0.0]
-  cable: [33.4, -15.1, -61.5]
-  d: 12.0
-- harness: right_leg
-  link: right_hip_pitch_link
-  part: right_hip_pitch_front
-  kind: adhesive
-  at: [24.0, 19.7, -63.7]
+  strap: zip
+  at: [24.0, 9.3, -69.6]
   normal: [1.0, 0.0, 0.0]
-  cable: [33.2, 18.9, -62.7]
+  cable: [33.3, 4.9, -62.1]
   d: 12.0
 - harness: right_leg
   link: right_thigh_link
   part: right_thigh_floor
-  kind: adhesive
-  at: [23.8, -56.9, -29.3]
-  normal: [0.0, -0.0, 1.0]
-  cable: [24.3, -56.5, -21.0]
-  d: 12.0
-- harness: right_leg
-  link: right_shin_link
-  part: right_shin_bridge
-  kind: push-in
-  at: [71.5, 21.6, -61.0]
-  normal: [0.0, -0.0, -1.0]
-  cable: [71.9, 25.4, -76.5]
+  kind: bolt
+  strap: hook-and-loop
+  at: [30.8, -45.5, -35.3]
+  normal: [-0.0, -0.0, -1.0]
+  cable: [28.2, -52.5, -48.7]
   d: 12.0
 - harness: right_leg
   link: right_shin_link
   part: right_shin_outer
-  kind: push-in
-  at: [44.9, -28.8, -190.4]
-  normal: [0.0, 1.0, 0.0]
-  cable: [43.3, -19.6, -186.9]
+  kind: bolt
+  strap: hook-and-loop
+  at: [52.2, -28.8, -185.0]
+  normal: [-0.0, 1.0, 0.0]
+  cable: [52.3, -19.6, -182.4]
+  d: 12.0
+- harness: right_leg
+  link: right_shin_link
+  part: right_ankle_b
+  kind: adhesive
+  strap: zip
+  at: [39.8, 31.2, -85.0]
+  normal: [-0.0491, -0.0, 0.9988]
+  cable: [41.4, 39.3, -70.8]
   d: 12.0
 - harness: right_arm
   link: torso_link
-  part: torso_battery_guides
-  kind: push-in
-  at: [-47.6, -73.5, 133.1]
+  part: torso_compute_plate
+  kind: adhesive
+  strap: zip
+  at: [-26.0, -52.0, 139.5]
   normal: [0.0, -1.0, 0.0]
-  cable: [-47.2, -86.5, 133.5]
+  cable: [-23.9, -63.1, 138.2]
+  d: 10.0
+- harness: right_arm
+  link: torso_link
+  part: torso_battery_guides
+  kind: bolt
+  strap: hook-and-loop
+  at: [-49.8, -73.5, 127.9]
+  normal: [0.0, -1.0, 0.0]
+  cable: [-49.1, -86.1, 120.8]
+  d: 10.0
+- harness: right_arm
+  link: right_shoulder_pitch_link
+  part: right_shoulder_flange
+  kind: bolt
+  strap: hook-and-loop
+  at: [6.9, -3.3, -33.0]
+  normal: [0.0, -1.0, 0.0]
+  cable: [7.1, -14.2, -33.3]
+  d: 10.0
+- harness: right_arm
+  link: right_shoulder_roll_link
+  part: right_shoulder_roll_top
+  kind: bolt
+  strap: hook-and-loop
+  at: [-11.9, 25.5, -47.2]
+  normal: [0.0, -0.0, 1.0]
+  cable: [-14.7, 25.4, -38.6]
   d: 10.0
 - harness: right_arm
   link: right_upper_arm_link
   part: right_elbow
   kind: adhesive
-  at: [-13.0, 27.8, -140.4]
-  normal: [-0.4276, -0.0, -0.904]
-  cable: [-15.7, 27.3, -147.4]
+  strap: zip
+  at: [-16.7, -1.8, -91.9]
+  normal: [-0.5957, -0.0, 0.8032]
+  cable: [-24.6, -3.2, -80.0]
+  d: 10.0
+- harness: right_arm
+  link: right_forearm_link
+  part: right_wrist_bracket
+  kind: bolt
+  strap: hook-and-loop
+  at: [-12.9, 21.2, -95.8]
+  normal: [0.0, -0.0, 1.0]
+  cable: [-15.4, 25.9, -85.7]
   d: 10.0

@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-05: Hook-and-loop straps by the connectors
+
+**Decision.** Next to each connector (a motor's driver cap, a power board, a limb's bulkhead) the harness is held by a hook-and-loop strap instead of a zip tie: 40 mm along the cable from the connector, an eyelet strap screwed down (an M3 screw and nut through a 3.4 mm hole in a plate 1.5-6 mm thick, or an M3 screw in a tapped hole in thicker metal), moved only away from the connector to find a place. The long runs between keep zip ties, and the joints' clips their ties; where no screw fits, the strap's place takes a zip tie on an adhesive mount. 19 straps (14 bolted through, 5 screwed into tapped holes) and 15 zip ties (4 push-in, 1 screw-on, 10 adhesive).
+
+**Why.** Asked for at review ("can we use something like the Velcro cable ties"). Hook-and-loop is reusable and kind to the cables, so a motor or a limb comes out without cutting ties, but it is wider and can work loose under vibration; so it goes where the harness is undone, and zip ties hold the runs.
+
+**Costs.** Every strap needs a screw: 19 more M3 holes (most of them drilled through, with a nut behind, which needs room behind the plate to hold it), 19 eyelet straps, screws and nuts in the BOM. The straps are about 12 mm wide, a tighter fit under the shells. The strap search moves the zip ties, so the tie counts of the entry below change, and the magnet search moves round the new holes again (96 magnets: 56 of 10 x 3 mm, 40 of 6 x 2 mm); the robot is 41.71 kg with its shells.
+
+**Alternatives.** Hook-and-loop everywhere (every tie a screw; looser runs); zip ties everywhere (cut at every service); printed strap bridges, as on the Mini (another printed part at each place).
+
 ## 2026-12-05: Ties along the harness's runs
 
 **Decision.** Between the clips either side of each joint, every stretch of the routed harness is tied at most 100 mm apart (`place_ties` in `cad/wiring.py`; one tie for a harness where two would fall within 30 mm, none within 25 mm of a joint's clip). Each tie goes, in order of preference, on a push-in cable-tie mount in a 6.5 mm hole in a plate 1.5-6 mm thick, on a flat, solid 14 mm pad facing the cable within 12 mm; on a screw-on mount in a tapped M3 hole, 6 mm deep, in thicker metal with a flat 12 mm pad; or on a self-adhesive mount on a motor's housing or a narrow part, never on the electronics. A tie may slide up to 48 mm along the cable to find a mount. `wiring.drilled` cuts the holes into the parts' meshes and B-reps (each part's BOM notes count them), and the shells' disc pockets keep clear of them. 24 ties: 12 push-in, 4 screw-on, 8 adhesive.
