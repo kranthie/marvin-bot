@@ -70,7 +70,7 @@ limbs:
       crosses: [left_hip_yaw, left_hip_pitch]
       service_loop_m: 0.2
       clips:
-      - [left_hip_pitch_back, left_thigh_floor]
+      - [left_hip_yaw_clip, left_thigh_floor]
       - [left_hip_roll_web, left_hip_pitch_outer_clip]
       current_a: 13.4
       power_awg: 16
@@ -137,7 +137,7 @@ limbs:
       crosses: [right_hip_yaw, right_hip_pitch]
       service_loop_m: 0.2
       clips:
-      - [right_hip_pitch_back, right_thigh_floor]
+      - [right_hip_yaw_clip, right_thigh_floor]
       - [right_hip_roll_web, right_hip_pitch_outer_clip]
       current_a: 13.4
       power_awg: 16

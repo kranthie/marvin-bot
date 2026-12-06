@@ -88,7 +88,7 @@ HUBS = {
 CLIPS = {
     "left_hip_roll": ("pelvis_back_clip_l", "left_hip_roll_web"),
     "left_hip_pitch": ("left_hip_roll_web", "left_hip_pitch_outer_clip"),
-    "left_hip_yaw": ("left_hip_pitch_back", "left_thigh_floor"),
+    "left_hip_yaw": ("left_hip_yaw_clip", "left_thigh_floor"),
     "left_knee": ("left_thigh_plate", "left_shin_inner"),
     "waist_yaw": ("pelvis_top", "torso_base"),
     "neck_yaw": ("torso_bridge_clip", "neck_bracket"),

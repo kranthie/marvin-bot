@@ -72,10 +72,7 @@ LOOP_ROOM, LOOP_PULL = 40.0, 6.0  # mm a loop may stray from its arc; its cost's
 LOOP_SLACK = 2.0  # mm smoothing may move a loop's point (it keeps the shape chosen for it)
 LOOP_LIE = 40.0  # mm from a clip within which a loop may lie on the link that clip is on
 # loops no shape keeps clear through the joint's whole range: an abrasion sleeve where they rub
-SLEEVED = {
-    "hip_yaw": "on the hip pitch box's inner plate, beyond +-45 deg of yaw",
-    "shoulder_roll": "on the shoulder flange, at the bottom of its range (-20 deg)",
-}
+SLEEVED = {"shoulder_roll": "on the shoulder flange, at the bottom of its range (-20 deg)"}
 TIE_SLACK = 8.0  # mm a cable may ease off its clip's point (the tie's loop round it)
 PLUG = 15.0  # mm at each end of a cable where it meets its connector, not checked
 CLIP_HOLE_R = 3.25  # a push-in cable-tie mount's hole (cad/mounts.py CLIP_HOLE / 2)

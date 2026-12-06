@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-05: The hip yaw loop's clips moved to the leg's outer side
+
+**Decision.** The hip yaw loop is tied, on the hip pitch box, to a printed edge clip low on the back edge of its outer wall (`left_hip_yaw_clip` in `cad/leg.py`) instead of a push-in mount on the box's back wall, and on the thigh to a hole in the thigh floor behind and outboard of the yaw motor instead of behind it. The back wall loses its clip hole and pad.
+
+**Why.** With its clip on the back wall, above the box's floor plate, the loop had to go round the floor's inboard edge, beside the box's inner wall, and pressed on it beyond ±45° of yaw (decisions below). From the outer side it winds round the yaw motor clear of every part through the full ±90° (`python -m cad.wiring --sweep`), so it needs no sleeve. Ten of the eleven loops a side are now clear; only the shoulder roll loop is sleeved.
+
+**Costs.** One more printed clip a leg and a moved hole in the thigh floor; the leg structure is 5 g lighter (the robot 41.68 kg with its shells). The routes and ties move with it: 14 straps and 21 zip ties (4 push-in, 3 screw-on, 14 adhesive); 96 magnets (53 of 10 x 3 mm, 43 of 6 x 2 mm).
+
+**Alternatives.** Leave the loop sleeved where it rubs; a clip under the box's floor (no room outside the yaw ring there).
+
 ## 2026-12-05: Service loops kept clear through their joints' ranges; strap screws tapped
 
 **Decision.** Each service loop is no longer one route at the zero pose: `loop_shape` in `cad/wiring.py` tries a family of arcs about the joint's axis (bowed out up to 48 mm and along the axis up to 32 mm, either way round), routes each through the free air near it, winds each through the joint's whole range (the far clip's end turning with the joint, the points between by their share of the way, at 13 angles: `Twist`) and keeps the one that stays clear of both links' parts within the joint's service-loop length and costs least. The shells are cut wherever a loop swings, not only where it lies at zero. `python -m cad.wiring --sweep` joins CI. Nine of the eleven loops a side stay clear; the hip yaw loop (on the hip pitch box's inner plate beyond ±45°) and the shoulder roll loop (on the shoulder flange at −20°) cannot, whatever the shape, and get an abrasion sleeve there (`SLEEVED`, which the check reports instead of failing). The hook-and-loop straps' eyelets are screwed into tapped M3 holes (in metal at least 3 mm thick), not bolted through with a nut. Every tie keeps 3 mm from the other links' parts, and the shells are cut round the ties too.

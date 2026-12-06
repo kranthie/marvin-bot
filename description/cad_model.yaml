@@ -78,9 +78,9 @@ left_hip_pitch_outer:
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.12897
-  com: [-0.0002803, 0.0408963, -0.0401654]
-  inertia: [0.000317031, 0.000364459, 4.87846e-05, -1.261e-07, 1.517e-06, -2.259e-07]
+  mass: 0.12919
+  com: [-0.0003079, 0.0409023, -0.0402759]
+  inertia: [0.000317995, 0.000365483, 4.88494e-05, -1.132e-07, 1.2768e-06, -1.742e-07]
   size_mm: [75.9, 8.0, 167.7]
 left_hip_pitch_outer_clip:
   link: left_hip_pitch_link
@@ -91,6 +91,15 @@ left_hip_pitch_outer_clip:
   com: [-0.0002716, 0.04085, 0.0410313]
   inertia: [9.15e-08, 7.95e-08, 3.86e-08, 0.0, 4.0e-10, 0.0]
   size_mm: [10.2, 12.0, 24.1]
+left_hip_yaw_clip:
+  link: left_hip_pitch_link
+  material: tpu
+  process: print
+  budget: leg_structure
+  mass: 0.00159
+  com: [-0.0270322, 0.04085, -0.114695]
+  inertia: [3.86e-08, 7.95e-08, 9.15e-08, 0.0, 0.0, 0.0]
+  size_mm: [24.0, 12.0, 10.0]
 left_hip_pitch_top:
   link: left_hip_pitch_link
   material: al7075
@@ -105,18 +114,18 @@ left_hip_pitch_front:
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.02696
-  com: [0.022496, 0.0023923, -0.0960306]
-  inertia: [2.46168e-05, 1.25395e-05, 1.21176e-05, -7.0e-10, -2.9e-09, 1.091e-07]
+  mass: 0.02705
+  com: [0.0224874, 0.0023165, -0.0957672]
+  inertia: [2.47125e-05, 1.27339e-05, 1.20188e-05, 6.0e-09, -2.6e-09, 1.74e-08]
   size_mm: [3.0, 68.7, 67.7]
 left_hip_pitch_back:
   link: left_hip_pitch_link
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.02788
-  com: [-0.0225, 0.0030032, -0.0960954]
-  inertia: [2.53526e-05, 1.28704e-05, 1.2524e-05, 0.0, 0.0, 1.776e-07]
+  mass: 0.02733
+  com: [-0.0225, 0.0025, -0.0958454]
+  inertia: [2.49306e-05, 1.28047e-05, 1.21669e-05, 0.0, 0.0, -1.0e-10]
   size_mm: [3.0, 68.7, 67.7]
 left_hip_pitch_bearing:
   link: left_hip_pitch_link
@@ -141,9 +150,9 @@ left_thigh_cage:
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.03923
-  com: [8.3e-06, 8.3e-06, -0.0017614]
-  inertia: [7.2879e-05, 7.28958e-05, 0.000126042, -6.888e-07, -3.284e-07, 3.316e-07]
+  mass: 0.03925
+  com: [-2.24e-05, 2.6e-05, -0.0016556]
+  inertia: [7.29845e-05, 7.30436e-05, 0.00012612, -6.5e-07, -1.552e-07, 1.633e-07]
   size_mm: [94.0, 94.0, 55.1]
 left_hip_yaw_bearing:
   link: left_thigh_link
@@ -159,18 +168,18 @@ left_thigh_floor:
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.13235
-  com: [-0.0017535, 0.0029878, -0.0323]
-  inertia: [0.000135436, 0.000143379, 0.00027802, -3.1788e-06, 0.0, 0.0]
+  mass: 0.12851
+  com: [-0.0004812, 0.0037737, -0.0323]
+  inertia: [0.000134502, 0.000135813, 0.000269544, 1.1215e-06, 0.0, 0.0]
   size_mm: [123.9, 124.0, 6.0]
 left_thigh_plate:
   link: left_thigh_link
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.15918
-  com: [0.0001145, 0.031349, -0.133556]
-  inertia: [0.000355839, 0.000524499, 0.000169322, 8.3e-09, -1.1219e-06, -3.8e-09]
+  mass: 0.15906
+  com: [7.63e-05, 0.0313475, -0.133546]
+  inertia: [0.00035582, 0.000524152, 0.000168994, 2.16e-08, -1.2073e-06, -7.2e-09]
   size_mm: [124.0, 5.0, 181.7]
 left_thigh_rib_front:
   link: left_thigh_link
@@ -187,8 +196,8 @@ left_thigh_rib_back:
   process: cnc
   budget: leg_structure
   mass: 0.01701
-  com: [-0.0289688, 0.020438, -0.0658657]
-  inertia: [5.5979e-06, 5.2443e-06, 4.54e-07, 6.0e-10, -1.0e-08, -4.2e-09]
+  com: [-0.0289688, 0.0204311, -0.0656517]
+  inertia: [5.6673e-06, 5.3135e-06, 4.542e-07, 3.0e-10, -1.0e-10, 0.0]
   size_mm: [6.0, 16.9, 60.7]
 left_thigh_knee_mount:
   link: left_thigh_link
@@ -213,9 +222,9 @@ left_shin_inner:
   material: al7075
   process: service
   budget: leg_structure
-  mass: 0.19797
-  com: [0.0138949, -0.0307955, -0.113906]
-  inertia: [0.00205426, 0.00229006, 0.000236326, -1.48e-08, -6.51651e-05, -1.97e-08]
+  mass: 0.19789
+  com: [0.0138748, -0.0307953, -0.113889]
+  inertia: [0.002054, 0.00228962, 0.000236138, -1.95e-08, -6.51888e-05, -2.03e-08]
   size_mm: [140.0, 4.0, 379.0]
 left_shin_outer:
   link: left_shin_link
@@ -223,8 +232,8 @@ left_shin_outer:
   process: service
   budget: leg_structure
   mass: 0.18631
-  com: [0.022799, 0.0312966, -0.195575]
-  inertia: [0.00130168, 0.00159455, 0.000293644, 2.73e-08, -0.000348775, 3.79e-08]
+  com: [0.0227947, 0.0312966, -0.195577]
+  inertia: [0.00130167, 0.00159449, 0.000293601, 2.73e-08, -0.000348754, 3.79e-08]
   size_mm: [160.0, 5.0, 310.0]
 left_shin_knee_outer:
   link: left_shin_link
@@ -483,9 +492,9 @@ right_hip_pitch_outer:
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.12897
-  com: [-0.0002803, -0.0408963, -0.0401654]
-  inertia: [0.000317031, 0.000364459, 4.87846e-05, 1.261e-07, 1.517e-06, 2.259e-07]
+  mass: 0.12919
+  com: [-0.0003079, -0.0409023, -0.0402759]
+  inertia: [0.000317995, 0.000365483, 4.88494e-05, 1.132e-07, 1.2768e-06, 1.742e-07]
   size_mm: [75.9, 8.0, 167.7]
 right_hip_pitch_outer_clip:
   link: right_hip_pitch_link
@@ -496,6 +505,15 @@ right_hip_pitch_outer_clip:
   com: [-0.0002716, -0.04085, 0.0410313]
   inertia: [9.15e-08, 7.95e-08, 3.86e-08, 0.0, 4.0e-10, 0.0]
   size_mm: [10.2, 12.0, 24.1]
+right_hip_yaw_clip:
+  link: right_hip_pitch_link
+  material: tpu
+  process: print
+  budget: leg_structure
+  mass: 0.00159
+  com: [-0.0270322, -0.04085, -0.114695]
+  inertia: [3.86e-08, 7.95e-08, 9.15e-08, 0.0, 0.0, 0.0]
+  size_mm: [24.0, 12.0, 10.0]
 right_hip_pitch_top:
   link: right_hip_pitch_link
   material: al7075
@@ -510,18 +528,18 @@ right_hip_pitch_front:
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.02696
-  com: [0.022496, -0.0023923, -0.0960306]
-  inertia: [2.46168e-05, 1.25395e-05, 1.21176e-05, 7.0e-10, -2.9e-09, -1.091e-07]
+  mass: 0.02705
+  com: [0.0224874, -0.0023165, -0.0957672]
+  inertia: [2.47125e-05, 1.27339e-05, 1.20188e-05, -6.0e-09, -2.6e-09, -1.74e-08]
   size_mm: [3.0, 68.7, 67.7]
 right_hip_pitch_back:
   link: right_hip_pitch_link
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.02788
-  com: [-0.0225, -0.0030032, -0.0960954]
-  inertia: [2.53526e-05, 1.28704e-05, 1.2524e-05, 0.0, 0.0, -1.776e-07]
+  mass: 0.02733
+  com: [-0.0225, -0.0025, -0.0958454]
+  inertia: [2.49306e-05, 1.28047e-05, 1.21669e-05, 0.0, 0.0, 1.0e-10]
   size_mm: [3.0, 68.7, 67.7]
 right_hip_pitch_bearing:
   link: right_hip_pitch_link
@@ -546,9 +564,9 @@ right_thigh_cage:
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.03923
-  com: [8.3e-06, -8.3e-06, -0.0017614]
-  inertia: [7.2879e-05, 7.28958e-05, 0.000126042, 6.888e-07, -3.284e-07, -3.316e-07]
+  mass: 0.03925
+  com: [-2.24e-05, -2.6e-05, -0.0016556]
+  inertia: [7.29845e-05, 7.30436e-05, 0.00012612, 6.5e-07, -1.552e-07, -1.633e-07]
   size_mm: [94.0, 94.0, 55.1]
 right_hip_yaw_bearing:
   link: right_thigh_link
@@ -564,18 +582,18 @@ right_thigh_floor:
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.13235
-  com: [-0.0017535, -0.0029878, -0.0323]
-  inertia: [0.000135436, 0.000143379, 0.00027802, 3.1788e-06, 0.0, 0.0]
+  mass: 0.12851
+  com: [-0.0004812, -0.0037737, -0.0323]
+  inertia: [0.000134502, 0.000135813, 0.000269544, -1.1215e-06, 0.0, 0.0]
   size_mm: [123.9, 124.0, 6.0]
 right_thigh_plate:
   link: right_thigh_link
   material: al7075
   process: cnc
   budget: leg_structure
-  mass: 0.15918
-  com: [0.0001145, -0.031349, -0.133556]
-  inertia: [0.000355839, 0.000524499, 0.000169322, -8.3e-09, -1.1219e-06, 3.8e-09]
+  mass: 0.15906
+  com: [7.63e-05, -0.0313475, -0.133546]
+  inertia: [0.00035582, 0.000524152, 0.000168994, -2.16e-08, -1.2073e-06, 7.2e-09]
   size_mm: [124.0, 5.0, 181.7]
 right_thigh_rib_front:
   link: right_thigh_link
@@ -592,8 +610,8 @@ right_thigh_rib_back:
   process: cnc
   budget: leg_structure
   mass: 0.01701
-  com: [-0.0289688, -0.020438, -0.0658657]
-  inertia: [5.5979e-06, 5.2443e-06, 4.54e-07, -6.0e-10, -1.0e-08, 4.2e-09]
+  com: [-0.0289688, -0.0204311, -0.0656517]
+  inertia: [5.6673e-06, 5.3135e-06, 4.542e-07, -3.0e-10, -1.0e-10, 0.0]
   size_mm: [6.0, 16.9, 60.7]
 right_thigh_knee_mount:
   link: right_thigh_link
@@ -618,9 +636,9 @@ right_shin_inner:
   material: al7075
   process: service
   budget: leg_structure
-  mass: 0.19797
-  com: [0.0138949, 0.0307955, -0.113906]
-  inertia: [0.00205426, 0.00229006, 0.000236326, 1.48e-08, -6.51651e-05, 1.97e-08]
+  mass: 0.19789
+  com: [0.0138748, 0.0307953, -0.113889]
+  inertia: [0.002054, 0.00228962, 0.000236138, 1.95e-08, -6.51888e-05, 2.03e-08]
   size_mm: [140.0, 4.0, 379.0]
 right_shin_outer:
   link: right_shin_link
@@ -628,8 +646,8 @@ right_shin_outer:
   process: service
   budget: leg_structure
   mass: 0.18631
-  com: [0.022799, -0.0312966, -0.195575]
-  inertia: [0.00130168, 0.00159455, 0.000293644, -2.73e-08, -0.000348775, -3.79e-08]
+  com: [0.0227947, -0.0312966, -0.195577]
+  inertia: [0.00130167, 0.00159449, 0.000293601, -2.73e-08, -0.000348754, -3.79e-08]
   size_mm: [160.0, 5.0, 310.0]
 right_shin_knee_outer:
   link: right_shin_link
@@ -898,8 +916,8 @@ pelvis_gusset_front_l:
   process: cnc
   budget: pelvis
   mass: 0.25197
-  com: [-0.0529234, 0.0229997, 0.027747]
-  inertia: [0.000431621, 0.00131287, 0.000883936, -8.8e-09, -0.000256123, -5.1e-09]
+  com: [-0.052923, 0.0229997, 0.0277473]
+  inertia: [0.000431597, 0.00131287, 0.000883962, -8.5e-09, -0.000256124, -5.2e-09]
   size_mm: [211.9, 8.0, 134.7]
 pelvis_gusset_front_r:
   link: pelvis
@@ -907,8 +925,8 @@ pelvis_gusset_front_r:
   process: cnc
   budget: pelvis
   mass: 0.25205
-  com: [-0.0529011, -0.0229993, 0.027753]
-  inertia: [0.000431649, 0.00131328, 0.000884319, 3.2e-09, -0.000256226, 3.6e-09]
+  com: [-0.0529013, -0.0229993, 0.0277534]
+  inertia: [0.000431626, 0.00131326, 0.000884323, 3.1e-09, -0.000256226, 3.7e-09]
   size_mm: [211.9, 8.0, 134.7]
 pelvis_keel_floor:
   link: pelvis
@@ -925,8 +943,8 @@ pelvis_top:
   process: cnc
   budget: pelvis
   mass: 0.19667
-  com: [-0.0126156, -6.44e-05, 0.0747]
-  inertia: [0.000173434, 0.000665834, 0.000838744, 3.34e-08, 0.0, 0.0]
+  com: [-0.0126189, -6.64e-05, 0.0747]
+  inertia: [0.000173396, 0.000665839, 0.000838711, 6.48e-08, 0.0, 0.0]
   size_mm: [233.9, 124.0, 4.0]
 pelvis_waist_ring:
   link: pelvis
@@ -942,9 +960,9 @@ pelvis_waist_cage:
   material: al7075
   process: cnc
   budget: pelvis
-  mass: 0.11108
-  com: [0.024857, 2.15e-05, 0.104217]
-  inertia: [0.000215953, 0.000216132, 0.000375807, -3.48e-08, 1.581e-07, 1.272e-07]
+  mass: 0.1111
+  com: [0.024855, 1.7e-06, 0.104234]
+  inertia: [0.000216092, 0.000216064, 0.000375905, -2.0e-10, 7.93e-08, 2.094e-07]
   size_mm: [106.8, 106.8, 55.1]
 waist_bearing:
   link: pelvis
@@ -979,8 +997,8 @@ torso_base:
   process: cnc
   budget: torso
   mass: 0.11249
-  com: [-0.0128662, -4.15e-05, 0.03555]
-  inertia: [0.000144499, 0.000193701, 0.000338083, -3.93e-07, 0.0, 0.0]
+  com: [-0.0128682, -4.2e-05, 0.03555]
+  inertia: [0.000144494, 0.000193722, 0.000338099, -3.826e-07, 0.0, 0.0]
   size_mm: [150.0, 122.0, 2.5]
 torso_battery_shelf:
   link: torso_link
@@ -1005,9 +1023,9 @@ torso_foot_l:
   material: al6061
   process: cnc
   budget: feet
-  mass: 0.04071
-  com: [-0.0199427, 0.064, 0.0415442]
-  inertia: [1.2213e-06, 6.75568e-05, 6.65798e-05, 0.0, -6.9e-09, 0.0]
+  mass: 0.04079
+  com: [-0.02, 0.064, 0.04155]
+  inertia: [1.2223e-06, 6.76263e-05, 6.66488e-05, 0.0, 0.0, 0.0]
   size_mm: [140.0, 6.0, 18.0]
 torso_strut_l0:
   link: torso_link
@@ -1077,9 +1095,9 @@ torso_upright_r:
   material: al7075
   process: service
   budget: torso
-  mass: 0.11568
-  com: [-0.0203557, -0.0789879, 0.175852]
-  inertia: [0.000792102, 0.00113133, 0.000339404, -9.8e-09, 2.22859e-05, 4.22e-08]
+  mass: 0.11579
+  com: [-0.0203003, -0.0789891, 0.175793]
+  inertia: [0.000792577, 0.00113199, 0.000339586, -2.1e-09, 2.26606e-05, 3.39e-08]
   size_mm: [149.0, 3.0, 314.4]
 torso_foot_r:
   link: torso_link
@@ -1159,8 +1177,8 @@ torso_bridge:
   process: cnc
   budget: torso
   mass: 0.26169
-  com: [1.94e-05, 8.32e-05, 0.374789]
-  inertia: [0.000576451, 0.000411297, 0.000984969, -4.6e-07, 3.0e-10, -6.13e-08]
+  com: [1.97e-05, 9.26e-05, 0.374789]
+  inertia: [0.000576168, 0.0004113, 0.000984689, -3.919e-07, 2.0e-10, -6.8e-08]
   size_mm: [112.0, 206.4, 8.0]
 torso_bridge_clip:
   link: torso_link
@@ -1194,9 +1212,9 @@ left_shoulder_flange:
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.10718
-  com: [-0.0010407, 0.000551, -0.005099]
-  inertia: [6.93114e-05, 0.000120062, 5.13397e-05, 3.14e-08, -4.3913e-06, 3.19e-08]
+  mass: 0.10719
+  com: [-0.0010391, 0.0005507, -0.005095]
+  inertia: [6.92673e-05, 0.000120019, 5.13413e-05, 3.16e-08, -4.3904e-06, 3.06e-08]
   size_mm: [92.0, 6.0, 101.0]
 left_shoulder_roll_ring:
   link: left_shoulder_pitch_link
@@ -1330,8 +1348,8 @@ left_wrist_bracket:
   process: cnc
   budget: arm_structure
   mass: 0.02955
-  com: [1.66e-05, 0.0025694, -0.09755]
-  inertia: [9.5795e-06, 8.0161e-06, 1.75352e-05, 1.16e-08, 0.0, 0.0]
+  com: [1.94e-05, 0.0025715, -0.09755]
+  inertia: [9.5764e-06, 8.0143e-06, 1.75304e-05, 1.43e-08, 0.0, 0.0]
   size_mm: [63.0, 65.8, 3.5]
 left_elbow_idler_stub:
   link: left_upper_arm_link
@@ -1357,8 +1375,8 @@ left_forearm_yoke:
   process: cnc
   budget: arm_structure
   mass: 0.07053
-  com: [-0.0145862, -0.030622, -0.0341882]
-  inertia: [7.90424e-05, 6.07325e-05, 4.84217e-05, 9.3802e-06, -1.64503e-05, 2.14466e-05]
+  com: [-0.0145891, -0.030622, -0.0341871]
+  inertia: [7.90394e-05, 6.07349e-05, 4.84271e-05, 9.3769e-06, -1.64531e-05, 2.14479e-05]
   size_mm: [58.5, 76.6, 87.5]
 left_wrist_cradle:
   link: left_wrist_link
@@ -1455,9 +1473,9 @@ right_shoulder_flange:
   material: al7075
   process: cnc
   budget: arm_structure
-  mass: 0.10718
-  com: [-0.0010407, -0.000551, -0.005099]
-  inertia: [6.93114e-05, 0.000120062, 5.13397e-05, -3.14e-08, -4.3913e-06, -3.19e-08]
+  mass: 0.10719
+  com: [-0.0010391, -0.0005507, -0.005095]
+  inertia: [6.92673e-05, 0.000120019, 5.13413e-05, -3.16e-08, -4.3904e-06, -3.06e-08]
   size_mm: [92.0, 6.0, 101.0]
 right_shoulder_roll_ring:
   link: right_shoulder_pitch_link
@@ -1591,8 +1609,8 @@ right_wrist_bracket:
   process: cnc
   budget: arm_structure
   mass: 0.02955
-  com: [1.66e-05, -0.0025694, -0.09755]
-  inertia: [9.5795e-06, 8.0161e-06, 1.75352e-05, -1.16e-08, 0.0, 0.0]
+  com: [1.94e-05, -0.0025715, -0.09755]
+  inertia: [9.5764e-06, 8.0143e-06, 1.75304e-05, -1.43e-08, 0.0, 0.0]
   size_mm: [63.0, 65.8, 3.5]
 right_elbow_idler_stub:
   link: right_upper_arm_link
@@ -1618,8 +1636,8 @@ right_forearm_yoke:
   process: cnc
   budget: arm_structure
   mass: 0.07053
-  com: [-0.0145862, 0.030622, -0.0341882]
-  inertia: [7.90424e-05, 6.07325e-05, 4.84217e-05, -9.3802e-06, -1.64503e-05, -2.14466e-05]
+  com: [-0.0145891, 0.030622, -0.0341871]
+  inertia: [7.90394e-05, 6.07349e-05, 4.84271e-05, -9.3769e-06, -1.64531e-05, -2.14479e-05]
   size_mm: [58.5, 76.6, 87.5]
 right_wrist_cradle:
   link: right_wrist_link
@@ -2049,45 +2067,45 @@ torso_cover_front_r:
   material: petg
   process: cover
   budget: covers
-  mass: 0.06414
-  com: [0.0662049, -0.0780833, 0.31691]
-  inertia: [0.00036608, 0.000351285, 0.000153199, -3.79423e-05, 1.5198e-05, -2.43654e-05]
+  mass: 0.06413
+  com: [0.0661933, -0.0782331, 0.316895]
+  inertia: [0.000366081, 0.000351231, 0.000153317, -3.81266e-05, 1.52536e-05, -2.36118e-05]
   size_mm: [131.3, 134.0, 201.5]
 torso_band_front:
   link: torso_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.11165
-  com: [0.0480254, -0.0007006, 0.132143]
-  inertia: [0.00101436, 0.000334451, 0.000877457, -3.3419e-06, -2.35881e-05, -2.8049e-06]
+  mass: 0.11086
+  com: [0.04795, -6.21e-05, 0.132251]
+  inertia: [0.00100775, 0.000336994, 0.000873791, -4.1788e-06, -2.3491e-05, -1.7656e-06]
   size_mm: [111.5, 234.7, 168.5]
 torso_cover_back_l:
   link: torso_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.05826
-  com: [-0.0808431, 0.0788069, 0.311859]
-  inertia: [0.000320595, 0.000273811, 0.000113244, -1.66268e-05, -2.51341e-05, 3.41355e-05]
+  mass: 0.05829
+  com: [-0.0808366, 0.0788375, 0.311866]
+  inertia: [0.000320685, 0.00027381, 0.000113343, -1.66474e-05, -2.51378e-05, 3.4112e-05]
   size_mm: [87.9, 132.6, 201.5]
 torso_cover_back_r:
   link: torso_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.05839
-  com: [-0.0808299, -0.0792938, 0.311938]
-  inertia: [0.000317774, 0.000273337, 0.000111164, 1.7442e-05, -2.55758e-05, -3.18881e-05]
+  mass: 0.05842
+  com: [-0.0808209, -0.0797025, 0.311937]
+  inertia: [0.000316411, 0.000273301, 0.000109875, 1.81585e-05, -2.55897e-05, -3.00045e-05]
   size_mm: [87.9, 132.6, 201.5]
 torso_band_back:
   link: torso_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.09783
-  com: [-0.0806071, 3.73e-05, 0.130776]
-  inertia: [0.00088432, 0.000272782, 0.000724712, -4.13e-08, 6.454e-06, 3.16e-08]
+  mass: 0.09789
+  com: [-0.0806425, -1.38e-05, 0.130698]
+  inertia: [0.000884153, 0.000272066, 0.000725069, -3.594e-07, 6.4561e-06, -7.467e-07]
   size_mm: [85.0, 234.7, 168.5]
 neck_cover:
   link: neck_link
@@ -2103,9 +2121,9 @@ pelvis_front_cover:
   material: petg
   process: cover
   budget: covers
-  mass: 0.01747
-  com: [0.0703773, 0.0029914, 0.0717943]
-  inertia: [4.7491e-05, 3.87707e-05, 2.34226e-05, 1.463e-07, -6.4221e-06, -3.1665e-06]
+  mass: 0.01726
+  com: [0.0706249, 0.0039391, 0.0710085]
+  inertia: [4.58633e-05, 3.81199e-05, 2.2374e-05, 3.746e-07, -6.5907e-06, -4.1254e-06]
   size_mm: [152.0, 128.0, 143.0]
 left_hip_disc:
   link: pelvis
@@ -2121,45 +2139,45 @@ left_hip_cap:
   material: petg
   process: cover
   budget: covers
-  mass: 0.0255
-  com: [-0.0002643, 0.0529681, -0.0007524]
-  inertia: [1.99633e-05, 3.853e-05, 1.87422e-05, 2.52e-08, 7.11e-07, -7.53e-08]
+  mass: 0.02557
+  com: [0.000739, 0.052969, -0.0007017]
+  inertia: [2.00389e-05, 3.86463e-05, 1.8783e-05, 1.84e-08, 8.729e-07, -7.68e-08]
   size_mm: [108.0, 10.8, 108.0]
 left_thigh_cover:
   link: left_thigh_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.03784
-  com: [0.0256489, 0.0079745, -0.0824747]
-  inertia: [0.000108294, 0.000126928, 0.000136269, 1.26732e-05, 3.2713e-05, -3.7088e-06]
+  mass: 0.03767
+  com: [0.0279897, 0.0078382, -0.0853358]
+  inertia: [0.000108703, 0.000119147, 0.000131242, 1.10752e-05, 2.76786e-05, -1.3003e-06]
   size_mm: [133.3, 132.9, 128.2]
 left_thigh_top_cover:
   link: left_thigh_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.03129
-  com: [0.0124645, 0.0165503, 0.0006423]
-  inertia: [7.40884e-05, 8.60939e-05, 0.000134735, 2.10246e-05, 1.3267e-06, -3.2604e-06]
+  mass: 0.03045
+  com: [0.0200197, 0.0095026, -1.5e-05]
+  inertia: [8.98685e-05, 6.35133e-05, 0.000129571, 1.68014e-05, -7.668e-07, -1.6481e-06]
   size_mm: [134.0, 134.0, 70.1]
 left_upper_thigh_cover:
   link: left_hip_pitch_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02325
-  com: [0.0184635, 0.0364052, -0.102371]
-  inertia: [3.61679e-05, 3.24767e-05, 5.28988e-05, 9.4594e-06, 5.1058e-06, 2.0624e-06]
+  mass: 0.02265
+  com: [0.0230503, 0.0339391, -0.101436]
+  inertia: [3.47539e-05, 2.96038e-05, 4.84791e-05, 7.5506e-06, 5.1706e-06, 1.9309e-06]
   size_mm: [105.2, 121.7, 63.7]
 left_shin_cover:
   link: left_shin_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.06635
-  com: [0.0672756, -0.0017022, -0.158056]
-  inertia: [0.000316958, 0.000259987, 0.000163902, -3.0226e-06, -1.39039e-05, -5.966e-07]
+  mass: 0.06634
+  com: [0.0676304, -0.0016873, -0.158163]
+  inertia: [0.00031605, 0.000258196, 0.000162917, -2.0347e-06, -1.57224e-05, -9.032e-07]
   size_mm: [96.9, 112.1, 188.0]
 left_knee_cap_outer:
   link: left_shin_link
@@ -2176,35 +2194,35 @@ left_knee_cap_inner:
   process: cover
   budget: covers
   mass: 0.02521
-  com: [8.26e-05, -0.0390551, -7.22e-05]
-  inertia: [1.91941e-05, 3.83503e-05, 1.92949e-05, -1.38e-08, 4.167e-07, 1.21e-08]
+  com: [7.63e-05, -0.0390551, -7.37e-05]
+  inertia: [1.92235e-05, 3.83612e-05, 1.92764e-05, -1.32e-08, 4.244e-07, 1.26e-08]
   size_mm: [108.0, 9.0, 108.0]
 left_upper_arm_sleeve:
   link: left_shoulder_roll_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02549
-  com: [-0.0014903, -0.0012988, -0.0830053]
-  inertia: [4.02456e-05, 4.15646e-05, 6.58577e-05, 4.12e-08, 7.047e-07, -6.613e-07]
+  mass: 0.02546
+  com: [-0.0014438, -0.0013169, -0.0829659]
+  inertia: [4.01648e-05, 4.14866e-05, 6.57634e-05, 2.47e-08, 7.428e-07, -6.762e-07]
   size_mm: [94.3, 94.0, 62.1]
 left_upper_arm_cover:
   link: left_upper_arm_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02755
-  com: [-0.0112414, 0.0025732, -0.0673092]
-  inertia: [4.86471e-05, 4.97087e-05, 7.05478e-05, -1.3047e-06, -1.05117e-05, 7.367e-07]
+  mass: 0.02763
+  com: [-0.0113684, 0.0027168, -0.067636]
+  inertia: [4.83274e-05, 4.93882e-05, 7.08117e-05, -1.1445e-06, -1.07588e-05, 9.26e-07]
   size_mm: [100.1, 94.0, 81.7]
 left_shoulder_cover:
   link: left_shoulder_pitch_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.03575
-  com: [-0.0010241, 0.0469521, 0.0058504]
-  inertia: [6.17279e-05, 0.000116717, 9.05092e-05, -1.3181e-06, 1.6056e-06, 3.424e-06]
+  mass: 0.03564
+  com: [0.0003529, 0.0468348, 0.0051033]
+  inertia: [6.00871e-05, 0.00011776, 9.14875e-05, 6.731e-07, 1.0179e-06, 2.8168e-06]
   size_mm: [108.0, 90.5, 117.5]
 left_elbow_cap_outer:
   link: left_forearm_link
@@ -2230,8 +2248,8 @@ left_forearm_cover:
   process: cover
   budget: covers
   mass: 0.02693
-  com: [-0.0108562, -0.001806, -0.0970699]
-  inertia: [5.22109e-05, 4.39528e-05, 4.48431e-05, -2.007e-06, 9.7297e-06, 2.0078e-06]
+  com: [-0.0108373, -0.0018062, -0.0970772]
+  inertia: [5.21937e-05, 4.39179e-05, 4.48259e-05, -1.9825e-06, 9.7039e-06, 1.9984e-06]
   size_mm: [76.6, 91.6, 112.3]
 left_shoe_cover:
   link: left_foot_link
@@ -2266,8 +2284,8 @@ torso_cover_front_r_magnets:
   process: bought
   budget: covers
   mass: 0.00303
-  com: [0.041235, -0.0779046, 0.362683]
-  inertia: [1.22204e-05, 1.07537e-05, 2.3565e-06, -6.075e-07, -4.263e-07, 1.448e-07]
+  com: [0.0410606, -0.079707, 0.362683]
+  inertia: [1.22625e-05, 1.0747e-05, 2.3919e-06, -5.75e-07, -4.164e-07, 2.466e-07]
   size_mm: [41.1, 98.3, 194.6]
 torso_cover_front_r_discs:
   link: torso_link
@@ -2275,27 +2293,27 @@ torso_cover_front_r_discs:
   process: bought
   budget: covers
   mass: 0.00207
-  com: [0.0387744, -0.0763382, 0.353996]
-  inertia: [1.07519e-05, 9.3782e-06, 2.1439e-06, -5.901e-07, -2.47e-07, 1.89e-07]
+  com: [0.0386458, -0.0776668, 0.353996]
+  inertia: [1.0783e-05, 9.3735e-06, 2.1703e-06, -5.676e-07, -2.405e-07, 2.569e-07]
   size_mm: [43.6, 100.3, 193.5]
 torso_band_front_magnets:
   link: torso_link
   material: ndfeb
   process: bought
   budget: covers
-  mass: 0.00924
-  com: [0.0254229, -0.0120611, 0.127059]
-  inertia: [6.82541e-05, 6.3366e-06, 6.27135e-05, -6.926e-07, -8.109e-07, -3.3096e-06]
-  size_mm: [25.5, 169.0, 72.3]
+  mass: 0.0079
+  com: [0.025867, 0.0, 0.129105]
+  inertia: [6.00716e-05, 6.6873e-06, 5.53894e-05, -3.928e-07, -5.925e-07, -1.9649e-06]
+  size_mm: [55.8, 169.0, 72.1]
 torso_band_front_discs:
   link: torso_link
   material: steel
   process: bought
   budget: covers
-  mass: 0.00483
-  com: [0.0256286, -0.0082041, 0.125806]
-  inertia: [3.40618e-05, 3.4093e-06, 3.10894e-05, -4.256e-07, -3.755e-07, -1.0716e-06]
-  size_mm: [27.5, 161.8, 74.3]
+  mass: 0.00433
+  com: [0.0243977, 0.0, 0.127123]
+  inertia: [3.11167e-05, 3.9074e-06, 2.88157e-05, -8.544e-07, -3.402e-07, -6.129e-07]
+  size_mm: [57.8, 161.8, 74.1]
 torso_cover_back_l_magnets:
   link: torso_link
   material: ndfeb
@@ -2320,36 +2338,36 @@ torso_cover_back_r_magnets:
   process: bought
   budget: covers
   mass: 0.00529
-  com: [-0.0668667, -0.0726, 0.311833]
-  inertia: [2.59341e-05, 2.4819e-05, 3.2698e-06, -1.44e-06, -1.7712e-06, -4.4657e-06]
-  size_mm: [41.0, 56.2, 166.4]
+  com: [-0.0668333, -0.0748667, 0.311833]
+  inertia: [2.53095e-05, 2.48253e-05, 2.6515e-06, -1.2299e-06, -1.7835e-06, -3.6322e-06]
+  size_mm: [41.1, 49.4, 166.4]
 torso_cover_back_r_discs:
   link: torso_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00266
-  com: [-0.066, -0.0717334, 0.310966]
-  inertia: [1.26777e-05, 1.20888e-05, 1.5347e-06, -6.774e-07, -8.99e-07, -1.9719e-06]
-  size_mm: [38.4, 58.2, 163.8]
+  com: [-0.0659667, -0.0740001, 0.310966]
+  inertia: [1.23744e-05, 1.20918e-05, 1.2343e-06, -5.769e-07, -9.05e-07, -1.5636e-06]
+  size_mm: [38.5, 51.4, 163.8]
 torso_band_back_magnets:
   link: torso_link
   material: ndfeb
   process: bought
   budget: covers
   mass: 0.00438
-  com: [-0.0677306, 0.0, 0.108973]
-  inertia: [3.28235e-05, 2.7733e-06, 3.01009e-05, 1.157e-07, -3.7e-09, -1.095e-07]
-  size_mm: [11.1, 169.0, 71.6]
+  com: [-0.0684242, 0.0, 0.109324]
+  inertia: [3.25483e-05, 2.4979e-06, 3.01007e-05, -1.361e-07, -2.78e-08, 1.92e-08]
+  size_mm: [10.5, 169.0, 70.9]
 torso_band_back_discs:
   link: torso_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00256
-  com: [-0.0677192, 0.0, 0.116181]
-  inertia: [1.87474e-05, 2.2145e-06, 1.65728e-05, 3.72e-08, -3.2e-09, -5.62e-08]
-  size_mm: [13.1, 161.8, 73.6]
+  com: [-0.06835, 0.0, 0.11615]
+  inertia: [1.8528e-05, 1.9952e-06, 1.65729e-05, -9.26e-08, -2.27e-08, -6.26e-08]
+  size_mm: [12.5, 161.8, 72.9]
 neck_cover_magnets:
   link: neck_link
   material: ndfeb
@@ -2374,18 +2392,18 @@ pelvis_front_cover_magnets:
   process: bought
   budget: covers
   mass: 0.00353
-  com: [0.0670678, -0.00335, 0.11395]
-  inertia: [8.081e-06, 3.212e-07, 7.8661e-06, -5.641e-07, -1.002e-07, -1.3853e-06]
-  size_mm: [16.0, 103.2, 26.7]
+  com: [0.0699678, -0.0005, 0.109]
+  inertia: [7.5421e-06, 6.594e-07, 6.9091e-06, -7.79e-08, -2.35e-08, -2.0728e-06]
+  size_mm: [10.2, 97.5, 36.6]
 pelvis_front_cover_discs:
   link: pelvis
   material: steel
   process: bought
   budget: covers
   mass: 0.00177
-  com: [0.0652293, -0.00335, 0.11395]
-  inertia: [3.7661e-06, 1.681e-07, 3.6551e-06, -2.723e-07, -5.03e-08, -6.688e-07]
-  size_mm: [16.0, 99.6, 28.7]
+  com: [0.0681293, -0.0005, 0.109]
+  inertia: [3.514e-06, 3.38e-07, 3.1929e-06, -3.75e-08, -1.18e-08, -9.98e-07]
+  size_mm: [10.2, 93.9, 38.6]
 left_hip_disc_magnets:
   link: pelvis
   material: ndfeb
@@ -2427,73 +2445,73 @@ left_thigh_cover_magnets:
   material: ndfeb
   process: bought
   budget: covers
-  mass: 0.00219
-  com: [-0.017371, 0.0224935, -0.0683484]
-  inertia: [4.2705e-06, 6.8432e-06, 2.7809e-06, -4.986e-07, 3.3334e-06, 6.215e-07]
-  size_mm: [93.0, 22.5, 118.3]
+  mass: 0.00353
+  com: [0.00965, 0.0281, -0.1088]
+  inertia: [6.8874e-06, 1.35282e-05, 7.14e-06, -1.2775e-06, 6.7456e-06, 1.2529e-06]
+  size_mm: [94.8, 22.9, 96.6]
 left_thigh_cover_discs:
   link: left_thigh_link
   material: steel
   process: bought
   budget: covers
-  mass: 0.00128
-  com: [-0.0054692, 0.0237308, -0.0809385]
-  inertia: [3.3922e-06, 5.3418e-06, 2.0787e-06, -3.374e-07, 2.5841e-06, 4.332e-07]
-  size_mm: [90.4, 20.9, 120.3]
+  mass: 0.00177
+  com: [0.01095, 0.0268, -0.1088]
+  inertia: [3.4321e-06, 6.6028e-06, 3.3555e-06, -5.241e-07, 3.2892e-06, 5.297e-07]
+  size_mm: [92.2, 20.3, 98.6]
 left_thigh_top_cover_magnets:
   link: left_thigh_link
   material: ndfeb
   process: bought
   budget: covers
   mass: 0.00353
-  com: [-0.0008, -0.0008, -0.00065]
-  inertia: [8.0333e-06, 7.8812e-06, 1.31455e-05, 6.5503e-06, 2.9723e-06, -3.007e-06]
-  size_mm: [94.9, 95.9, 49.3]
+  com: [-0.00015, -0.0001, -0.0108]
+  inertia: [7.2053e-06, 6.642e-06, 1.31663e-05, 6.5551e-06, 1.4152e-06, -1.4772e-06]
+  size_mm: [93.6, 97.3, 29.0]
 left_thigh_top_cover_discs:
   link: left_thigh_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00177
-  com: [-0.0008, -0.0008, -0.00065]
-  inertia: [3.766e-06, 3.6928e-06, 6.0579e-06, 3.0128e-06, 1.4293e-06, -1.4467e-06]
-  size_mm: [91.3, 92.3, 51.3]
+  com: [-0.00015, -0.0001, -0.0108]
+  inertia: [3.3454e-06, 3.0745e-06, 6.068e-06, 3.015e-06, 6.8e-07, -7.112e-07]
+  size_mm: [90.0, 93.7, 31.0]
 left_upper_thigh_cover_magnets:
   link: left_hip_pitch_link
   material: ndfeb
   process: bought
   budget: covers
   mass: 0.00219
-  com: [-0.0087581, 0.0373516, -0.110519]
-  inertia: [9.995e-07, 7.405e-07, 1.5499e-06, 7.565e-07, 2.296e-07, -2.738e-07]
-  size_mm: [49.1, 55.9, 23.6]
+  com: [0.0264032, 0.0236581, -0.099771]
+  inertia: [6.389e-07, 3.067e-07, 3.354e-07, -5.2e-09, -5.0e-09, -3.072e-07]
+  size_mm: [3.0, 38.7, 37.3]
 left_upper_thigh_cover_discs:
   link: left_hip_pitch_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00128
-  com: [-0.0044846, 0.0296846, -0.1123]
-  inertia: [7.271e-07, 5.424e-07, 1.1176e-06, 5.457e-07, 1.744e-07, -2.076e-07]
-  size_mm: [47.5, 53.3, 25.6]
+  com: [0.0239, 0.0201538, -0.103115]
+  inertia: [5.103e-07, 2.438e-07, 2.667e-07, 0.0, 0.0, -2.453e-07]
+  size_mm: [1.0, 40.7, 39.3]
 left_shin_cover_magnets:
   link: left_shin_link
   material: ndfeb
   process: bought
   budget: covers
   mass: 0.00572
-  com: [0.0521111, -0.0079346, -0.126886]
-  inertia: [2.47154e-05, 1.90092e-05, 8.1112e-06, -2.6306e-06, -1.9264e-06, -1.8746e-06]
-  size_mm: [42.0, 74.6, 180.0]
+  com: [0.055537, -0.0079346, -0.127843]
+  inertia: [2.43754e-05, 1.84271e-05, 7.8691e-06, -2.0947e-06, -2.8266e-06, -2.0243e-06]
+  size_mm: [41.9, 74.6, 180.0]
 left_shin_cover_discs:
   link: left_shin_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00305
-  com: [0.0520452, -0.0048548, -0.134419]
-  inertia: [1.49781e-05, 1.23129e-05, 3.8907e-06, -1.2178e-06, -9.918e-07, 2.58e-08]
-  size_mm: [44.0, 67.4, 182.0]
+  com: [0.0552678, -0.0048548, -0.135319]
+  inertia: [1.4766e-05, 1.19825e-05, 3.7724e-06, -9.438e-07, -1.5175e-06, -5.07e-08]
+  size_mm: [43.9, 67.4, 182.0]
 left_knee_cap_outer_magnets:
   link: left_shin_link
   material: ndfeb
@@ -2518,18 +2536,18 @@ left_knee_cap_inner_magnets:
   process: bought
   budget: covers
   mass: 0.00085
-  com: [0.008, -0.0348, -0.00705]
-  inertia: [4.799e-07, 1.0897e-06, 6.104e-07, 0.0, 5.39e-07, 0.0]
-  size_mm: [59.6, 2.0, 53.5]
+  com: [0.0077, -0.0348, -0.0073]
+  inertia: [5.189e-07, 1.1062e-06, 5.88e-07, 0.0, 5.501e-07, 0.0]
+  size_mm: [58.6, 2.0, 55.4]
 left_knee_cap_inner_discs:
   link: left_shin_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00079
-  com: [0.008, -0.0327, -0.00705]
-  inertia: [4.476e-07, 1.0166e-06, 5.691e-07, 0.0, 5.015e-07, 0.0]
-  size_mm: [61.6, 1.0, 55.5]
+  com: [0.0077, -0.0327, -0.0073]
+  inertia: [4.839e-07, 1.032e-06, 5.482e-07, 0.0, 5.118e-07, 0.0]
+  size_mm: [60.6, 1.0, 57.4]
 left_upper_arm_sleeve_magnets:
   link: left_shoulder_roll_link
   material: ndfeb
@@ -2572,18 +2590,18 @@ left_shoulder_cover_magnets:
   process: bought
   budget: covers
   mass: 0.00085
-  com: [0.0017, 0.0485, 0.0060469]
-  inertia: [2.8e-09, 4.859e-07, 4.881e-07, -1.68e-08, 1.0e-09, 0.0]
-  size_mm: [53.8, 7.7, 2.4]
+  com: [0.00115, 0.0449979, 0.0057095]
+  inertia: [1.35e-08, 4.8e-07, 4.926e-07, 7.3e-08, 7.8e-09, -1.3e-09]
+  size_mm: [53.5, 13.5, 3.6]
 left_shoulder_cover_discs:
   link: left_shoulder_pitch_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00079
-  com: [0.0017, 0.0485, 0.0039494]
-  inertia: [3.6e-09, 4.533e-07, 4.568e-07, -1.36e-08, 9.0e-10, 0.0]
-  size_mm: [55.8, 9.5, 1.5]
+  com: [0.00115, 0.0452015, 0.0036422]
+  inertia: [1.2e-08, 4.478e-07, 4.593e-07, 6.22e-08, 6.7e-09, -1.2e-09]
+  size_mm: [55.5, 14.7, 2.9]
 left_elbow_cap_outer_magnets:
   link: left_forearm_link
   material: ndfeb
@@ -2626,18 +2644,18 @@ left_forearm_cover_magnets:
   process: bought
   budget: covers
   mass: 0.00219
-  com: [-0.0264387, 0.0201355, -0.0594548]
-  inertia: [2.5696e-06, 5.23e-08, 2.5486e-06, -9.7e-08, 9.6e-09, 2.499e-07]
-  size_mm: [11.3, 88.6, 16.5]
+  com: [-0.0259935, 0.0201355, -0.059629]
+  inertia: [2.5646e-06, 4.4e-08, 2.5452e-06, -2.94e-08, 2.6e-09, 2.235e-07]
+  size_mm: [10.0, 88.6, 15.6]
 left_forearm_cover_discs:
   link: left_forearm_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00128
-  com: [-0.0268154, 0.0091539, -0.0584846]
-  inertia: [1.8365e-06, 4.18e-08, 1.8197e-06, -7.33e-08, 7.7e-09, 1.887e-07]
-  size_mm: [13.3, 82.4, 18.5]
+  com: [-0.0261077, 0.0091539, -0.0587615]
+  inertia: [1.8325e-06, 3.51e-08, 1.817e-06, -2.22e-08, 2.1e-09, 1.687e-07]
+  size_mm: [12.0, 82.4, 17.6]
 left_shoe_cover_magnets:
   link: left_foot_link
   material: ndfeb
@@ -2670,45 +2688,45 @@ right_hip_cap:
   material: petg
   process: cover
   budget: covers
-  mass: 0.0255
-  com: [-0.0002643, -0.0529681, -0.0007524]
-  inertia: [1.99633e-05, 3.853e-05, 1.87422e-05, -2.52e-08, 7.11e-07, 7.53e-08]
+  mass: 0.02557
+  com: [0.000739, -0.052969, -0.0007017]
+  inertia: [2.00389e-05, 3.86463e-05, 1.8783e-05, -1.84e-08, 8.729e-07, 7.68e-08]
   size_mm: [108.0, 10.8, 108.0]
 right_thigh_cover:
   link: right_thigh_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.03784
-  com: [0.0256489, -0.0079745, -0.0824747]
-  inertia: [0.000108294, 0.000126928, 0.000136269, -1.26732e-05, 3.2713e-05, 3.7088e-06]
+  mass: 0.03767
+  com: [0.0279897, -0.0078382, -0.0853358]
+  inertia: [0.000108703, 0.000119147, 0.000131242, -1.10752e-05, 2.76786e-05, 1.3003e-06]
   size_mm: [133.3, 132.9, 128.2]
 right_thigh_top_cover:
   link: right_thigh_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.03129
-  com: [0.0124645, -0.0165503, 0.0006423]
-  inertia: [7.40884e-05, 8.60939e-05, 0.000134735, -2.10246e-05, 1.3267e-06, 3.2604e-06]
+  mass: 0.03045
+  com: [0.0200197, -0.0095026, -1.5e-05]
+  inertia: [8.98685e-05, 6.35133e-05, 0.000129571, -1.68014e-05, -7.668e-07, 1.6481e-06]
   size_mm: [134.0, 134.0, 70.1]
 right_upper_thigh_cover:
   link: right_hip_pitch_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02325
-  com: [0.0184635, -0.0364052, -0.102371]
-  inertia: [3.61679e-05, 3.24767e-05, 5.28988e-05, -9.4594e-06, 5.1058e-06, -2.0624e-06]
+  mass: 0.02265
+  com: [0.0230503, -0.0339391, -0.101436]
+  inertia: [3.47539e-05, 2.96038e-05, 4.84791e-05, -7.5506e-06, 5.1706e-06, -1.9309e-06]
   size_mm: [105.2, 121.7, 63.7]
 right_shin_cover:
   link: right_shin_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.06635
-  com: [0.0672756, 0.0017022, -0.158056]
-  inertia: [0.000316958, 0.000259987, 0.000163902, 3.0226e-06, -1.39039e-05, 5.966e-07]
+  mass: 0.06634
+  com: [0.0676304, 0.0016873, -0.158163]
+  inertia: [0.00031605, 0.000258196, 0.000162917, 2.0347e-06, -1.57224e-05, 9.032e-07]
   size_mm: [96.9, 112.1, 188.0]
 right_knee_cap_outer:
   link: right_shin_link
@@ -2725,35 +2743,35 @@ right_knee_cap_inner:
   process: cover
   budget: covers
   mass: 0.02521
-  com: [8.26e-05, 0.0390551, -7.22e-05]
-  inertia: [1.91941e-05, 3.83503e-05, 1.92949e-05, 1.38e-08, 4.167e-07, -1.21e-08]
+  com: [7.63e-05, 0.0390551, -7.37e-05]
+  inertia: [1.92235e-05, 3.83612e-05, 1.92764e-05, 1.32e-08, 4.244e-07, -1.26e-08]
   size_mm: [108.0, 9.0, 108.0]
 right_upper_arm_sleeve:
   link: right_shoulder_roll_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02549
-  com: [-0.0014903, 0.0012988, -0.0830053]
-  inertia: [4.02456e-05, 4.15646e-05, 6.58577e-05, -4.12e-08, 7.047e-07, 6.613e-07]
+  mass: 0.02546
+  com: [-0.0014438, 0.0013169, -0.0829659]
+  inertia: [4.01648e-05, 4.14866e-05, 6.57634e-05, -2.47e-08, 7.428e-07, 6.762e-07]
   size_mm: [94.3, 94.0, 62.1]
 right_upper_arm_cover:
   link: right_upper_arm_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.02755
-  com: [-0.0112414, -0.0025732, -0.0673092]
-  inertia: [4.86471e-05, 4.97087e-05, 7.05478e-05, 1.3047e-06, -1.05117e-05, -7.367e-07]
+  mass: 0.02763
+  com: [-0.0113684, -0.0027168, -0.067636]
+  inertia: [4.83274e-05, 4.93882e-05, 7.08117e-05, 1.1445e-06, -1.07588e-05, -9.26e-07]
   size_mm: [100.1, 94.0, 81.7]
 right_shoulder_cover:
   link: right_shoulder_pitch_link
   material: petg
   process: cover
   budget: covers
-  mass: 0.03575
-  com: [-0.0010241, -0.0469521, 0.0058504]
-  inertia: [6.17279e-05, 0.000116717, 9.05092e-05, 1.3181e-06, 1.6056e-06, -3.424e-06]
+  mass: 0.03564
+  com: [0.0003529, -0.0468348, 0.0051033]
+  inertia: [6.00871e-05, 0.00011776, 9.14875e-05, -6.731e-07, 1.0179e-06, -2.8168e-06]
   size_mm: [108.0, 90.5, 117.5]
 right_elbow_cap_outer:
   link: right_forearm_link
@@ -2779,8 +2797,8 @@ right_forearm_cover:
   process: cover
   budget: covers
   mass: 0.02693
-  com: [-0.0108562, 0.001806, -0.0970699]
-  inertia: [5.22109e-05, 4.39528e-05, 4.48431e-05, 2.007e-06, 9.7297e-06, -2.0078e-06]
+  com: [-0.0108373, 0.0018062, -0.0970772]
+  inertia: [5.21937e-05, 4.39179e-05, 4.48259e-05, 1.9825e-06, 9.7039e-06, -1.9984e-06]
   size_mm: [76.6, 91.6, 112.3]
 right_shoe_cover:
   link: right_foot_link
@@ -2832,73 +2850,73 @@ right_thigh_cover_magnets:
   material: ndfeb
   process: bought
   budget: covers
-  mass: 0.00219
-  com: [-0.017371, -0.0224935, -0.0683484]
-  inertia: [4.2705e-06, 6.8432e-06, 2.7809e-06, 4.986e-07, 3.3334e-06, -6.215e-07]
-  size_mm: [93.0, 22.5, 118.3]
+  mass: 0.00353
+  com: [0.00965, -0.0281, -0.1088]
+  inertia: [6.8874e-06, 1.35282e-05, 7.14e-06, 1.2775e-06, 6.7456e-06, -1.2529e-06]
+  size_mm: [94.8, 22.9, 96.6]
 right_thigh_cover_discs:
   link: right_thigh_link
   material: steel
   process: bought
   budget: covers
-  mass: 0.00128
-  com: [-0.0054692, -0.0237308, -0.0809385]
-  inertia: [3.3922e-06, 5.3418e-06, 2.0787e-06, 3.374e-07, 2.5841e-06, -4.332e-07]
-  size_mm: [90.4, 20.9, 120.3]
+  mass: 0.00177
+  com: [0.01095, -0.0268, -0.1088]
+  inertia: [3.4321e-06, 6.6028e-06, 3.3555e-06, 5.241e-07, 3.2892e-06, -5.297e-07]
+  size_mm: [92.2, 20.3, 98.6]
 right_thigh_top_cover_magnets:
   link: right_thigh_link
   material: ndfeb
   process: bought
   budget: covers
   mass: 0.00353
-  com: [-0.0008, 0.0008, -0.00065]
-  inertia: [8.0333e-06, 7.8812e-06, 1.31455e-05, -6.5503e-06, 2.9723e-06, 3.007e-06]
-  size_mm: [94.9, 95.9, 49.3]
+  com: [-0.00015, 0.0001, -0.0108]
+  inertia: [7.2053e-06, 6.642e-06, 1.31663e-05, -6.5551e-06, 1.4152e-06, 1.4772e-06]
+  size_mm: [93.6, 97.3, 29.0]
 right_thigh_top_cover_discs:
   link: right_thigh_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00177
-  com: [-0.0008, 0.0008, -0.00065]
-  inertia: [3.766e-06, 3.6928e-06, 6.0579e-06, -3.0128e-06, 1.4293e-06, 1.4467e-06]
-  size_mm: [91.3, 92.3, 51.3]
+  com: [-0.00015, 0.0001, -0.0108]
+  inertia: [3.3454e-06, 3.0745e-06, 6.068e-06, -3.015e-06, 6.8e-07, 7.112e-07]
+  size_mm: [90.0, 93.7, 31.0]
 right_upper_thigh_cover_magnets:
   link: right_hip_pitch_link
   material: ndfeb
   process: bought
   budget: covers
   mass: 0.00219
-  com: [-0.0087581, -0.0373516, -0.110519]
-  inertia: [9.995e-07, 7.405e-07, 1.5499e-06, -7.565e-07, 2.296e-07, 2.738e-07]
-  size_mm: [49.1, 55.9, 23.6]
+  com: [0.0264032, -0.0236581, -0.099771]
+  inertia: [6.389e-07, 3.067e-07, 3.354e-07, 5.2e-09, -5.0e-09, 3.072e-07]
+  size_mm: [3.0, 38.7, 37.3]
 right_upper_thigh_cover_discs:
   link: right_hip_pitch_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00128
-  com: [-0.0044846, -0.0296846, -0.1123]
-  inertia: [7.271e-07, 5.424e-07, 1.1176e-06, -5.457e-07, 1.744e-07, 2.076e-07]
-  size_mm: [47.5, 53.3, 25.6]
+  com: [0.0239, -0.0201538, -0.103115]
+  inertia: [5.103e-07, 2.438e-07, 2.667e-07, 0.0, 0.0, 2.453e-07]
+  size_mm: [1.0, 40.7, 39.3]
 right_shin_cover_magnets:
   link: right_shin_link
   material: ndfeb
   process: bought
   budget: covers
   mass: 0.00572
-  com: [0.0521111, 0.0079346, -0.126886]
-  inertia: [2.47154e-05, 1.90092e-05, 8.1112e-06, 2.6306e-06, -1.9264e-06, 1.8746e-06]
-  size_mm: [42.0, 74.6, 180.0]
+  com: [0.055537, 0.0079346, -0.127843]
+  inertia: [2.43754e-05, 1.84271e-05, 7.8691e-06, 2.0947e-06, -2.8266e-06, 2.0243e-06]
+  size_mm: [41.9, 74.6, 180.0]
 right_shin_cover_discs:
   link: right_shin_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00305
-  com: [0.0520452, 0.0048548, -0.134419]
-  inertia: [1.49781e-05, 1.23129e-05, 3.8907e-06, 1.2178e-06, -9.918e-07, -2.58e-08]
-  size_mm: [44.0, 67.4, 182.0]
+  com: [0.0552678, 0.0048548, -0.135319]
+  inertia: [1.4766e-05, 1.19825e-05, 3.7724e-06, 9.438e-07, -1.5175e-06, 5.07e-08]
+  size_mm: [43.9, 67.4, 182.0]
 right_knee_cap_outer_magnets:
   link: right_shin_link
   material: ndfeb
@@ -2923,18 +2941,18 @@ right_knee_cap_inner_magnets:
   process: bought
   budget: covers
   mass: 0.00085
-  com: [0.008, 0.0348, -0.00705]
-  inertia: [4.799e-07, 1.0897e-06, 6.104e-07, 0.0, 5.39e-07, 0.0]
-  size_mm: [59.6, 2.0, 53.5]
+  com: [0.0077, 0.0348, -0.0073]
+  inertia: [5.189e-07, 1.1062e-06, 5.88e-07, 0.0, 5.501e-07, 0.0]
+  size_mm: [58.6, 2.0, 55.4]
 right_knee_cap_inner_discs:
   link: right_shin_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00079
-  com: [0.008, 0.0327, -0.00705]
-  inertia: [4.476e-07, 1.0166e-06, 5.691e-07, 0.0, 5.015e-07, 0.0]
-  size_mm: [61.6, 1.0, 55.5]
+  com: [0.0077, 0.0327, -0.0073]
+  inertia: [4.839e-07, 1.032e-06, 5.482e-07, 0.0, 5.118e-07, 0.0]
+  size_mm: [60.6, 1.0, 57.4]
 right_upper_arm_sleeve_magnets:
   link: right_shoulder_roll_link
   material: ndfeb
@@ -2977,18 +2995,18 @@ right_shoulder_cover_magnets:
   process: bought
   budget: covers
   mass: 0.00085
-  com: [0.0017, -0.0485, 0.0060469]
-  inertia: [2.8e-09, 4.859e-07, 4.881e-07, 1.68e-08, 1.0e-09, 0.0]
-  size_mm: [53.8, 7.7, 2.4]
+  com: [0.00115, -0.0449979, 0.0057095]
+  inertia: [1.35e-08, 4.8e-07, 4.926e-07, -7.3e-08, 7.8e-09, 1.3e-09]
+  size_mm: [53.5, 13.5, 3.6]
 right_shoulder_cover_discs:
   link: right_shoulder_pitch_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00079
-  com: [0.0017, -0.0485, 0.0039494]
-  inertia: [3.6e-09, 4.533e-07, 4.568e-07, 1.36e-08, 9.0e-10, 0.0]
-  size_mm: [55.8, 9.5, 1.5]
+  com: [0.00115, -0.0452015, 0.0036422]
+  inertia: [1.2e-08, 4.478e-07, 4.593e-07, -6.22e-08, 6.7e-09, 1.2e-09]
+  size_mm: [55.5, 14.7, 2.9]
 right_elbow_cap_outer_magnets:
   link: right_forearm_link
   material: ndfeb
@@ -3031,18 +3049,18 @@ right_forearm_cover_magnets:
   process: bought
   budget: covers
   mass: 0.00219
-  com: [-0.0264387, -0.0201355, -0.0594548]
-  inertia: [2.5696e-06, 5.23e-08, 2.5486e-06, 9.7e-08, 9.6e-09, -2.499e-07]
-  size_mm: [11.3, 88.6, 16.5]
+  com: [-0.0259935, -0.0201355, -0.059629]
+  inertia: [2.5646e-06, 4.4e-08, 2.5452e-06, 2.94e-08, 2.6e-09, -2.235e-07]
+  size_mm: [10.0, 88.6, 15.6]
 right_forearm_cover_discs:
   link: right_forearm_link
   material: steel
   process: bought
   budget: covers
   mass: 0.00128
-  com: [-0.0268154, -0.0091539, -0.0584846]
-  inertia: [1.8365e-06, 4.18e-08, 1.8197e-06, 7.33e-08, 7.7e-09, -1.887e-07]
-  size_mm: [13.3, 82.4, 18.5]
+  com: [-0.0261077, -0.0091539, -0.0587615]
+  inertia: [1.8325e-06, 3.51e-08, 1.817e-06, 2.22e-08, 2.1e-09, -1.687e-07]
+  size_mm: [12.0, 82.4, 17.6]
 right_shoe_cover_magnets:
   link: right_foot_link
   material: ndfeb
@@ -3067,25 +3085,25 @@ trunk_cable_pelvis:
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0497368, -5.06e-05, 0.106128]
+  com: [-0.0493223, -0.0017902, 0.104936]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [79.8, 99.7, 55.8]
+  size_mm: [81.2, 101.1, 55.7]
 trunk_cable_torso_link:
   link: torso_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0204408, 0.0476799, 0.0904128]
+  com: [-0.0200904, 0.0476391, 0.091362]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [136.8, 153.3, 183.2]
+  size_mm: [137.0, 156.3, 183.4]
 waist_motor_cable_pelvis:
   link: pelvis
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0206716, 0.0333807, 0.0655907]
+  com: [-0.0208756, 0.0334474, 0.0657356]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   size_mm: [127.8, 63.4, 67.7]
 head_cable_neck_link:
@@ -3103,7 +3121,7 @@ head_cable_torso_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0349062, -0.0487686, 0.293086]
+  com: [-0.0349023, -0.0489686, 0.293016]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   size_mm: [74.9, 83.6, 237.8]
 left_leg_cable_left_hip_pitch_link:
@@ -3112,43 +3130,43 @@ left_leg_cable_left_hip_pitch_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [0.0045952, 0.0026483, -0.0903613]
+  com: [-0.0401925, 0.0134641, -0.093389]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [96.9, 117.9, 270.1]
+  size_mm: [74.7, 114.9, 270.0]
 left_leg_cable_left_hip_roll_link:
   link: left_hip_roll_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0308655, 0.0293064, -0.0132297]
+  com: [-0.031376, 0.0292302, -0.0138457]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [65.3, 56.0, 108.2]
+  size_mm: [61.8, 56.0, 108.1]
 left_leg_cable_left_shin_link:
   link: left_shin_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [0.0506428, -0.0050984, -0.138073]
+  com: [0.05058, -0.0055541, -0.138886]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [114.1, 76.7, 139.2]
+  size_mm: [114.1, 76.4, 142.7]
 left_leg_cable_left_thigh_link:
   link: left_thigh_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0303453, 0.0007041, -0.104809]
+  com: [-0.02737, 0.0037642, -0.0940874]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [141.7, 110.5, 215.3]
+  size_mm: [125.8, 110.5, 215.1]
 left_leg_cable_pelvis:
   link: pelvis
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.100713, 0.0855537, 0.0175272]
+  com: [-0.100756, 0.0856506, 0.0174351]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   size_mm: [123.0, 148.1, 156.0]
 left_arm_cable_left_forearm_link:
@@ -3157,7 +3175,7 @@ left_arm_cable_left_forearm_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [0.0076054, -0.0183682, -0.0944524]
+  com: [0.0075975, -0.0183785, -0.0944547]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   size_mm: [69.6, 70.8, 113.5]
 left_arm_cable_left_shoulder_pitch_link:
@@ -3166,7 +3184,7 @@ left_arm_cable_left_shoulder_pitch_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0086731, 0.0133359, -0.0404123]
+  com: [-0.0087128, 0.0135231, -0.0406697]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   size_mm: [85.9, 48.8, 71.9]
 left_arm_cable_left_shoulder_roll_link:
@@ -3175,18 +3193,18 @@ left_arm_cable_left_shoulder_roll_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0542356, -0.009783, -0.0816412]
+  com: [-0.0526351, -0.0066223, -0.0716917]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [101.5, 86.5, 121.0]
+  size_mm: [101.1, 87.5, 119.5]
 left_arm_cable_left_upper_arm_link:
   link: left_upper_arm_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [0.0027048, 0.0055028, -0.10783]
+  com: [0.0025362, 0.005502, -0.107523]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [95.6, 58.0, 125.5]
+  size_mm: [95.6, 58.0, 127.3]
 left_arm_cable_left_wrist_link:
   link: left_wrist_link
   material: bought
@@ -3202,16 +3220,16 @@ left_arm_cable_torso_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0236675, 0.106967, 0.263877]
+  com: [-0.0301754, 0.101146, 0.250642]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [121.0, 193.3, 328.3]
+  size_mm: [98.6, 189.6, 312.5]
 right_leg_cable_pelvis:
   link: pelvis
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.100713, -0.0855537, 0.0175272]
+  com: [-0.100756, -0.0856506, 0.0174351]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   size_mm: [123.0, 148.1, 156.0]
 right_leg_cable_right_hip_pitch_link:
@@ -3220,43 +3238,43 @@ right_leg_cable_right_hip_pitch_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [0.0045968, -0.0026511, -0.090355]
+  com: [-0.0401925, -0.0134641, -0.093389]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [96.9, 117.9, 270.1]
+  size_mm: [74.7, 114.9, 270.0]
 right_leg_cable_right_hip_roll_link:
   link: right_hip_roll_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0308656, -0.0293064, -0.0132297]
+  com: [-0.031376, -0.0292302, -0.0138457]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [65.3, 56.0, 108.2]
+  size_mm: [61.8, 56.0, 108.1]
 right_leg_cable_right_shin_link:
   link: right_shin_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [0.0506428, 0.0050984, -0.138073]
+  com: [0.05058, 0.0055541, -0.138886]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [114.1, 76.7, 139.2]
+  size_mm: [114.1, 76.4, 142.7]
 right_leg_cable_right_thigh_link:
   link: right_thigh_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0303453, -0.0007041, -0.104809]
+  com: [-0.0273736, -0.0037594, -0.094099]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [141.7, 110.5, 215.3]
+  size_mm: [125.8, 110.5, 215.1]
 right_arm_cable_right_forearm_link:
   link: right_forearm_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [0.0076054, 0.0183682, -0.0944524]
+  com: [0.0075975, 0.0183785, -0.0944547]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   size_mm: [69.6, 70.8, 113.5]
 right_arm_cable_right_shoulder_pitch_link:
@@ -3265,7 +3283,7 @@ right_arm_cable_right_shoulder_pitch_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0086731, -0.0133359, -0.0404123]
+  com: [-0.0087128, -0.0135231, -0.0406697]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   size_mm: [85.9, 48.8, 71.9]
 right_arm_cable_right_shoulder_roll_link:
@@ -3274,18 +3292,18 @@ right_arm_cable_right_shoulder_roll_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0542356, 0.009783, -0.0816412]
+  com: [-0.0526351, 0.0066223, -0.0716917]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [101.5, 86.5, 121.0]
+  size_mm: [101.1, 87.5, 119.5]
 right_arm_cable_right_upper_arm_link:
   link: right_upper_arm_link
   material: bought
   process: bought
   budget: covers
   mass: 0.0
-  com: [0.0027048, -0.0055028, -0.10783]
+  com: [0.0025362, -0.005502, -0.107523]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [95.6, 58.0, 125.5]
+  size_mm: [95.6, 58.0, 127.3]
 right_arm_cable_right_wrist_link:
   link: right_wrist_link
   material: bought
@@ -3301,6 +3319,6 @@ right_arm_cable_torso_link:
   process: bought
   budget: covers
   mass: 0.0
-  com: [-0.0236675, -0.106967, 0.263877]
+  com: [-0.0301754, -0.101146, 0.250642]
   inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  size_mm: [121.0, 193.3, 328.3]
+  size_mm: [98.6, 189.6, 312.5]

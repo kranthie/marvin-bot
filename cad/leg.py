@@ -323,8 +323,10 @@ def parts() -> list[Part]:
             ifaces=[bore("left_hip_pitch", (0, oy, 0), "y", BRG_D, ot)],
         )
     )
-    # the hip pitch loop's harness clip, on the outer wall's upper edge
+    # the hip pitch loop's harness clip, on the outer wall's upper edge, and the hip yaw loop's,
+    # low on its back edge, so the yaw loop runs down the leg's outer side, clear of the inner wall
     out.append(edge_clip("left_hip_pitch_outer_clip", L, "y", oy, ot, outer_w, (0, 50)))
+    out.append(edge_clip("left_hip_yaw_clip", L, "y", oy, ot, outer_w, (-40, fz1 + 15)))
     yaw_xy = (yaw_c[0], yaw_c[1])
     floor = rounded(hull(disc(96, yaw_xy), rect(-24, 24, iy1 - side_t, oy + ot / 2)))
     floor = cut(floor, disc(12, yaw_xy), lighten(floor, keep=[disc(96, yaw_xy)], pitch=24, rim=6))
@@ -335,13 +337,7 @@ def parts() -> list[Part]:
     wall_t = 3.0
     for name, s in (("front", 1), ("back", -1)):
         w = rect(iy1, oy - ot / 2, fz1, wz0)
-        # the back wall carries the hip yaw loop's clip, low over the yaw axis
-        clips = [clip_spot(w, (yaw_c[1], fz1), min_r=0)] if s == -1 else []
-        w = cut(
-            w,
-            lighten(w, keep=[disc(CLIP_PAD, c) for c in clips], pitch=14, rim=5),
-            *[disc(CLIP_HOLE, c) for c in clips],
-        )
+        w = cut(w, lighten(w, pitch=14, rim=5))
         out.append(
             made(
                 f"left_hip_pitch_{name}", L, "al7075", plate(w, "x", s * (24 - wall_t / 2), wall_t)
@@ -385,7 +381,8 @@ def parts() -> list[Part]:
     yaw_out = -cap_end - 1.0  # the floor's top face
     fl_t = 6.0
     tf_sk = rounded(union2(disc(124), rect(-32, 32, 12, ty0 + tt)))  # under the strips
-    t_clip = clip_spot(tf_sk, (0.0, 0.0), [disc(30), pads], min_r=40)
+    # the hip yaw loop's clip: behind and outboard, under the hip pitch box's outer wall clip
+    t_clip = clip_spot(tf_sk, (-30.0, 30.0), [disc(30), pads, disc(80)], min_r=0)
     tf_sk = cut(
         tf_sk,
         disc(30),
