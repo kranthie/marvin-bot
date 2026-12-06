@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-06: The shoulder roll loop's clip moved outboard; ties reach further
+
+**Decision.** The clip on the shoulder roll's front plate (`left_shoulder_roll_plate_clip` in `cad/arm.py`, shared by the shoulder roll and yaw loops) moves from low on the plate's inboard edge to low on its outboard edge. A tie that finds no mount within 12 mm may now reach up to 25 mm to a frame part or a motor's housing (`TIE_REACH_FAR` in `cad/wiring.py`), drawing the cable over to it.
+
+**Why.** From the inboard edge the shoulder roll loop ran along the shoulder flange's face and pressed on it at the bottom of the roll (−20°); of two placements tried, the outboard one keeps both the roll and the yaw loops clear through their ranges, so no loop needs a sleeve now (`SLEEVED` is empty). The further reach ties down spans that crossed open air between the boards with nothing within 12 mm.
+
+**Costs.** The roll and yaw loops run round the outboard side of the shoulder. Most of the extra ties are adhesive (the ties now: 14 straps and 21 zip ties, 2 push-in, 1 screw-on, 18 adhesive); five stretches still run 160-270 mm between holds. Magnets 96 (48 of 10 x 3 mm, 48 of 6 x 2 mm); the robot 41.66 kg with its shells, Lite 40.92 kg.
+
+**Alternatives.** The clip lower on the inboard edge (tried: the roll loop still rubs and needs all its length allowance); sleeving the roll loop.
+
 ## 2026-12-05: The hip yaw loop's clips moved to the leg's outer side
 
 **Decision.** The hip yaw loop is tied, on the hip pitch box, to a printed edge clip low on the back edge of its outer wall (`left_hip_yaw_clip` in `cad/leg.py`) instead of a push-in mount on the box's back wall, and on the thigh to a hole in the thigh floor behind and outboard of the yaw motor instead of behind it. The back wall loses its clip hole and pad.

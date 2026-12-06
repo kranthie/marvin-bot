@@ -125,7 +125,7 @@
     <collision><origin xyz="0 0 0.4"/><geometry><box size="0.08 0.05 0.43"/></geometry></collision>
   </link>
   <link name="torso_link">
-    <inertial><origin xyz="-0.00403549 0.00117001 0.234485"/><mass value="6.15507"/><inertia ixx="0.137435" ixy="-0.000354873" ixz="-0.0045076" iyy="0.102789" iyz="-5.7421e-05" izz="0.0557161"/></inertial>
+    <inertial><origin xyz="-0.00392584 0.00121936 0.23457"/><mass value="6.14534"/><inertia ixx="0.137285" ixy="-0.000332712" ixz="-0.00447004" iyy="0.10268" iyz="-3.62256e-05" izz="0.055589"/></inertial>
     <visual><origin xyz="0.01 0 0.1"/><geometry><box size="0.072 0.11 0.11"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><origin xyz="-0.068 0 0.07"/><geometry><box size="0.05 0.08 0.05"/></geometry><material name="body"><color rgba="0.19 0.20 0.23 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/torso_waist_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -226,7 +226,7 @@
     <collision><origin xyz="0.004 0 0.097"/><geometry><box size="0.15 0.164 0.12"/></geometry></collision>
   </link>
   <link name="left_shoulder_pitch_link">
-    <inertial><origin xyz="-0.00155299 0.0381793 -0.0193706"/><mass value="0.71428"/><inertia ixx="0.000714409" ixy="-2.54603e-06" ixz="-7.82016e-06" iyy="0.000671417" iyz="0.00010599" izz="0.000760148"/></inertial>
+    <inertial><origin xyz="-0.00154932 0.0381123 -0.0193929"/><mass value="0.71427"/><inertia ixx="0.000713284" ixy="-3.60431e-06" ixz="-8.53049e-06" iyy="0.00067074" iyz="0.000108026" izz="0.000759558"/></inertial>
     <visual><geometry><mesh filename="../meshes/left_shoulder_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_shoulder_flange.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_shoulder_roll_ring.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -238,7 +238,7 @@
     <visual><origin xyz="0 0.048 -0.025" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0285" length="0.0606"/></geometry><material name="RS10P"><color rgba="0.18 0.66 0.70 1"/></material></visual>
   </link>
   <link name="left_shoulder_roll_link">
-    <inertial><origin xyz="-0.00327384 -0.000143451 -0.0641549"/><mass value="0.75085"/><inertia ixx="0.00116499" ixy="-2.51311e-06" ixz="4.04117e-05" iyy="0.00138504" iyz="2.07364e-06" izz="0.000676979"/></inertial>
+    <inertial><origin xyz="-0.00332609 3.68848e-06 -0.0641913"/><mass value="0.7512"/><inertia ixx="0.00116553" ixy="2.28081e-06" ixz="3.936e-05" iyy="0.00138685" iyz="-2.27773e-06" izz="0.000677306"/></inertial>
     <visual><geometry><mesh filename="../meshes/left_shoulder_roll_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_shoulder_roll_plate.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_shoulder_roll_plate_clip.stl"/></geometry><material name="tpu"><color rgba="0.17 0.18 0.20 1"/></material></visual>
@@ -253,7 +253,7 @@
     <visual><origin xyz="0 0 -0.08" rpy="0 0 0"/><geometry><cylinder radius="0.0285" length="0.0606"/></geometry><material name="RS10P"><color rgba="0.18 0.66 0.70 1"/></material></visual>
   </link>
   <link name="left_upper_arm_link">
-    <inertial><origin xyz="-0.00289745 -0.000719514 -0.0966784"/><mass value="0.76413"/><inertia ixx="0.00130279" ixy="3.73714e-06" ixz="6.5863e-05" iyy="0.00125094" iyz="-6.14843e-05" izz="0.000619968"/></inertial>
+    <inertial><origin xyz="-0.00307142 -0.000617671 -0.0966973"/><mass value="0.76342"/><inertia ixx="0.00130173" ixy="1.08144e-05" ixz="7.27398e-05" iyy="0.00125113" iyz="-6.63682e-05" izz="0.000618358"/></inertial>
     <visual><geometry><mesh filename="../meshes/left_upper_arm_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_upper_arm_ring.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_upper_arm_strap.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -266,7 +266,7 @@
     <collision><origin xyz="0 0 -0.06"/><geometry><box size="0.08 0.08 0.14"/></geometry></collision>
   </link>
   <link name="left_forearm_link">
-    <inertial><origin xyz="-0.00439472 -0.00012729 -0.0828394"/><mass value="0.61699"/><inertia ixx="0.00211872" ixy="-2.10887e-05" ixz="7.04286e-05" iyy="0.00191359" iyz="1.90207e-05" izz="0.000585245"/></inertial>
+    <inertial><origin xyz="-0.00438285 -0.000127391 -0.0828439"/><mass value="0.61699"/><inertia ixx="0.00211857" ixy="-2.07356e-05" ixz="7.0177e-05" iyy="0.00191317" iyz="1.88857e-05" izz="0.000584977"/></inertial>
     <visual><geometry><mesh filename="../meshes/left_forearm_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_forearm_frame.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/left_wrist_bracket.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -305,7 +305,7 @@
     <collision><origin xyz="0.005 0 -0.101"/><geometry><box size="0.05 0.11 0.16"/></geometry></collision>
   </link>
   <link name="right_shoulder_pitch_link">
-    <inertial><origin xyz="-0.00155299 -0.0381793 -0.0193706"/><mass value="0.71428"/><inertia ixx="0.000714409" ixy="2.54603e-06" ixz="-7.82016e-06" iyy="0.000671417" iyz="-0.00010599" izz="0.000760148"/></inertial>
+    <inertial><origin xyz="-0.00154932 -0.0381123 -0.0193929"/><mass value="0.71427"/><inertia ixx="0.000713284" ixy="3.60431e-06" ixz="-8.53049e-06" iyy="0.00067074" iyz="-0.000108026" izz="0.000759558"/></inertial>
     <visual><geometry><mesh filename="../meshes/right_shoulder_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_shoulder_flange.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_shoulder_roll_ring.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -317,7 +317,7 @@
     <visual><origin xyz="0 -0.048 -0.025" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0285" length="0.0606"/></geometry><material name="RS10P"><color rgba="0.18 0.66 0.70 1"/></material></visual>
   </link>
   <link name="right_shoulder_roll_link">
-    <inertial><origin xyz="-0.00327384 0.000143451 -0.0641549"/><mass value="0.75085"/><inertia ixx="0.00116499" ixy="2.51311e-06" ixz="4.04117e-05" iyy="0.00138504" iyz="-2.07364e-06" izz="0.000676979"/></inertial>
+    <inertial><origin xyz="-0.00332609 -3.68848e-06 -0.0641913"/><mass value="0.7512"/><inertia ixx="0.00116553" ixy="-2.28081e-06" ixz="3.936e-05" iyy="0.00138685" iyz="2.27773e-06" izz="0.000677306"/></inertial>
     <visual><geometry><mesh filename="../meshes/right_shoulder_roll_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_shoulder_roll_plate.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_shoulder_roll_plate_clip.stl"/></geometry><material name="tpu"><color rgba="0.17 0.18 0.20 1"/></material></visual>
@@ -332,7 +332,7 @@
     <visual><origin xyz="0 0 -0.08" rpy="0 0 0"/><geometry><cylinder radius="0.0285" length="0.0606"/></geometry><material name="RS10P"><color rgba="0.18 0.66 0.70 1"/></material></visual>
   </link>
   <link name="right_upper_arm_link">
-    <inertial><origin xyz="-0.00289745 0.000719514 -0.0966784"/><mass value="0.76413"/><inertia ixx="0.00130279" ixy="-3.73714e-06" ixz="6.5863e-05" iyy="0.00125094" iyz="6.14843e-05" izz="0.000619968"/></inertial>
+    <inertial><origin xyz="-0.00307142 0.000617671 -0.0966973"/><mass value="0.76342"/><inertia ixx="0.00130173" ixy="-1.08144e-05" ixz="7.27398e-05" iyy="0.00125113" iyz="6.63682e-05" izz="0.000618358"/></inertial>
     <visual><geometry><mesh filename="../meshes/right_upper_arm_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_upper_arm_ring.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_upper_arm_strap.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
@@ -345,7 +345,7 @@
     <collision><origin xyz="0 0 -0.06"/><geometry><box size="0.08 0.08 0.14"/></geometry></collision>
   </link>
   <link name="right_forearm_link">
-    <inertial><origin xyz="-0.00439472 0.00012729 -0.0828394"/><mass value="0.61699"/><inertia ixx="0.00211872" ixy="2.10887e-05" ixz="7.04286e-05" iyy="0.00191359" iyz="-1.90207e-05" izz="0.000585245"/></inertial>
+    <inertial><origin xyz="-0.00438285 0.000127391 -0.0828439"/><mass value="0.61699"/><inertia ixx="0.00211857" ixy="2.07356e-05" ixz="7.0177e-05" iyy="0.00191317" iyz="-1.88857e-05" izz="0.000584977"/></inertial>
     <visual><geometry><mesh filename="../meshes/right_forearm_hub.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_forearm_frame.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>
     <visual><geometry><mesh filename="../meshes/right_wrist_bracket.stl"/></geometry><material name="al7075"><color rgba="0.72 0.74 0.77 1"/></material></visual>

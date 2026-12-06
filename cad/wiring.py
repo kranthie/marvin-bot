@@ -71,8 +71,9 @@ LOOP_SHIFTS = (-32.0, -16.0, 0.0, 16.0, 32.0)  # mm it may bow along the joint's
 LOOP_ROOM, LOOP_PULL = 40.0, 6.0  # mm a loop may stray from its arc; its cost's scale
 LOOP_SLACK = 2.0  # mm smoothing may move a loop's point (it keeps the shape chosen for it)
 LOOP_LIE = 40.0  # mm from a clip within which a loop may lie on the link that clip is on
-# loops no shape keeps clear through the joint's whole range: an abrasion sleeve where they rub
-SLEEVED = {"shoulder_roll": "on the shoulder flange, at the bottom of its range (-20 deg)"}
+# loops no shape keeps clear through the joint's whole range, {joint: where}: an abrasion sleeve
+# there (none today: the hip yaw and shoulder roll loops' clips were moved instead)
+SLEEVED: dict[str, str] = {}
 TIE_SLACK = 8.0  # mm a cable may ease off its clip's point (the tie's loop round it)
 PLUG = 15.0  # mm at each end of a cable where it meets its connector, not checked
 CLIP_HOLE_R = 3.25  # a push-in cable-tie mount's hole (cad/mounts.py CLIP_HOLE / 2)
@@ -80,6 +81,7 @@ TIE_PITCH = 100.0  # mm: the most a stretch runs between ties (its ends are held
 TIE_MERGE = 30.0  # mm: one tie holds a harness's cables where their ties would fall this close
 TIE_CLIP = 25.0  # mm: no tie this close to a joint's clip
 TIE_REACH = 12.0  # mm from the bundle's surface to the face a tie's mount sits on
+TIE_REACH_FAR = 25.0  # mm, where nothing is that close: the tie draws the cable over to the face
 # mm along the cable a tie may move to find a face
 TIE_SHIFTS = (0.0, 12.0, -12.0, 24.0, -24.0, 36.0, -36.0, 48.0, -48.0)
 TIE_THICK = (1.5, 6.0)  # mm: the plates a push-in mount fits (the BOM's mounts: 1-6 mm panels)
@@ -793,21 +795,21 @@ def place_ties(cables: dict) -> list[dict]:
             samples[name] = (np.asarray(pts), m.face_normals[fi])
         return samples[name]
 
-    def mount(link, p, r, strap="zip"):
+    def mount(link, p, r, strap="zip", reach=TIE_REACH):
         """The best mount for a tie on `link` at cable point p (world): the nearest face point
-        facing the cable within reach where a push-in mount fits (not for a hook-and-loop strap,
-        which is screwed down through its eyelet), else a tapped M3 hole in metal (a screw-on
-        mount, or the strap's screw), else the nearest facing point of a made part or a motor's
-        housing (an adhesive mount and a zip tie)."""
+        facing the cable within `reach` where a push-in mount fits (not for a hook-and-loop
+        strap, which is screwed down through its eyelet), else a tapped M3 hole in metal (a
+        screw-on mount, or the strap's screw), else the nearest facing point of a made part or a
+        motor's housing (an adhesive mount and a zip tie)."""
         push, glue = [], []
         for name, proc, m in meshes.get(link, []):
             lo, hi = m.bounds
-            if np.any(p < lo - r - TIE_REACH - 5) or np.any(p > hi + r + TIE_REACH + 5):
+            if np.any(p < lo - r - reach - 5) or np.any(p > hi + r + reach + 5):
                 continue
             pts, nrm = surface(name, m)
             d = p - pts
             dist = np.linalg.norm(d, axis=1)
-            ok = (dist <= r + TIE_REACH) & (np.einsum("ij,ij->i", d, nrm) > 0.7 * dist)
+            ok = (dist <= r + reach) & (np.einsum("ij,ij->i", d, nrm) > 0.7 * dist)
             if proc not in (*MOUNTED, "motor"):
                 continue  # not on the electronics or bought parts
             for i in np.nonzero(ok)[0]:
@@ -872,6 +874,8 @@ def place_ties(cables: dict) -> list[dict]:
                             break  # a tie already holds the harness here
                         m = mount(run["link"], p, r, strap)
                         last = shift == shifts[-1]
+                        if m is None and last:  # nothing near: draw the cable over to a face
+                            m = mount(run["link"], p, r, strap, TIE_REACH_FAR)
                         if m is None or (m[0] == "adhesive" and not last):
                             if m is None and last:
                                 print(f"  no mount for a tie on {run['link']} at {np.round(p)}")

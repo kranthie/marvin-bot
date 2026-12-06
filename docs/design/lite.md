@@ -21,7 +21,7 @@ Status: design pass 1 in code-CAD and simulation. None of it is built or tested.
 | Base | 0.55 m across, shell 22–185 mm above the floor |
 | Wheels | four 152 mm double omni wheels in an X at 45°, 135°, 225° and 315°, each driven directly by an RS00 |
 | Column | LINAK DL6, 560 mm retracted, used over 450 mm of its 650 mm stroke, 38 mm/s; its 177 × 97 mm motor housing on top, overhanging to the back |
-| Mass | 40.03 kg bare, 40.93 kg with the shells (the base 20.4 kg of it, including the column's outer profile) |
+| Mass | 40.03 kg bare, 40.92 kg with the shells (the base 20.4 kg of it, including the column's outer profile) |
 | Battery | Max's 13S3P pack, split into two bricks in series at the base's sides |
 | Motors | 20: Max's 15 upper-body joints (3 RS03, 6 RS10P, 2 RS00, 4 STS3250) and 4 RS00 wheels, plus the column |
 

@@ -393,7 +393,8 @@ def parts() -> list[Part]:
         - bprism(zh, "x", *_x(face - 1, face + fb + 1))
     )
     out.append(made("left_shoulder_roll_plate", L, "al7075", front))
-    # the shoulder roll and yaw loops' harness clip, on the front plate's outer edge
+    # the shoulder roll and yaw loops' harness clip, low on the front plate's outboard edge, so the
+    # roll loop keeps off the shoulder flange through the roll's range (cad/wiring.py --sweep)
     out.append(
         edge_clip(
             "left_shoulder_roll_plate_clip",
@@ -402,7 +403,7 @@ def parts() -> list[Part]:
             RS * (face + fb / 2),
             fb,
             front_sk,
-            (-60, top_z0 + 10),
+            (60, top_z0 + 10),
         )
     )
     yxy = (ym[0], ym[1])
