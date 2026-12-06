@@ -90,9 +90,8 @@ v12 were not trained from scratch: each run resumed the previous one (`--checkpo
 previous run's `model_*.pt`) after a change to the rewards or the model, as the results table below
 records (flat v10: about 10,000 iterations in all; rough v12: about 16,000), and each stage's task
 config is in the git history at that date. Training from scratch with the current config has not
-been tried yet. Both were trained on the current model (40.06 kg bare). The clips in the README
-replay flat v9 and rough v9 with `check_policy.py --render`; they have not been re-rendered with
-the new policies.
+been tried yet. Both were trained on the current model (40.06 kg bare). The clips below replay
+them with `check_policy.py --render` on the current model.
 
 ## Lite's reach task
 
@@ -139,7 +138,7 @@ Results (2026-12-06, on the current model; RTX PRO 6000 Blackwell, Newton):
 
 ## Results
 
-| Flat v9 in MuJoCo | Rough v9 on 15 cm stairs |
+| Flat v10 in MuJoCo | Rough v12 on 15 cm stairs |
 |---|---|
 | ![Flat-ground policy](../../docs/media/flat_walk.webp) | ![Stair policy](../../docs/media/stairs_15cm.webp) |
 
