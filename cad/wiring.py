@@ -7,8 +7,10 @@ and the plate it is tied to either side of each one); this places it. Each cable
 - from its start (a power board, the limb's bulkhead, or the last motor's driver cap) to the clip
   on the near side of the first joint it crosses: the push-in mount's hole in a plate (found in
   the plate's B-rep), or a printed edge clip;
-- round the joint as a service loop, an arc about the joint's axis from that clip to the one on
-  the far side, the way cad/covers.py's `loop_rooms` leaves room for it in the shells;
+- round the joint as a service loop to the clip on the far side: of a family of arcs about the
+  joint's axis, bowed out and along it (`loop_shape`), each routed through the free air near it,
+  the one that stays clear of both links' parts as the joint winds it through its whole range
+  (`Twist`), within the joint's service-loop length; the shells give it room wherever it swings;
 - and so on to its end (the next motor's driver cap).
 
 Each stretch on one link is routed on a voxel grid (GRID) of the robot at zero: through the air
@@ -17,17 +19,19 @@ NEAR of its own link's parts so the cable lies on the frame rather than across a
 with no way so close is let out to 2 and then 4 times NEAR), then pulled straight wherever a
 straight line keeps to the free voxels.
 
-Next to each connector a cable is held by a hook-and-loop strap (`place_ties`), screwed down
-through its eyelet, so a motor or a limb comes free without cutting a tie; between those and
-its clips each stretch is tied down at most TIE_PITCH apart by zip ties: on a push-in
+Next to each connector a cable is held by a hook-and-loop strap (`place_ties`), its eyelet
+screwed into a tapped M3 hole, so a motor or a limb comes free without cutting a tie; between
+those and its clips each stretch is tied down at most TIE_PITCH apart by zip ties: on a push-in
 cable-tie mount in a hole drilled in a plate of its link (a flat, solid TIE_PAD pad in a plate
 TIE_THICK thick, facing the cable within TIE_REACH), or a screw-on mount in a tapped M3 hole in
-thicker metal (`drilled` cuts the holes), or where neither fits, a self-adhesive mount on the
-nearest face (a motor's housing, a thin or narrow part).
+metal at least SCREW_MIN thick (`drilled` cuts the holes), or where neither fits, a
+self-adhesive mount on the nearest face (a motor's housing, a thin or narrow part). Every tie
+keeps TIE_GAP from the other links' parts, and the shells give it room.
 
 The routes and ties are written to description/harness_routes.yaml (in their links' frames, mm)
-by `python -m cad.wiring`, which takes a few minutes (`--ties` places the ties again on the routes
-as they are); `parts()` draws them from that file.
+by `python -m cad.wiring`, which takes about 20 minutes (`--ties` places the ties again on the
+routes as they are); `parts()` draws them from that file. `--check` checks the routes against
+the parts and the shells at zero, `--sweep` the loops through their joints' ranges.
 """
 
 from __future__ import annotations
@@ -60,8 +64,18 @@ LOOP_STEP = 6.0  # degrees between a service loop's points
 ROOM_GAP = 1.5  # mm round a cable where a shell is cut for it
 SHELL_COST = 40.0  # a step's cost where it would cut into a shell, against 1 inside them
 OUTSIDE_COST = 6.0  # a step's cost out in the open (outside every shell's hull), against 1
-LOOP_ROOM, LOOP_PULL = 40.0, 6.0  # mm a loop may stray from its arc; its cost's scale
 SMOOTH_STEP, SMOOTH_PASSES = 3.0, 60  # mm between points while smoothing; how many passes
+SWEEP_STEPS = 13  # angles a service loop is checked at, end to end of its joint's range
+LOOP_BULGES = (0.0, 16.0, 32.0, 48.0)  # mm a loop may bow out from its arc, at its middle
+LOOP_SHIFTS = (-32.0, -16.0, 0.0, 16.0, 32.0)  # mm it may bow along the joint's axis
+LOOP_ROOM, LOOP_PULL = 40.0, 6.0  # mm a loop may stray from its arc; its cost's scale
+LOOP_SLACK = 2.0  # mm smoothing may move a loop's point (it keeps the shape chosen for it)
+LOOP_LIE = 40.0  # mm from a clip within which a loop may lie on the link that clip is on
+# loops no shape keeps clear through the joint's whole range: an abrasion sleeve where they rub
+SLEEVED = {
+    "hip_yaw": "on the hip pitch box's inner plate, beyond +-45 deg of yaw",
+    "shoulder_roll": "on the shoulder flange, at the bottom of its range (-20 deg)",
+}
 TIE_SLACK = 8.0  # mm a cable may ease off its clip's point (the tie's loop round it)
 PLUG = 15.0  # mm at each end of a cable where it meets its connector, not checked
 CLIP_HOLE_R = 3.25  # a push-in cable-tie mount's hole (cad/mounts.py CLIP_HOLE / 2)
@@ -74,10 +88,11 @@ TIE_SHIFTS = (0.0, 12.0, -12.0, 24.0, -24.0, 36.0, -36.0, 48.0, -48.0)
 TIE_THICK = (1.5, 6.0)  # mm: the plates a push-in mount fits (the BOM's mounts: 1-6 mm panels)
 TIE_PAD = 14.0  # mm: the solid, flat pad round a push-in mount's hole (cad/mounts.py CLIP_PAD)
 MOUNTED = ("cnc", "service", "print")  # parts a push-in mount's hole may be drilled in
-SCREW = (2.5, 6.0, 12.0)  # a screw-on mount's M3 tapped hole: tap drill, depth; its flat pad
+SCREW = (2.5, 6.0, 12.0)  # an M3 tapped hole (a screw-on mount, a strap): tap drill, depth, pad
+SCREW_MIN = 3.0  # mm of metal a tapped hole needs (through a plate thinner than SCREW's depth)
+TIE_GAP = 3.0  # mm a tie keeps from every other link's parts (they move past it)
 TAPPED = ("cnc", "service")  # parts a screw-on mount's hole may be tapped in (metal)
 SERVICE_AT = 40.0  # mm from a connector along its cable: a hook-and-loop strap, not a zip tie
-BOLT = 3.4  # a hook-and-loop strap's eyelet screw: its M3 clearance hole through a thin plate
 EQUIPMENT = ("compute", "battery", "keep_alive", "electronics")  # skeleton boxes in the way
 
 
@@ -181,33 +196,33 @@ def segments(data: dict) -> list[dict]:
     return out
 
 
-def bare_shells() -> list:
-    """The body shells at zero (world mm) as cad/covers.py draws them before the harness's rooms
-    and the magnets: what the routes keep inside of."""
+def bare_shells() -> dict[str, list]:
+    """Each link's body shells at zero (world mm) as cad/covers.py draws them before the
+    harness's rooms and the magnets: what the routes keep inside of."""
     from . import covers  # noqa: PLC0415
 
     origin, _ = frames()
-    out = []
+    out: dict[str, list] = {}
     for p in covers.parts(harness=False):
         for q in (p, p.mirrored()) if p.name.startswith("left_") else (p,):
             g = q.solid.to_mesh()
             m = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts))
             m.apply_translation(origin[q.link])
-            out.append(m)
+            out.setdefault(q.link, []).append(m)
     return out
 
 
-def shell_meshes() -> list:
-    """The body shells at zero (world mm), as built."""
+def shell_meshes() -> dict[str, list]:
+    """Each link's body shells at zero (world mm), as built."""
     origin, _ = frames()
     cad = yaml.safe_load((ROOT / "description" / "cad_model.yaml").read_text())
-    out = []
+    out: dict[str, list] = {}
     for name, p in cad.items():
         if p["process"] == "cover":
             m = trimesh.load(ROOT / "description" / "meshes" / f"{name}.stl", force="mesh")
             m.apply_scale(1000.0)
             m.apply_translation(origin[p["link"]])
-            out.append(m)
+            out.setdefault(p["link"], []).append(m)
     return out
 
 
@@ -216,7 +231,7 @@ class Grid:
     nearest part (`parts`) and the nearest shell (`shells`), and the voxels under a shell
     (`inside`: within one's convex hull)."""
 
-    def __init__(self, bodies: dict[str, list], shells: list):
+    def __init__(self, bodies: dict[str, list], shells: dict[str, list]):
         allv = np.vstack([m.bounds for ms in bodies.values() for m in ms])
         self.o = allv.min(0) - 40.0
         self.shape = tuple(int(x) for x in np.ceil((allv.max(0) + 40.0 - self.o) / GRID))
@@ -225,11 +240,14 @@ class Grid:
         for o in self.occ.values():
             every |= o
         self.parts = (ndimage.distance_transform_edt(~every) * GRID).astype(np.float32)
-        self.shells = (ndimage.distance_transform_edt(~self.raster(shells)) * GRID).astype(
+        every = [m for ms in shells.values() for m in ms]
+        self.shells = (ndimage.distance_transform_edt(~self.raster(every)) * GRID).astype(
             np.float32
         )
         # under the shells: inside any shell's convex hull
-        self.inside = self.raster([m.convex_hull for m in shells]) if shells else None
+        self.inside = self.raster([m.convex_hull for m in every]) if every else None
+        self.shell_meshes = shells
+        self._shell: dict[str, np.ndarray] = {}
         self._near: dict[str, np.ndarray] = {}
 
     def idx(self, p) -> tuple[int, int, int]:
@@ -251,6 +269,13 @@ class Grid:
             sub[tuple((i - lo).T)] = True
             out[lo[0] : hi[0], lo[1] : hi[1], lo[2] : hi[2]] |= ndimage.binary_fill_holes(sub)
         return out
+
+    def shell(self, link: str) -> np.ndarray:
+        """Each voxel's distance to `link`'s shells (mm)."""
+        if link not in self._shell:
+            occ = self.raster(self.shell_meshes.get(link, []))
+            self._shell[link] = (ndimage.distance_transform_edt(~occ) * GRID).astype(np.float32)
+        return self._shell[link]
 
     def near(self, link: str) -> np.ndarray:
         """Each voxel's distance to `link`'s solids (mm)."""
@@ -364,10 +389,13 @@ def stretch(g: Grid, link: str, p, q, radius: float) -> list[np.ndarray]:
     raise RuntimeError(f"no way on {link} from {np.round(p, 1)} to {np.round(q, 1)}")
 
 
-def loop(joint: dict, centre, p, q) -> list[np.ndarray]:
+def loop(
+    joint: dict, centre, p, q, bulge: float = 0.0, shift: float = 0.0, longer: bool = False
+) -> list[np.ndarray]:
     """A service loop round `joint`'s axis (through `centre`) from p to q (world mm): an arc,
-    its radius and its place along the axis eased from p's to q's; the shorter way round, or
-    behind the axis when the two ways are near equal (cad/covers.py loop_rooms)."""
+    its radius and its place along the axis eased from p's to q's, bowed out from the axis by
+    `bulge` and along it by `shift` at its middle; the shorter way round, or behind the axis when
+    the two ways are near equal (cad/covers.py loop_rooms), or the other way (`longer`)."""
     ax = np.asarray(joint["axis"], float)
     ax /= np.linalg.norm(ax)
     u = np.cross(ax, [0.0, 0.0, 1.0] if abs(ax[2]) < 0.9 else [1.0, 0.0, 0.0])
@@ -390,44 +418,173 @@ def loop(joint: dict, centre, p, q) -> list[np.ndarray]:
         mid = t0 + span / 2
         if np.cos(mid - rear) < 0:
             span = span - np.sign(span) * 2 * np.pi
+    if longer:
+        span = span - np.sign(span) * 2 * np.pi
     n = max(2, int(np.ceil(abs(np.degrees(span)) / LOOP_STEP)))
     out = []
     for s in np.linspace(0.0, 1.0, n + 1):
-        t, r, a = t0 + span * s, r0 + (r1 - r0) * s, a0 + (a1 - a0) * s
+        bow = np.sin(np.pi * s)
+        t, r, a = t0 + span * s, r0 + (r1 - r0) * s + bulge * bow, a0 + (a1 - a0) * s + shift * bow
         out.append(centre + a * ax + r * (np.cos(t) * u + np.sin(t) * v))
     return out
 
 
-def loop_route(g: Grid, joint: dict, centre, p, q, radius: float) -> list[np.ndarray]:
-    """A service loop from p to q through the free air near the arc `loop` draws (each voxel's
-    cost growing with its distance from the arc), so it bends round what is in the way; it may
-    stray LOOP_ROOM from the arc, or 2 and then 4 times that where nothing closer is free."""
-    arc = np.array(loop(joint, centre, p, q))
+class Twist:
+    """Service loops wound through their joints' ranges against the robot at zero (`g`, with
+    each link's shells): at each of SWEEP_STEPS angles, and at zero, the loop's point at the
+    child link's clip turns with the joint, the points between by their share of the way along
+    it, the parent's clip's not at all."""
+
+    def __init__(self, g: Grid):
+        self.g = g
+        self.origin, self.joints = frames()
+        robot = yaml.safe_load((ROOT / "description" / "robot.yaml").read_text())
+        self.ranges = {j["name"]: j["range"] for j in bu.expand(robot["joints"])}
+        self._below: dict[str, set] = {}
+
+    def subtree(self, link: str) -> set:
+        """`link` and every link it carries."""
+        if link not in self._below:
+            self._below[link] = {link}
+            for j in self.joints.values():
+                if j["parent"] == link:
+                    self._below[link] |= self.subtree(j["child"])
+        return self._below[link]
+
+    def allowance(self, jn: str) -> float:
+        """The joint's service-loop length in electrical/harness.yaml (mm)."""
+        lo, hi = self.ranges[jn]
+        return float(np.radians(hi - lo) * bh.loop_radius(jn) * 1000)
+
+    def wind(self, jn: str, pts, r: float) -> tuple:
+        """(closest a point away from the clips (TIE_CLIP) comes to a part of either link, mm,
+        but for the link a clip is on within LOOP_LIE of that clip, where the loop lies on it;
+        that link; at what angle, degrees; the most length the loop needs beyond its own, mm)
+        for loop `pts` (world mm) from the parent's clip to the child's. The shells give the
+        loop room wherever it swings (`swept`), so only the parts count."""
+        j, g = self.joints[jn], self.g
+        ax = np.asarray(j["axis"], float) / np.linalg.norm(j["axis"])
+        c = self.origin[j["child"]]
+        pts = np.asarray(pts, float)
+        seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+        share = np.concatenate([[0.0], np.cumsum(seg)]) / max(seg.sum(), 1e-9)
+        to_parent = np.linalg.norm(pts - pts[0], axis=1)
+        to_child = np.linalg.norm(pts - pts[-1], axis=1)
+        idx = np.nonzero(np.minimum(to_parent, to_child) >= TIE_CLIP)[0]
+        # near its clip a loop lies on the link the clip is on
+        lies = {j["parent"]: to_parent[idx] < LOOP_LIE, j["child"]: to_child[idx] < LOOP_LIE}
+        moving = self.subtree(j["child"])
+        lo, hi = self.ranges[jn]
+        worst, need = (np.inf, None, 0), 0.0
+        for q in sorted({*np.radians(np.linspace(lo, hi, SWEEP_STEPS)), 0.0}):
+            x = _turn(pts, ax, c, share * q)
+            back = _turn(x, ax, c, np.full(len(x), -q))  # in the child link's zero pose
+            need = max(need, float(np.linalg.norm(np.diff(x, axis=0), axis=1).sum() - seg.sum()))
+            for lk in (j["parent"], j["child"]):
+                y = back[idx] if lk in moving else x[idx]
+                k = tuple(
+                    np.clip(np.floor((y - g.o) / GRID).astype(int), 0, np.array(g.shape) - 1).T
+                )
+                d = np.where(lies[lk], np.inf, g.near(lk)[k]) if len(idx) else np.array([np.inf])
+                if d.size and float(d.min()) < worst[0]:
+                    worst = (float(d.min()), lk, round(float(np.degrees(q))))
+        return worst[0], worst[1], worst[2], need
+
+
+def swept(jn: str, pts, origin: dict, joints: dict, ranges: dict) -> dict[str, list]:
+    """The positions a loop (`pts`, world mm, from the parent's clip to the child's) takes as its
+    joint winds it through its range (`Twist`), each in the frame of the parent link and of the
+    child link: {link: [points (world mm at zero), ...]}."""
+    j = joints[jn]
+    ax = np.asarray(j["axis"], float) / np.linalg.norm(j["axis"])
+    c = origin[j["child"]]
+    pts = np.asarray(pts, float)
+    seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    share = np.concatenate([[0.0], np.cumsum(seg)]) / max(seg.sum(), 1e-9)
+    lo, hi = ranges[jn]
+    out: dict[str, list] = {j["parent"]: [], j["child"]: []}
+    for q in np.radians(np.linspace(lo, hi, SWEEP_STEPS)):
+        x = _turn(pts, ax, c, share * q)
+        out[j["parent"]].append(x)
+        out[j["child"]].append(_turn(x, ax, c, np.full(len(x), -q)))
+    return out
+
+
+def _turn(x, ax, c, a):
+    """Points x turned by angle a (radians, one per point) about axis ax through c."""
+    v = x - c
+    cos, sin = np.cos(a)[:, None], np.sin(a)[:, None]
+    return c + v * cos + np.cross(ax, v) * sin + ((1 - cos[:, 0]) * (v @ ax))[:, None] * ax
+
+
+def guided(g: Grid, arc, p, q, radius: float):
+    """A loop from p to q through the free air near `arc` (each voxel's cost growing with its
+    distance from it, and more under a shell or out in the open, as the stretches are routed),
+    straying at most LOOP_ROOM from it: its points, or None where nothing is free."""
+    arc = np.asarray(arc)
     dense = []
     for a, b in zip(arc, arc[1:], strict=False):
         n = max(1, int(np.ceil(np.linalg.norm(b - a) / 2.0)))
         dense += [a + (b - a) * t for t in np.linspace(0, 1, n, endpoint=False)]
-    tree = cKDTree(np.array(dense + [arc[-1]]))
-    for room in (LOOP_ROOM, 2 * LOOP_ROOM, 4 * LOOP_ROOM):
-        lo = np.maximum(np.array(g.idx(arc.min(0) - room)), 0)
-        hi = np.minimum(np.array(g.idx(arc.max(0) + room)) + 1, g.shape)
-        box = tuple(slice(a, b) for a, b in zip(lo, hi, strict=True))
-        free = np.zeros(g.shape, bool)
-        free[box] = g.parts[box] >= radius + CLEAR
-        cost = np.full(g.shape, np.inf, np.float32)
-        d, _ = tree.query(g.pt(np.indices(hi - lo).reshape(3, -1).T + lo))
-        zone = g.shells[box] < radius + CLEAR
-        cost[box] = (
-            (1.0 + d / LOOP_PULL).reshape(hi - lo)
-            * np.where(zone, SHELL_COST, 1.0)
-            * np.where(g.inside[box], 1.0, OUTSIDE_COST)
-        )
-        try:
-            vox = astar(free, cost, snap(free, g, p), snap(free, g, q))
-        except RuntimeError:
-            continue
-        return [g.pt(v) for v in vox]
-    print("    no free way for a service loop: drawn as its arc", flush=True)
+    lo = np.maximum(np.array(g.idx(arc.min(0) - LOOP_ROOM)), 0)
+    hi = np.minimum(np.array(g.idx(arc.max(0) + LOOP_ROOM)) + 1, g.shape)
+    box = tuple(slice(a, b) for a, b in zip(lo, hi, strict=True))
+    free = np.zeros(g.shape, bool)
+    free[box] = g.parts[box] >= radius + CLEAR
+    d, _ = cKDTree(np.array(dense + [arc[-1]])).query(
+        g.pt(np.indices(hi - lo).reshape(3, -1).T + lo)
+    )
+    cost = np.full(g.shape, np.inf, np.float32)
+    cost[box] = (
+        (1.0 + d / LOOP_PULL).reshape(hi - lo)
+        * np.where(g.shells[box] < radius + CLEAR, SHELL_COST, 1.0)
+        * np.where(g.inside[box], 1.0, OUTSIDE_COST)
+    )
+    try:
+        vox = astar(free, cost, snap(free, g, p), snap(free, g, q))
+    except RuntimeError:
+        return None
+    return [np.asarray(p, float)] + [g.pt(v) for v in vox[1:-1]] + [np.asarray(q, float)]
+
+
+def loop_shape(tw: Twist, jn: str, centre, p, q, r: float, child_last: bool) -> list[np.ndarray]:
+    """The service loop from p to q (world mm): for each arc `loop` draws, bowed by each of
+    LOOP_BULGES and LOOP_SHIFTS either way round, a loop routed through the free air near it
+    (`guided`); of those, the one that stays clear (to the grid's accuracy) of both links' parts
+    and shells as the joint winds it through its range (`Twist`), within its length allowance
+    where one can be, and costs least (its length, more under a shell or out in the open); where
+    none stays clear, the one that comes least close."""
+    g, j = tw.g, tw.joints[jn]
+    allow = tw.allowance(jn)
+    best = None
+    for longer in (False, True):
+        for bulge in LOOP_BULGES:
+            for shift in LOOP_SHIFTS:
+                way = guided(g, loop(j, centre, p, q, bulge, shift, longer), p, q, r)
+                if way is None:
+                    continue
+                arc = np.array(way)
+                worst, _, _, need = tw.wind(jn, arc if child_last else arc[::-1], r)
+                seg = np.linalg.norm(np.diff(arc, axis=0), axis=1)
+                mid = (arc[1:] + arc[:-1]) / 2
+                weight = [
+                    (SHELL_COST if g.shells[g.idx(x)] < r + CLEAR else 1.0)
+                    * (1.0 if g.inside[g.idx(x)] else OUTSIDE_COST)
+                    for x in mid
+                ]
+                rubs = worst < r - GRID / 2
+                key = (rubs, need > allow, -worst if rubs else float(seg @ weight))
+                if best is None or key < best[0]:
+                    best = (key, arc, worst, need)
+    if best is None:
+        print(f"    {jn}: no loop clear of the parts at zero: drawn as its arc", flush=True)
+        return loop(j, centre, p, q)
+    _, arc, worst, need = best
+    print(
+        f"    {jn}: loop {'clear' if worst >= r - GRID / 2 else 'RUBS'} ({worst:.0f} mm),"
+        f" needs {need:.0f} of {allow:.0f} mm",
+        flush=True,
+    )
     return list(arc)
 
 
@@ -443,6 +600,7 @@ def route(only: str | None = None) -> dict:
     print("building the grid", flush=True)
     bodies = solids()
     g = Grid(bodies, bare_shells())
+    tw = Twist(g)
     clips = clip_points()
     motors = {m["name"]: m for m in bu.motor_placements()}
     cad = yaml.safe_load((ROOT / "description" / "cad_model.yaml").read_text())
@@ -493,6 +651,7 @@ def route(only: str | None = None) -> dict:
         first = todo[0][2] if todo and todo[0][0] == "via" else todo[0][2][0] if todo else end
         link, here = place(s["frm"], first)
         pieces = []  # (link the points are drawn on, joint or None, points)
+        starts = {}  # each loop's piece: the clip it starts from, the parent's or the child's
         for what, key, val in todo:
             if what == "via":
                 pts = stretch(g, link, here, val, radius)
@@ -505,8 +664,11 @@ def route(only: str | None = None) -> dict:
             pieces.append((link, None, pts))
             far = (g.parts >= radius + CLEAR) & (g.shells >= radius + CLEAR)
             far &= g.near(nxt) <= radius + NEAR
-            arc = loop_route(g, j, centre, pts[-1], g.pt(snap(far, g, b)), radius)
+            arc = loop_shape(
+                tw, key, centre, pts[-1], g.pt(snap(far, g, b)), radius, nxt == j["child"]
+            )
             pieces.append((j["parent"], key, arc))
+            starts[len(pieces) - 1] = "parent" if nxt == j["child"] else "child"
             link, here = nxt, arc[-1]
         end_link, end = place(s["to"], here)
         assert link == end_link, (s, link, end_link)
@@ -529,8 +691,13 @@ def route(only: str | None = None) -> dict:
                     if jn is None
                 ],
                 "loops": [
-                    {"joint": jn, "link": lk, "points": [_r(q - origin[lk]) for q in pts]}
-                    for lk, jn, pts in pieces
+                    {
+                        "joint": jn,
+                        "link": lk,
+                        "from": starts[k],
+                        "points": [_r(q - origin[lk]) for q in pts],
+                    }
+                    for k, (lk, jn, pts) in enumerate(pieces)
                     if jn is not None
                 ],
             }
@@ -583,6 +750,14 @@ def place_ties(cables: dict) -> list[dict]:
     origin, _ = frames()
     meshes = part_meshes()
     procs = {name: proc for ms in meshes.values() for name, proc, _ in ms}
+    g = Grid(solids(), {})
+
+    def clear(t, link) -> bool:
+        """The tie as drawn keeps TIE_GAP from every other link's parts."""
+        m = tie_solid(t).to_mesh()
+        pts = np.asarray(m.vert_properties)[:, :3] + origin[link]
+        return all(g.near(lk)[g.idx(p)] >= TIE_GAP for p in pts[::3] for lk in g.occ if lk != link)
+
     clips = [c for pts in clip_points().values() for c in pts]
     tris = {}
 
@@ -593,8 +768,8 @@ def place_ties(cables: dict) -> list[dict]:
 
     def fits(name, m, q, n, kind) -> bool:
         """A mount's hole fits at q (normal n) on part m: a flat, solid pad, and for a push-in
-        mount or a strap's bolt a plate TIE_THICK thick, for a screw (a screw-on mount, or a
-        strap's screw tapped in) SCREW's depth of metal under it."""
+        mount a plate TIE_THICK thick, for a tapped screw (a screw-on mount, or a strap's eyelet
+        screw) SCREW_MIN of metal under it."""
         u = np.cross(n, [0.0, 0.0, 1.0] if abs(n[2]) < 0.9 else [1.0, 0.0, 0.0])
         u /= np.linalg.norm(u)
         v = np.cross(n, u)
@@ -607,9 +782,9 @@ def place_ties(cables: dict) -> list[dict]:
         if not np.isfinite(top).all():
             return False  # a window, an edge or a step under the pad
         back, _ = _ray_hits(np.array(ring) - n * 0.05, np.tile(-n, (len(ring), 1)), tri, 30.0)
-        if kind in ("push-in", "bolt"):
+        if kind == "push-in":
             return bool((back >= TIE_THICK[0]).all() and (back <= TIE_THICK[1]).all())
-        return bool(back[0] >= SCREW[1] + 1.0 and (back >= 3.0).all())
+        return bool((back >= SCREW_MIN).all())
 
     samples = {}
 
@@ -623,10 +798,10 @@ def place_ties(cables: dict) -> list[dict]:
 
     def mount(link, p, r, strap="zip"):
         """The best mount for a tie on `link` at cable point p (world): the nearest face point
-        facing the cable within reach where a push-in mount fits (for a hook-and-loop strap, its
-        eyelet bolted through), else a screw tapped into metal (a screw-on mount, or the strap's
-        eyelet screwed down), else the nearest facing point of a made part or a motor's housing
-        (an adhesive mount and a zip tie)."""
+        facing the cable within reach where a push-in mount fits (not for a hook-and-loop strap,
+        which is screwed down through its eyelet), else a tapped M3 hole in metal (a screw-on
+        mount, or the strap's screw), else the nearest facing point of a made part or a motor's
+        housing (an adhesive mount and a zip tie)."""
         push, glue = [], []
         for name, proc, m in meshes.get(link, []):
             lo, hi = m.bounds
@@ -643,10 +818,9 @@ def place_ties(cables: dict) -> list[dict]:
                     (float(dist[i]), name, m, pts[i], nrm[i])
                 )
         push.sort(key=lambda x: x[0])
-        first = "bolt" if strap == "hook-and-loop" else "push-in"  # an eyelet strap is screwed
-        for _, name, m, q, n in push[:40]:
-            if fits(name, m, q, n, first):
-                return first, name, q, n
+        for _, name, m, q, n in push[:40] if strap == "zip" else []:
+            if fits(name, m, q, n, "push-in"):
+                return "push-in", name, q, n
         for _, name, m, q, n in push[:40]:
             if procs[name] in TAPPED and fits(name, m, q, n, "screw"):
                 return "screw", name, q, n
@@ -708,19 +882,20 @@ def place_ties(cables: dict) -> list[dict]:
                                 continue
                         kind, name, q, nrm = m
                         o = origin[run["link"]]
-                        out.append(
-                            {
-                                "harness": h,
-                                "link": run["link"],
-                                "part": name,
-                                "kind": kind,
-                                "strap": "zip" if kind == "adhesive" else strap,
-                                "at": _r(q - o),
-                                "normal": [round(float(x), 4) for x in nrm],
-                                "cable": _r(p - o),
-                                "d": c["d"],
-                            }
-                        )
+                        tie = {
+                            "harness": h,
+                            "link": run["link"],
+                            "part": name,
+                            "kind": kind,
+                            "strap": "zip" if kind == "adhesive" else strap,
+                            "at": _r(q - o),
+                            "normal": [round(float(x), 4) for x in nrm],
+                            "cable": _r(p - o),
+                            "d": c["d"],
+                        }
+                        if not clear(tie, run["link"]):
+                            continue  # in the way of the next link
+                        out.append(tie)
                         taken.append((run["link"], p))
                         break
     cad = yaml.safe_load((ROOT / "description" / "cad_model.yaml").read_text())
@@ -759,7 +934,7 @@ def drilled(made: list) -> list:
 
     holes: dict[str, list] = {}
     for t in load()[1]:
-        if t["kind"] in ("push-in", "screw", "bolt"):
+        if t["kind"] in ("push-in", "screw"):
             holes.setdefault(t["part"], []).append(
                 (np.array(t["at"]), np.array(t["normal"]), t["kind"])
             )
@@ -769,9 +944,8 @@ def drilled(made: list) -> list:
             out.append(p)
             continue
         hs = holes[p.name]
-        # a push-in mount's hole and a strap's bolt hole right through; a screw's tapped M3
-        size = {"push-in": CLIP_HOLE, "bolt": BOLT}
-        cut = [(size[k], TIE_THICK[1] + 2) if k in size else (SCREW[0], SCREW[1]) for _, _, k in hs]
+        # a push-in mount's hole right through; a screw's tapped M3 (through a thin plate)
+        cut = [(CLIP_HOLE, TIE_THICK[1] + 2) if k == "push-in" else SCREW[:2] for _, _, k in hs]
         solid = p.solid - union(
             *[_along(d, -depth, 1.0, q, n) for (q, n, _), (d, depth) in zip(hs, cut, strict=True)]
         )
@@ -785,7 +959,6 @@ def drilled(made: list) -> list:
         kinds = [k for _, _, k in hs]
         words = {
             "push-in": f"harness tie hole {CLIP_HOLE:g} mm",
-            "bolt": f"harness strap hole {BOLT:g} mm",
             "screw": "M3 tapped harness tie hole",
         }
         note = ", ".join(
@@ -812,7 +985,7 @@ def mirror(c: dict) -> dict:
         to=name(c["to"]),
         runs=[{"link": name(r["link"]), "points": pts(r["points"])} for r in c["runs"]],
         loops=[
-            {"joint": name(r["joint"]), "link": name(r["link"]), "points": pts(r["points"])}
+            dict(r, joint=name(r["joint"]), link=name(r["link"]), points=pts(r["points"]))
             for r in c["loops"]
         ],
     )
@@ -838,16 +1011,19 @@ def smooth(g: Grid, pieces: list, radius: float) -> list:
         fixed[-1] = True  # a piece's end: a clip, a via, or the cable's end
     pts = np.array(pts)
     home = {i: pts[i].copy() for i, f in enumerate(fixed) if f}
+    loops = {i for i, k in enumerate(owner) if pieces[k][1] is not None and i not in home}
+    home |= {i: pts[i].copy() for i in loops}
     ok = g.parts >= radius + CLEAR - GRID / 2
     zone = g.shells < radius + CLEAR
     for _ in range(SMOOTH_PASSES):
         for i in range(1, len(pts) - 1):
             q = pts[i] + 0.5 * ((pts[i - 1] + pts[i + 1]) / 2 - pts[i])
             j = g.idx(q)
+            slack = LOOP_SLACK if i in loops else TIE_SLACK
             if (
                 ok[j]
                 and (not zone[j] or zone[g.idx(pts[i])])
-                and (i not in home or np.linalg.norm(q - home[i]) <= TIE_SLACK)
+                and (i not in home or np.linalg.norm(q - home[i]) <= slack)
             ):
                 pts[i] = q
     out = []
@@ -883,20 +1059,26 @@ def _r(p) -> list[float]:
 
 def rooms() -> dict[str, mf.Manifold]:
     """The room each link's shells give the harness (its frame, mm): every cable's stretches and
-    loops on the link (a loop on both its joint's links) grown ROOM_GAP all round."""
+    loops on the link (a loop on both its joint's links, wherever it swings through the joint's
+    range) and every tie, grown ROOM_GAP all round."""
     origin, joints = frames()
+    robot = yaml.safe_load((ROOT / "description" / "robot.yaml").read_text())
+    ranges = {j["name"]: j["range"] for j in bu.expand(robot["joints"])}
     by_link: dict[str, list] = {}
-    for cables in load()[0].values():
+    cables_all, ties = load()
+    for t in ties:
+        by_link.setdefault(t["link"], []).append(tie_solid(t, ROOM_GAP))
+    for cables in cables_all.values():
         for c in cables:
-            for run in c["runs"] + c["loops"]:
-                world = np.array(run["points"]) + origin[run["link"]]
-                links = {run["link"]}
-                if "joint" in run:
-                    links |= {joints[run["joint"]]["parent"], joints[run["joint"]]["child"]}
-                for lk in links:
-                    by_link.setdefault(lk, []).append(
-                        tube(world - origin[lk], c["d"] + 2 * ROOM_GAP)
-                    )
+            d = c["d"] + 2 * ROOM_GAP
+            for run in c["runs"]:
+                by_link.setdefault(run["link"], []).append(tube(run["points"], d))
+            for lp in c["loops"]:  # wherever the loop swings, in both its links' frames
+                world = np.array(lp["points"]) + origin[lp["link"]]
+                if lp.get("from") == "child":
+                    world = world[::-1]
+                for lk, ways in swept(lp["joint"], world, origin, joints, ranges).items():
+                    by_link.setdefault(lk, []).extend(tube(w - origin[lk], d) for w in ways)
     return {k: mf.Manifold.batch_boolean(v, mf.OpType.Add) for k, v in by_link.items()}
 
 
@@ -977,9 +1159,10 @@ def check(routes: dict) -> list[str]:
     return bad
 
 
-def tie_solid(t: dict) -> mf.Manifold:
-    """A tie as drawn: its mount on the face (a push-in mount's head, or an adhesive mount's
-    base) and the cable tie's band round the bundle."""
+def tie_solid(t: dict, grow: float = 0.0) -> mf.Manifold:
+    """A tie as drawn: its mount on the face (a push-in or screw-on mount's head, an adhesive
+    mount's base, or a strap's screw head) and the band round the bundle (a zip tie, or a 12 mm
+    hook-and-loop strap); `grow` mm larger all round (the room a shell gives it)."""
     from .covers import _along  # noqa: PLC0415
 
     at, n, p = (np.array(t[k], float) for k in ("at", "normal", "cable"))
@@ -987,11 +1170,11 @@ def tie_solid(t: dict) -> mf.Manifold:
     sizes = {
         "push-in": (12.0, 2.5),
         "screw": (13.0, 5.0),
-        "bolt": (7.0, 3.0),
+        "strap": (7.0, 3.0),
         "adhesive": (19.0, 4.0),
     }
-    size = sizes["bolt" if t.get("strap") == "hook-and-loop" else t["kind"]]  # a strap: its screw
-    head = _along(size[0], 0.0, size[1], at, n)
+    size = sizes["strap" if t.get("strap") == "hook-and-loop" else t["kind"]]
+    head = _along(size[0] + 2 * grow, 0.0, size[1] + grow, at, n)
     # the band: a ring round the bundle, square to the face and through the mount
     side = np.cross(n, d) if np.linalg.norm(np.cross(n, d)) > 1e-6 else np.array([1.0, 0, 0])
     side /= np.linalg.norm(side)
@@ -999,9 +1182,12 @@ def tie_solid(t: dict) -> mf.Manifold:
     r = t["d"] / 2 + 1.0
     ring = [p + r * (np.cos(a) * n + np.sin(a) * up) for a in np.radians(range(0, 361, 20))]
     if t.get("strap") == "hook-and-loop":  # a 12 mm wide strap
-        bands = [tube([q + side * w for q in ring + [at]], 3.0) for w in (-4.5, -1.5, 1.5, 4.5)]
+        w = 4.5 + grow
+        bands = [
+            tube([q + side * x for q in ring + [at]], 3.0 + 2 * grow) for x in (-w, -1.5, 1.5, w)
+        ]
         return head + mf.Manifold.batch_boolean(bands, mf.OpType.Add)
-    return head + tube(ring + [at], 2.4)
+    return head + tube(ring + [at], 2.4 + 2 * grow)
 
 
 def parts() -> list:
@@ -1037,13 +1223,57 @@ def parts() -> list:
     return out
 
 
+def sweep() -> list[str]:
+    """Each service loop (left side and centre) wound through its joint's range (`Twist`)
+    against the parts and the shells as built. Where a point away from the clips (TIE_CLIP)
+    comes within its radius (to the grid's accuracy) of a part or a shell of either link, or the
+    loop needs more length than its joint's service-loop allowance in electrical/harness.yaml,
+    it fails, unless SLEEVED lists the loop as rubbing ("SLV"). Lines of the report; the
+    failures start with "FAIL"."""
+    origin, joints = frames()
+    tw = Twist(Grid(solids(), shell_meshes()))
+    out = []
+    for h, cables in load()[0].items():
+        if h.startswith("right_"):
+            continue
+        for c in cables:
+            r = c["d"] / 2
+            for lp in c["loops"]:
+                pts = np.array(lp["points"]) + origin[lp["link"]]
+                if lp["from"] == "child":
+                    pts = pts[::-1]
+                worst, lk, deg, need = tw.wind(lp["joint"], pts, r)
+                allow = tw.allowance(lp["joint"])
+                rubs = worst < r - GRID / 2
+                short = lp["joint"].replace("left_", "").replace("right_", "")
+                tag = "FAIL" if need > allow or (rubs and short not in SLEEVED) else "ok  "
+                if rubs and short in SLEEVED:
+                    tag = "SLV "  # rubs where SLEEVED says: sleeved there
+                near = (
+                    f"closest {worst:4.0f} mm (radius {r:.0f}) to {lk} at {deg:+d} deg"
+                    if lk
+                    else "all within the clips' reach"
+                )
+                out.append(
+                    f"{tag} {h:10s} {lp['joint']:20s} {near}; needs {need:4.0f} of {allow:4.0f} mm"
+                )
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--only", help="one harness, e.g. left_leg (not written to the file)")
     ap.add_argument("--stl", help="also write each link's cables as STL (m) into this folder")
     ap.add_argument("--check", action="store_true", help="check the routes in the file")
     ap.add_argument("--ties", action="store_true", help="place the ties again on the file's routes")
+    ap.add_argument(
+        "--sweep", action="store_true", help="wind the service loops through their range"
+    )
     args = ap.parse_args()
+    if args.sweep:
+        report = sweep()
+        print("\n".join(report))
+        return 1 if any(x.startswith("FAIL") for x in report) else 0
     if args.check:
         cables, ties = load()
         bad = check(cables)

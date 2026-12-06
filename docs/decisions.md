@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-05: Service loops kept clear through their joints' ranges; strap screws tapped
+
+**Decision.** Each service loop is no longer one route at the zero pose: `loop_shape` in `cad/wiring.py` tries a family of arcs about the joint's axis (bowed out up to 48 mm and along the axis up to 32 mm, either way round), routes each through the free air near it, winds each through the joint's whole range (the far clip's end turning with the joint, the points between by their share of the way, at 13 angles: `Twist`) and keeps the one that stays clear of both links' parts within the joint's service-loop length and costs least. The shells are cut wherever a loop swings, not only where it lies at zero. `python -m cad.wiring --sweep` joins CI. Nine of the eleven loops a side stay clear; the hip yaw loop (on the hip pitch box's inner plate beyond ±45°) and the shoulder roll loop (on the shoulder flange at −20°) cannot, whatever the shape, and get an abrasion sleeve there (`SLEEVED`, which the check reports instead of failing). The hook-and-loop straps' eyelets are screwed into tapped M3 holes (in metal at least 3 mm thick), not bolted through with a nut. Every tie keeps 3 mm from the other links' parts, and the shells are cut round the ties too.
+
+**Why.** Checked at review: wound through their ranges, eight of the eleven loops as first routed pressed into a part and the elbow's needed more length than allowed; behind most thin plates a strap's nut had no room, nor a driver; six ties touched a shell and one a moving link.
+
+**Costs.** The routing takes about 20 minutes. The loops are a little longer in places, and the shells are cut further round the joints. Two loops still rub at the ends of their ranges (sleeved). The check winds a loop as a whole (it cannot slide through its clips or kink), so it is a guide, not a proof; watch the hip yaw and shoulder roll loops on the first build. Moving the hip yaw loop's clips would clear it, at the cost of re-pocketing the plates. The ties now: 14 straps, 17 zip ties (6 push-in, 2 screw-on, 9 adhesive); the magnets 96 (52 of 10 x 3 mm, 44 of 6 x 2 mm); the robot 41.69 kg with its shells, Lite 40.93 kg.
+
+**Alternatives.** Keep the zero-pose loops and sleeve them where they rub (cheaper, but eight sleeved loops and an elbow loop too short); move the clips of every loop that rubs (frame changes); bolt the straps through with nuts where there is room behind (most places have none).
+
 ## 2026-12-05: Hook-and-loop straps by the connectors
 
 **Decision.** Next to each connector (a motor's driver cap, a power board, a limb's bulkhead) the harness is held by a hook-and-loop strap instead of a zip tie: 40 mm along the cable from the connector, an eyelet strap screwed down (an M3 screw and nut through a 3.4 mm hole in a plate 1.5-6 mm thick, or an M3 screw in a tapped hole in thicker metal), moved only away from the connector to find a place. The long runs between keep zip ties, and the joints' clips their ties; where no screw fits, the strap's place takes a zip tie on an adhesive mount. 19 straps (14 bolted through, 5 screwed into tapped holes) and 15 zip ties (4 push-in, 1 screw-on, 10 adhesive).

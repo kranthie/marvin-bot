@@ -62,6 +62,15 @@ EFFICIENCY = 0.8
 DIVERSITY = 0.5
 ROUTE_FACTOR = 1.3
 LOOP_RADIUS = 0.035  # m: harness loop radius around a joint
+# where the loop as routed needs more length than that as its joint turns (cad/wiring.py --sweep)
+LOOP_RADII: dict[str, float] = {}
+
+
+def loop_radius(joint: str) -> float:
+    """The loop radius a joint's service-loop length is reckoned at (m)."""
+    return LOOP_RADII.get(joint.replace("left_", "").replace("right_", ""), LOOP_RADIUS)
+
+
 TERMINATION = 0.08  # m per segment
 # conservative continuous ampacity of bundled silicone wire (A) by AWG
 AMPACITY = [(22, 3), (20, 5), (18, 10), (16, 15), (14, 22), (12, 30), (10, 45), (8, 70), (6, 100)]
@@ -200,7 +209,7 @@ def build() -> str:
     def segment(frm, frm_link, frm_xyz, to, to_link, to_xyz, carries, downstream):
         p, q = at(frm_link, frm_xyz), at(to_link, to_xyz)
         crossed = path(frm_link, to_link)
-        loops = sum(math.radians(ranges[j][1] - ranges[j][0]) * LOOP_RADIUS for j in crossed)
+        loops = sum(math.radians(ranges[j][1] - ranges[j][0]) * loop_radius(j) for j in crossed)
         amps = DIVERSITY * sum(current(m) for m in downstream)
         return dict(
             frm=frm,
