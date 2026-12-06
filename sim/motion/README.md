@@ -2,12 +2,13 @@
 
 Status: one tracker follows all 25 clips generated with Kimodo (locomotion, sidesteps, turns,
 a jog, a march, a kick, squatting and picking up, a bow, a dance and arm gestures) on the current
-1.42 m model with the wider shoulders. Tracker v7: warm-started from v6 and trained 1,800 more
-epochs on the current model, on the clips retargeted to it (16,384 environments, batch 65,536);
-every clip stays upright, the hands are 2-7 cm and the feet 2-7 cm from the reference's on most
-clips, with the arm-heavy clips the weakest (two-hand wave, reach forward, clap, arms raise: hands
-8-16 cm). The clips with the reference as a ghost on the [skills page](../../docs/skills.md)
-show tracker v6 on the model before the wider shoulders; they have not been re-rendered.
+1.42 m model with the wider shoulders. Tracker v8: v6 trained 1,800 more epochs on the current
+model, on the clips retargeted to it (v7: 16,384 environments, batch 65,536), then 600 more on
+the clips with the dance sway retargeted again under the shoulder yaw cap (8,192 environments,
+batch 32,768, beside other trainings on the GPU); every clip stays upright, the hands are 2-7 cm
+and the feet 2-7 cm from the reference's on most clips, with the arm-heavy clips the weakest
+(two-hand wave, clap, reach forward, arms raise: hands 7.5-12.5 cm). The
+[skills page](../../docs/skills.md) shows tracker v8 with the reference as a ghost.
 Replayed in MuJoCo (`replay_mujoco.py`), it tracks as in training: see
 [the MuJoCo check](#the-mujoco-check).
 
@@ -185,13 +186,15 @@ $P $M/sim/motion/render_tracking.py export <Newton rollout> $W/marvin_bot_motion
     --mujoco $W/mujoco.pt    # then render: MuJoCo is drawn as a translucent orange robot
 ```
 
-(`pip install onnx onnxruntime` in the ProtoMotions environment first.) Tracker v7 in MuJoCo: every
-clip upright, and the averages over the 25 clips match training (joints 8.7° against 8.8° in
-Newton, hands 5.2 cm against 5.3, feet 4.1 against 4.5; tracker v6 on the model before the wider
+(`pip install onnx onnxruntime` in the ProtoMotions environment first.) Tracker v8 in MuJoCo: every
+clip upright, and the averages over the 25 clips match training (joints 9.1° against 9.1° in
+Newton, hands 5.1 cm against 5.2, feet 4.1 against 4.6; v7: 8.7°, 5.2 cm, 4.1 cm, the joints
+closer after its longer run with twice the robots; tracker v6 on the model before the wider
 shoulders: 9.3°, 5.6 cm, 4.2 cm). Peak torque stays under 75% of each motor's peak except the
-two-hand wave's left shoulder yaw, which touches the RS10P's 42 N·m, as in v6. The hottest joint
-in any clip is the clap's left shoulder roll at 73% of the RS10P's 14 N·m rating (RMS); the legs
-stay under 57%.
+two-hand wave's left shoulder yaw, which touches the RS10P's 42 N·m, as in v6 and v7. The dance
+sway's peak is now a knee at 28% (v7, on the old retarget: the left wrist pitch at 36%). The
+hottest joint in any clip is the clap's left shoulder roll at 70% of the RS10P's 14 N·m rating
+(RMS); the legs stay under 55%.
 
 The tracker reads the torso's position in the world (how far the reference is ahead of it). In
 simulation that is exact; on the robot it has to come from odometry (legged odometry or the

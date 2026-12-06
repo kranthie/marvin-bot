@@ -2,6 +2,14 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
+## 2026-12-06: Shoulder yaw capped at 120° in the retargeter; tracker v8
+
+**Decision.** The retargeter (`sim/motion/retarget_marvin_bot.py`) solves with the shoulder yaw's upper limit at 120° instead of the joint's 150°. The dance sway, the only clip that changed, was retargeted again, and the motion tracker is v8: v7 trained 600 more epochs on the clips with it (8,192 environments).
+
+**Why.** Re-rendering for the wider shoulders showed Lite's left wrist servo at its peak torque in the dance sway. The retargeter had moved the left arm onto another solution for about a second (shoulder pitched back, yaw 145°, elbow on its 135° limit) and swung back at 11 rad/s: a local minimum of the solver, since the forward solution matches the keypoints better (alignment cost 156 against 178). With the cap the solver stays forward (yaw peaks at 50°); no clip needs more than 115°, so the other 26 clips came out the same. Lite's dance sway now peaks at 20% of a joint's torque (RMS 14%), and Max's at a knee at 28% (v7: the left wrist pitch at 36%). Tracker v8 keeps all 25 clips upright in Newton and MuJoCo; its joints average 9.1° off against v7's 8.7° in MuJoCo, with hands and feet the same (5.1 and 4.1 cm).
+
+**Alternatives.** A joint speed cap on the arms in the retargeter (5 or 8 rad/s): the solver stalled with the arms in self-collision, and a soft cap converged but left the wrist at its peak. Training v8 longer with 16,384 robots would likely recover v7's joint average; not done while the GPU is shared.
+
 ## 2026-12-06: Every policy retrained on the current model
 
 **Decision.** The walking policy is flat v10, the stair policy rough v12, the motion tracker v7 and Lite's reach policy the run of 2026-12-06, each trained on the current model (the wider shoulders and the latest frame, 40.06 kg bare): flat v10 and rough v12 resumed flat v9 and rough v9 for 1000 and 2000 iterations; tracker v7 resumed v6 for 1,800 epochs on the clips retargeted to the wider shoulders; Lite's reach trained from scratch.

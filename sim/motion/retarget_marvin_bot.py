@@ -12,7 +12,8 @@ except for what is robot-specific:
   upstream leaves off;
 - the joints held near their rest angle (the retargeter's G1 list names joints Marvin Bot has
   not got: a waist roll and pitch, wrist roll; the wrist yaw and pitch are held too, at the
-  standing pose's palms-in angle, since no keypoint sets the hand's angle).
+  standing pose's palms-in angle, since no keypoint sets the hand's angle);
+- the shoulder yaw's upper limit lowered to YAW_MAX for the solver.
 
 It checks that PyRoki's joint order is the MJCF's, since the converter that follows reads the
 retargeted joint vector in MJCF order.
@@ -88,6 +89,13 @@ ARM = (_REACH + 0.005) / 0.56  # 0.79 for the 0.443 m reach of a 50 mm shoulder 
 # feet are 11 cm wide: they would clip each other. The knees (keypoints 3, 4) and feet (5-8)
 # move out by this much (m) each, giving 18-20 cm, about the hip spacing (left keypoints are odd)
 WIDEN = {3: 0.015, 4: 0.015, 5: 0.03, 6: 0.03, 7: 0.03, 8: 0.03}
+# The shoulder yaw's upper limit for the solver, below the joint's 150 deg. With the full range,
+# on the dance sway the solver moved the left arm onto another solution for a second (shoulder
+# pitched back, yaw 145 deg, elbow at its limit) and swung back at 11 rad/s, which put Lite's
+# wrist servo at its peak torque. Capped, it stays on the forward solution, which matches the
+# keypoints better (alignment cost 156 against 178) and peaks at yaw 50 deg; no clip needs more
+# than 115 deg
+YAW_MAX = 120.0
 HOLD = [
     "neck_yaw",
     "neck_pitch",
@@ -225,7 +233,13 @@ def main() -> None:
     stance = ast.literal_eval(re.search(r"DEFAULT_JOINT_POS = (\{.*\})", config).group(1))
     rest = onp.array([stance.get(n, 0.0) for n in mj_order])
     from_urdf = pk.Robot.from_urdf
-    pk.Robot.from_urdf = lambda urdf, **kw: from_urdf(urdf, default_joint_cfg=rest, **kw)
+
+    def from_urdf_capped(urdf, **kw):
+        for side in ("left", "right"):
+            urdf.joint_map[f"{side}_shoulder_yaw"].limit.upper = onp.radians(YAW_MAX)
+        return from_urdf(urdf, default_joint_cfg=rest, **kw)
+
+    pk.Robot.from_urdf = from_urdf_capped
 
     def indices():
         names = [h for h, _ in LINKS]
