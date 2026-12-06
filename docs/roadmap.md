@@ -65,7 +65,7 @@ Current phase: **1, robot in simulation** (started 2026-10-25). Phases and pass 
 - [x] Thigh top a closed box round the hip pitch motor; roll bracket bars over the roll motors; no shells over the roll motors; 38.78 kg (39.74 kg with shells)
 - [x] Retrain the flat and stair policies on the current model (39.13 kg) and rerun the MuJoCo cross-checks (flat v7, rough v9)
 - [x] No side-to-side waddle (pelvis roll 20° to 6° peak to peak, head sway 16.5 to 7-8 cm); 0-20 ms sensor and 0-10 ms motor delays in training
-- [ ] Stair robustness: rough v9 falls in 2 of 15 runs on 15-20 cm stairs over five noise seeds
+- [ ] Stair robustness: rough v12 fails 3 of 5 runs on 20 cm stairs over five noise seeds (5-18 cm all pass)
 - [ ] Motion tracking (`sim/motion/`): one tracker (v6) follows all 25 Kimodo clips on the earlier 1.41 m model with the RS10P arms (locomotion, sidesteps, jog, march, kick, squat, pick-up, gestures), every clip upright, the head steadier and the arms retargeted collision-free ([skills page](skills.md)). Next: a jog that leaves the ground, closer arm-heavy clips (two-hand wave, reach, clap, arms raise) and squat depth, and the torso position it reads, which the robot will have only from odometry. Replayed in MuJoCo (sensor noise, torque-speed limits, joint friction): every clip upright, hands 5.6 cm as in Newton (v5: 6.7)
 - [ ] Fasteners and connector footprints in the CAD; covers and harness loops in the packaging check (the harness clip points are in, 2026-10-31)
 - [x] Battery cradle, blind-mate connector and electronics bay layout (`cad/electrical.py`)
@@ -101,7 +101,7 @@ Each can be trained in simulation now and retrained once the bench (phase 2) has
 - [x] Expressive clips through `sim/motion/`: gestures (waving, pointing, clapping, bowing), squats, a kick and a dance are generated with Kimodo, retargeted with arm self-collision and tracked in simulation ([skills page](skills.md))
 - [ ] A general motion tracker for whole-body teleoperation (SONIC, GR00T-WholeBodyControl; TWIST, HOMIE): one policy that follows any human pose from VR or motion capture, which is how GR00T demonstrations get recorded. Needs far more clips than the 61 samples (the full BONES-SEED set, gated) or SONIC adapted to Marvin Bot
 - [ ] Walk, squat and reach with any arm pose (HOMIE): the waist only turns, so reaching low means squatting
-- [ ] Stairs from depth images: a student policy on simulated depth with camera noise and holes, distilled from rough v9 (Hiking in the Wild, arXiv 2601.07718; PIM, arXiv 2411.14386)
+- [ ] Stairs from depth images: a student policy on simulated depth with camera noise and holes, distilled from rough v12 (Hiking in the Wild, arXiv 2601.07718; PIM, arXiv 2411.14386)
 - [ ] Carry a box between both arms, sit on and stand up from a chair (PhysHSI, arXiv 2510.11072)
 - [ ] Walk to and kick a ball, with the camera's detection noise and latency modelled (RoboCup 2025 soccer work; PAiD, arXiv 2602.05310)
 - [ ] Manipulation rehearsal in Isaac Sim: teleoperated demonstrations, GR00T-Mimic to multiply them, Cosmos Transfer for photoreal variety, GR00T N1.7 fine-tuning. Cosmos (NVIDIA's world models and open datasets) belongs here, as a source of synthetic training video; the walking and tracking policies do not use camera images

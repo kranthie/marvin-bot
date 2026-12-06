@@ -31,7 +31,7 @@
 - **CAN:** the bus the actuators are commanded over.
 - **PPO:** the reinforcement-learning algorithm used to train the walking policies.
 - **Policy:** the trained neural network that turns sensor readings into joint targets.
-- **Flat v7, rough v9:** the 7th flat-ground and 9th rough-terrain training runs; each resumed the one before after a change.
+- **Flat v10, rough v12:** the 10th flat-ground and 12th rough-terrain training runs; each resumed an earlier one after a change.
 - **Sim-to-real:** making a policy trained in simulation work on the real robot.
 - **Cross-check:** replaying a policy trained in Isaac Lab in a second simulator (MuJoCo) to catch simulator-specific tricks.
 - **Motion tracking (BeyondMimic):** training a policy to follow a reference motion, such as a retargeted human walk.

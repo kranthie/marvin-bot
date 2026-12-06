@@ -85,14 +85,14 @@ Each run takes about 2.2-2.3 s an iteration on the GPU above (about 1.3 h for 20
 with rsl_rl's default seed (42). The training logs and checkpoints go to `logs/rsl_rl/` in the
 IsaacLab checkout (the rough runs take about 2 GB).
 
-**Reproducing the published policies.** The trained policies are not committed. Flat v9 and rough
-v9 were not trained from scratch: each run resumed the previous one (`--checkpoint` with the
+**Reproducing the published policies.** The trained policies are not committed. Flat v10 and rough
+v12 were not trained from scratch: each run resumed the previous one (`--checkpoint` with the
 previous run's `model_*.pt`) after a change to the rewards or the model, as the results table below
-records (flat v9: about 9000 iterations in all; rough v9: about 14,000), and each stage's task
+records (flat v10: about 10,000 iterations in all; rough v12: about 16,000), and each stage's task
 config is in the git history at that date. Training from scratch with the current config has not
-been tried yet. Flat v9 was trained on the current model (39.70 kg bare); rough v9 on the model
-before the hands (39.13 kg). The clips in the README replay them with `check_policy.py --render`
-on the current model.
+been tried yet. Both were trained on the current model (40.06 kg bare). The clips in the README
+replay flat v9 and rough v9 with `check_policy.py --render`; they have not been re-rendered with
+the new policies.
 
 ## Lite's reach task
 
@@ -118,18 +118,21 @@ uv run --no-sync isaaclab train --rl_library rsl_rl --task MarvinLite-Reach --nu
 uv run --no-sync python <repo>/sim/isaaclab/eval_reach.py --checkpoint logs/rsl_rl/marvin_lite_reach/<run>/model_1499.pt
 ```
 
-Results (2026-11-07, RTX PRO 6000 Blackwell, Newton):
+Results (2026-12-06, on the current model; RTX PRO 6000 Blackwell, Newton):
 
 - **Robot check** (Newton and PhysX): 39.957 kg as the URDF; joint order, ranges, effort and
   velocity limits as the URDF; link positions within 0.7 mm of MuJoCo's over 8 random poses;
   the stance holds with the column 1 mm under its target and the column rises 37 mm in 1 s.
-- **Training:** 1500 iterations in about 12 minutes (0.5 s an iteration), rsl_rl's default seed.
-- **Score** (`eval_reach.py`, 512 robots, 2048 targets): the palm ends a median 1.0 cm from its
-  target, 73% of targets within 5 cm and 82% within 10 cm. Within 0.40 m in front, 95% are
-  reached; 0.50-0.60 m in front, 35% (many of those are likely beyond the arm, not checked). The
+- **Training:** 1500 iterations, rsl_rl's default seed: about 12 minutes on a free GPU (0.5 s an
+  iteration); 95 minutes for the latest run, which shared the GPU with two others.
+- **Score** (`eval_reach.py`, 512 robots, 2048 targets): the palm ends a median 0.6 cm from its
+  target, 84% of targets within 5 cm and 92% within 10 cm. Within 0.40 m in front, 98% are
+  reached; 0.50-0.60 m in front, 61% (some of those are likely beyond the arm, not checked). The
   error keeps falling through each 4 s window as the column climbs. The centre of mass stays
-  within 16 mm of the column's axis, and every joint, the column included, holds at 46% of its
+  within 16 mm of the column's axis, and every joint, the column included, holds at 37% of its
   limit or less (95th percentile of the robots).
+- **The run before** (2026-11-07, the model before the wider shoulders): median 1.0 cm, 73% within
+  5 cm, 35% at 0.50-0.60 m in front; the wider shoulders likely put the far targets in reach.
 - **Earlier runs:** with the episode ending at 5 cm the palm stopped about 6 cm short of every
   target; with the column unlimited it reached as well (median 0.7 cm) but by moving the column
   20 times too fast.
@@ -160,5 +163,7 @@ Results (2026-11-07, RTX PRO 6000 Blackwell, Newton):
 | rough v10 (2026-10-29, from rough v9 + 3000 iterations on the 1.44 m model) | survives 93.2%; terrain level 5.8 of 10 | passes flat ground, but **climbs worse than v9**: 15, 18 and 20 cm stairs pass in 6 of 15 runs over five noise seeds (falls on every height). Not used: rough v9 on the 1.44 m model passes 14 of 15 (one fall on 15 cm, seed 4) |
 | **flat v9** (2026-11-02, from flat v8 + 1000 iterations on the 39.70 kg model: RS10P arms, the new head) | survives 99.9% | **passes**: walk 0.56 for 0.5 m/s, turn 0.80 for 0.8 rad/s, walk-and-turn, fast walk 1.00 for 1.0 m/s (71 cm steps), stop; symmetric within 1% walking straight; pelvis 68.3 cm walking (stance 69.4), knees 38° on average through the stride; hottest joint a knee at 70% of rated in the fast walk |
 | rough v11 (2026-11-02, from rough v9 + 2000 iterations on the 39.70 kg model) | survives 90.3%; terrain level 5.8 of 10 | passes flat ground and 5-18 cm stairs on all five noise seeds, but on 20 cm stairs fails 3 of 5 (one fall, two stalls part way up). Not used: rough v9 run on the same model passes all 25 runs (5-20 cm, seeds 0-4), knees at 56-65% of rated (RMS) on 5-20 cm stairs |
+| **flat v10** (2026-12-06, from flat v9 + 1000 iterations on the 40.06 kg bare model: wider shoulders, the latest frame) | survives 99.9% | **passes**: walk 0.55 for 0.5 m/s, turn 0.81 for 0.8 rad/s, walk-and-turn, fast walk 0.97 for 1.0 m/s (62 cm steps), stop; symmetric within 2% walking straight; pelvis 68.4 cm walking (stance 69.4), knees 38° on average through the stride; hottest joint a knee at 76% of rated in the fast walk |
+| **rough v12** (2026-12-06, from rough v9 + 2000 iterations on the 40.06 kg bare model) | survives 89.9%; terrain level 5.6 of 10 | **passes flat ground and 5, 10, 15 and 18 cm stairs on all five noise seeds**; on 20 cm stairs passes 2 of 5 (two falls, one stall part way up): 22 of 25 runs. Rough v9 on the same model passes 21 of 25, with its falls spread over 10-20 cm, so v12 replaces it. Walks and climbs at 68.2 cm (stance 69.4), knees at 53-57% of rated (RMS) on stairs, pelvis roll 6-7°, head sway 8.7 cm |
 
 Policies are cross-checked against the current URDF, so rough v2 also coped with the CAD leg masses (0.66 kg heavier) it was not trained on.

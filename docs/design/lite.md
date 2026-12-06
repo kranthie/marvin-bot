@@ -167,9 +167,9 @@ scores are on the [skills page](../skills.md#lite).
 The Isaac Lab package has Lite's articulation (`MARVIN_LITE_CFG`, the base fixed, the column a
 speed-limited spindle) and a reach task, `MarvinLite-Reach`. In it, the left hand reaches targets
 using the column, the waist and the arm, with a penalty for moving the centre of mass off the
-column's axis. After 12 minutes of training the palm ends a median 1.0 cm from its target and
-reaches 73% of targets within 5 cm (95% of those within 0.4 m in front). The centre of mass stays
-within 16 mm of the axis and every joint holds at under half its limit. Details in
+column's axis. Trained on the current model, the palm ends a median 0.6 cm from its target and
+reaches 84% of targets within 5 cm (98% of those within 0.4 m in front). The centre of mass stays
+within 16 mm of the axis and every joint holds at under 40% of its limit. Details in
 [sim/isaaclab/README.md](../../sim/isaaclab/README.md).
 
 ## Wiring and power
