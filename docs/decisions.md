@@ -2,13 +2,13 @@
 
 Newest first. Each entry gives the decision, the reason and the alternatives considered. Re-open a decision only with a new reason, and record the change here.
 
-## 2026-12-06: Walking, stair and Lite reach policies retrained on the current model
+## 2026-12-06: Every policy retrained on the current model
 
-**Decision.** The walking policy is flat v10, the stair policy rough v12 and Lite's reach policy the run of 2026-12-06, each trained on the current model (the wider shoulders and the latest frame, 40.06 kg bare): flat v10 and rough v12 resumed flat v9 and rough v9 for 1000 and 2000 iterations; Lite's reach trained from scratch.
+**Decision.** The walking policy is flat v10, the stair policy rough v12, the motion tracker v7 and Lite's reach policy the run of 2026-12-06, each trained on the current model (the wider shoulders and the latest frame, 40.06 kg bare): flat v10 and rough v12 resumed flat v9 and rough v9 for 1000 and 2000 iterations; tracker v7 resumed v6 for 1,800 epochs on the clips retargeted to the wider shoulders; Lite's reach trained from scratch.
 
-**Why.** The wider shoulders and frame changes since 2026-11-02 left the policies trained on an older body. In the MuJoCo cross-check flat v10 passes (walk 0.55 for 0.5 m/s, fast walk 0.97 for 1.0, symmetric within 2%). Rough v12 passes 22 of 25 stair runs (5-18 cm on all five noise seeds; 20 cm in 2 of 5) where rough v9 on the same model passes 21, with falls from 10 cm up, so unlike v10 and v11 this retrain is kept. Lite's palm now reaches 84% of targets within 5 cm (73% before).
+**Why.** The wider shoulders and frame changes since 2026-11-02 left the policies trained on an older body. In the MuJoCo cross-check flat v10 passes (walk 0.55 for 0.5 m/s, fast walk 0.97 for 1.0, symmetric within 2%). Rough v12 passes 22 of 25 stair runs (5-18 cm on all five noise seeds; 20 cm in 2 of 5) where rough v9 on the same model passes 21, with falls from 10 cm up, so unlike v10 and v11 this retrain is kept. Tracker v7 keeps all 25 clips upright in Newton and MuJoCo and tracks a little closer than v6 (hands 5.2 cm against 5.6 in MuJoCo). Lite's palm now reaches 84% of targets within 5 cm (73% before).
 
-**Costs.** 20 cm stairs are still unreliable (roadmap). The README's clips still show flat v9 and rough v9. Each policy is trained on the bare robot; a robot running with its shells (1.6 kg more) should be trained on `marvin_bot_covers.urdf`.
+**Costs.** 20 cm stairs are still unreliable (roadmap). The README's clips still show flat v9 and rough v9, and the skills page tracker v6. Each policy is trained on the bare robot; a robot running with its shells (1.6 kg more) should be trained on `marvin_bot_covers.urdf`.
 
 ## 2026-12-06: The shoulder roll loop's clip moved outboard; ties reach further
 
